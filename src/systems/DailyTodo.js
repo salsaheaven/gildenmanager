@@ -4,6 +4,8 @@
 // Ganz oben stehen neu freigeschaltete Teile des Spiels: { id: 'unlock', unlockId, count: 1, screenId } (Tutorial).
 // Einträge zu noch gesperrten Teilen fallen weg (z.B. Bewerber, solange die Taverne gesperrt ist).
 // Die Texte macht die Oberfläche (ui/TodoBox.js). Reihenfolge = Wichtigkeit.
+//   groupSkipped = eine stehende Gruppe setzt heute von selbst aus (z.B. Tank verletzt, kein Ersatz) → Tagesplan
+//                ({ groupName, reason } = für den Text, reason wie in StandingGroups.getSafetyProblem; ein Eintrag pro Gruppe)
 //   groupMissing = stehende Gruppen, die heute losziehen, denen aber jemand fehlt (verletzt, noch kein Ersatz) → Tagesplan
 //   boxes      = ungeöffnete Kisten                         → Beute
 //   newGear    = Helden mit neuer, passender Ausrüstung     → Helden
@@ -24,6 +26,7 @@ import { getDayPlan } from './DayPlan.js';
 import { getUnannouncedUnlocks } from './Unlocks.js';
 import { getUnlock } from '../data/unlocks.js';
 import { DUNGEONS } from '../data/dungeons.js';
+import { getKnownCount } from './DungeonKnowledge.js';
 
 // Ab diesem Rang ist ein Bewerber eine Meldung wert (4 = Episch, siehe rarities.js)
 const NOTABLE_CANDIDATE_RANK = 4;
@@ -43,6 +46,12 @@ export function getDailyTodos(guild, lastDaySummary) {
   }
   const unlocked = (unlockId) => guild.unlockedFeatures.includes(unlockId);
 
+  // Gruppen, die heute aus Sicherheitsgründen aussetzen (siehe Game.planStandingGroups)
+  for (const group of guild.standingGroups) {
+    if (group.skipReason) {
+      todos.push({ id: 'groupSkipped', count: 1, screenId: 'plan', groupName: group.name, reason: group.skipReason });
+    }
+  }
   add('groupMissing', countGroupsWithMissingMembers(guild), 'plan');
   // Ein neuer Dungeon ist offen, aber noch nie versucht (sonst merkt man es leicht nicht)
   const newDungeons = findNewDungeons(guild);
@@ -110,8 +119,12 @@ function countGroupsWithMissingMembers(guild) {
 // Ungeöffnete Kisten fehlen bewusst: Sie warten einfach bis morgen.
 //   idleHeroes   = Helden, die sich nur ausruhen (ein Tag ohne Nutzen)
 //   groupMissing = losziehende Gruppen, denen jemand fehlt (ohne Ersatz)
+//   riskyRun     = ein geplanter Run ist "Aussichtslos" oder geht in einen unerkundeten Dungeon (ein Eintrag pro Run)
+// riskNotes = Einschätzungen der geplanten Runs, die die Oberfläche ausgerechnet hat (die Logik simuliert hier nichts):
+//   [{ groupName, dungeonId, riskId }]; gewarnt wird bei riskId 'hopeless' (Aussichtslos) und bei 'unknown' (unerkundet,
+//   siehe shouldWarnUnscouted), andere Einschätzungen werden übergangen.
 // Gibt eine Liste von { id, count, screenId } zurück (leer = nichts Wichtiges offen).
-export function getEndDayWarnings(guild) {
+export function getEndDayWarnings(guild, riskNotes = []) {
   const warnings = [];
   const idle = getDayPlan(guild).counts.rest || 0;
   if (idle > 0) {
@@ -124,5 +137,23 @@ export function getEndDayWarnings(guild) {
   if (guild.raidPlan.notReadyToday) {
     warnings.push({ id: 'raidNotReady', count: 1, screenId: 'raid' });
   }
+  for (const note of riskNotes) {
+    const warn = note.riskId === 'hopeless' || (note.riskId === 'unknown' && shouldWarnUnscouted(guild, note.dungeonId));
+    if (warn) {
+      warnings.push({ id: 'riskyRun', count: 1, screenId: 'dungeons', groupName: note.groupName, dungeonId: note.dungeonId, riskId: note.riskId });
+    }
+  }
   return warnings;
+}
+
+// Soll ein Run in diesen Dungeon als "unerkundet" gewarnt werden?
+// Nur, wenn nichts erkundet ist und die Gilde ihn noch nie geschafft hat.
+// Der erste Dungeon (Tutorial) zählt nicht: Die Starttruppe schafft ihn, und man soll am ersten Tag nicht gleich gewarnt werden.
+export function shouldWarnUnscouted(guild, dungeonId) {
+  const dungeon = DUNGEONS.find((entry) => entry.id === dungeonId);
+  if (!dungeon || dungeon.unlockAfter === null) {
+    return false;
+  }
+  const scouted = getKnownCount(guild, dungeonId) > 0;
+  return !scouted && guild.getClears(dungeonId) === 0;
 }

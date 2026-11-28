@@ -1,17 +1,20 @@
 // ============================================================
 // ENDDAYCHECK – kurze Nachfrage bei "Tag beenden", wenn noch etwas offen ist, das etwas kostet
-// (Helden ohne Aufgabe, Gruppen, denen jemand fehlt). Blockiert nie: "Trotzdem beenden" geht immer.
+// (Helden ohne Aufgabe, Gruppen, denen jemand fehlt, Runs mit Einschätzung "Aussichtslos" oder in unerkundete Dungeons).
+// Blockiert nie: "Trotzdem beenden" geht immer.
 // Ist nichts offen, endet der Tag sofort ohne Nachfrage.
 // Die offenen Punkte kommen aus systems/DailyTodo.js (getEndDayWarnings).
 // ============================================================
 
 import { t } from '../core/Language.js';
 import { Sound } from './Sound.js';
-
+import { getRiskLevelId } from './RiskBadge.js';
+import { getDungeon } from '../data/dungeons.js';
+import { RISK_LEVELS } from '../data/riskLevels.js';
 
 // onGoTo(screenId) = zu einem Bildschirm springen
 export function requestEndDay(game, onGoTo) {
-  const warnings = game.getEndDayWarnings();
+  const warnings = game.getEndDayWarnings(getRiskNotes(game));
   if (warnings.length === 0) {
     game.endDay();
     return;
@@ -32,7 +35,7 @@ export function requestEndDay(game, onGoTo) {
   for (const warning of warnings) {
     const button = document.createElement('button');
     button.className = 'todo-entry warning';
-    button.textContent = t('endDayCheck.' + warning.id, { count: warning.count }) + ' ›';
+    button.textContent = getWarningText(warning) + ' ›';
     button.addEventListener('click', () => {
       Sound.click();
       overlay.remove();
@@ -56,4 +59,30 @@ export function requestEndDay(game, onGoTo) {
     }
   });
   document.body.appendChild(overlay);
+}
+
+// Einschätzung jedes geplanten Runs (die Logik rechnet selbst keine Simulation): [{ groupName, dungeonId, riskId }]
+// Einmalige Runs haben keinen Gruppennamen, dort steht "Run".
+function getRiskNotes(game) {
+  const notes = [];
+  for (const expedition of game.guild.expeditions) {
+    const heroes = expedition.getHeroIds().map((heroId) => game.guild.findHero(heroId)).filter((hero) => hero);
+    const group = game.findStandingGroup(expedition.standingGroupId);
+    notes.push({
+      groupName: group ? group.name : t('endDayCheck.oneOffRun'),
+      dungeonId: expedition.dungeonId,
+      riskId: getRiskLevelId(game, heroes, expedition.dungeonId, expedition.retreatRuleId, expedition.supplies),
+    });
+  }
+  return notes;
+}
+
+// Text einer Zeile, z.B. "Gruppe A: Aussichtslos in Die Brutnester"
+function getWarningText(warning) {
+  if (warning.id === 'riskyRun') {
+    const key = warning.riskId === 'unknown' ? 'endDayCheck.riskUnknown' : 'endDayCheck.riskHopeless';
+    const risk = RISK_LEVELS.find((level) => level.id === 'hopeless').name;
+    return t(key, { group: warning.groupName, risk, dungeon: getDungeon(warning.dungeonId).name });
+  }
+  return t('endDayCheck.' + warning.id, { count: warning.count });
 }

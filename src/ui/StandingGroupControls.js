@@ -1,10 +1,10 @@
 // ============================================================
 // STANDINGGROUPCONTROLS – Anzeige und Knöpfe für stehende Gruppen (Tagesplan und Dungeon-Bildschirm)
 //   - getRunTitle: "Gruppe A · Die Bärenhöhle" (einmalige Runs nur mit dem Dungeon-Namen)
-//   - createRunControls: wer heute fehlt, "Ersatz einsetzen", "Bestes ausrüsten", "Heute aussetzen", "Auflösen"
-//     (einmalige Runs nur "Absagen")
+//   - createRunControls: wer heute fehlt, "Ersatz einsetzen" (nur wenn es wirklich freien Ersatz gibt),
+//     "Bestes ausrüsten", "Heute aussetzen", "Auflösen" (einmalige Runs nur "Absagen")
 //   - createPausedGroupRows: Gruppen, die heute nicht losziehen (ausgesetzt oder alle verletzt),
-//     mit "Wieder einplanen", "Bestes ausrüsten" und "Auflösen"
+//     mit Grund (z.B. "setzt heute aus: Tank verletzt"), "Wieder einplanen", "Bestes ausrüsten" und "Auflösen"
 //   "Bestes ausrüsten" legt allen Mitgliedern das Beste aus dem Inventar an (gesperrte Items bleiben dran)
 // Die Regeln stehen in systems/StandingGroups.js, die Aktionen in Game.
 // ============================================================
@@ -15,6 +15,7 @@ import { getPositionName } from '../data/groupRules.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
 import { announceEquipBest } from './HeroDetailPanel.js';
+import { describeSkipReason } from './TodoBox.js';
 
 // Überschrift eines geplanten Runs
 export function getRunTitle(game, expedition) {
@@ -42,7 +43,8 @@ export function createRunControls(game, expedition) {
     line.textContent = t('parts.missingToday', { list: missing.map((entry) =>
       t('parts.injuredMember', { name: entry.hero.name, position: getPositionName(entry.positionId) })).join(', ') });
     container.appendChild(line);
-    if (expedition.getHeroIds().length < 5) {
+    // Nur zeigen, wenn wirklich ein freier Held derselben Position da ist (sonst führt der Knopf ins Leere)
+    if (game.findNextSubstitute(group.id)) {
       container.appendChild(createButton(t('parts.substitute'), () => {
         const substitute = game.addSubstitute(group.id);
         if (substitute) {
@@ -77,7 +79,11 @@ export function createPausedGroupRows(game) {
     });
     row.innerHTML = '<div class="run-head"><b class="run-name"></b><span class="run-status"></span></div><div class="run-controls"></div>';
     row.querySelector('.run-name').textContent = group.name + ' · ' + getDungeon(group.dungeonId).name;
-    row.querySelector('.run-status').textContent = allInjured ? t('parts.allInjured') : t('parts.sittingOut');
+    let status = allInjured ? t('parts.allInjured') : t('parts.sittingOut');
+    if (group.skipReason && !allInjured) {
+      status = t('parts.sittingOutBecause', { reason: describeSkipReason(group.skipReason) });
+    }
+    row.querySelector('.run-status').textContent = status;
     const controls = row.querySelector('.run-controls');
     if (!allInjured) {
       controls.appendChild(createButton(t('parts.replan'), () => {

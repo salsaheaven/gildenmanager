@@ -68,6 +68,14 @@ export const TEXTS_DE = {
     groups: ({ count }) => count === 1 ? '1 vollständige Gruppe könnte noch los' : count + ' vollständige Gruppen könnten noch los',
     candidate: 'Ein seltener Bewerber wartet in der Taverne',
     newDungeon: ({ name }) => 'Neuer Dungeon offen: ' + name,
+    groupSkipped: ({ group, reason }) => group + ' setzt aus: ' + reason,
+    skipInjured: ({ position }) => position + ' verletzt',
+    skipMissing: ({ position }) => position + ' fehlt',
+    skipTooFew: ({ count }) => count === 0 ? 'niemand einsatzbereit' : 'nur ' + count + (count === 1 ? ' Held' : ' Helden') + ' einsatzbereit',
+    equipAll: 'Alle ausrüsten',
+    equipAllInfo: 'Alle Helden bekommen das Beste aus dem Inventar (eigene Set-Teile zuerst, gesperrte Items bleiben)',
+    equipAllDone: ({ count }) => count === 1 ? '1 Upgrade angelegt' : count + ' Upgrades angelegt',
+    equipAllNothing: 'Nichts Besseres im Inventar',
     nextBar: ({ count, text }) => 'Noch ' + count + ' offen · Weiter: ' + text + ' ›',
   },
 
@@ -79,6 +87,9 @@ export const TEXTS_DE = {
     idleHeroes: ({ count }) => count === 1 ? '1 Held hat keine Aufgabe' : count + ' Helden haben keine Aufgabe',
     groupMissing: ({ count }) => count === 1 ? 'Einer Gruppe fehlt jemand' : count + ' Gruppen fehlt jemand',
     raidNotReady: 'Raid-Tag, aber die Raid-Aufstellung reicht nicht: Der Raid fällt heute aus',
+    riskHopeless: ({ group, risk, dungeon }) => group + ': ' + risk + ' in ' + dungeon,
+    riskUnknown: ({ group, dungeon }) => group + ': ' + dungeon + ' ist noch unerkundet',
+    oneOffRun: 'Run',
   },
 
   // Kurze Meldungen aus main.js
@@ -192,6 +203,7 @@ export const TEXTS_DE = {
     skipInfo: 'Die Gruppe setzt heute aus und zieht morgen wieder los.',
     allInjured: 'alle verletzt, zieht heute nicht los',
     sittingOut: 'setzt heute aus',
+    sittingOutBecause: ({ reason }) => 'setzt heute aus: ' + reason,
     replan: 'Wieder einplanen',
     nobodyCanGo: ({ group }) => 'Heute kann niemand aus ' + group + ' los.',
     equipInfo: 'Legt allen Mitgliedern das Beste aus dem Inventar an. Gesperrte Items (🔒) und eigene Set-Teile bleiben dran.',

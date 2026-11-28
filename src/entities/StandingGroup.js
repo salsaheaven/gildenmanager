@@ -16,6 +16,9 @@ export class StandingGroup {
     // Nummer des Namens in GROUP_NAMES ("Gruppe A" = 0), damit der Name nach einem Sprachwechsel
     // neu gesetzt werden kann (siehe Game.fromSaveData); -1 = eigener Name
     this.nameIndex = -1;
+    // Warum die Gruppe heute von selbst aussetzt (null = sie zieht los oder wurde von Hand ausgesetzt),
+    // z.B. { id: 'injured', positionId: 'tank' }. Wird jeden Morgen neu bestimmt (siehe Game.planStandingGroups).
+    this.skipReason = null;
   }
 
   toSaveData() {
@@ -27,12 +30,14 @@ export class StandingGroup {
       retreatRuleId: this.retreatRuleId,
       supplies: this.supplies,
       nameIndex: this.nameIndex,
+      skipReason: this.skipReason,
     };
   }
 
   static fromSaveData(data) {
     const group = new StandingGroup(data.id, data.name, data.dungeonId, data.heroIds, data.retreatRuleId, data.supplies);
     group.nameIndex = data.nameIndex;
+    group.skipReason = data.skipReason || null;
     return group;
   }
 }
