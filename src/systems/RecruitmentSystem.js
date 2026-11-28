@@ -1,6 +1,8 @@
 // ============================================================
 // RECRUITMENTSYSTEM – erzeugt Bewerber für die Taverne
 // Würfelt Seltenheit, Klasse, Eigenschaften, Name und Aussehen aus.
+// Garantie: Fehlt dem Kader für die nächste Gruppe ein Heiler, ist mindestens einer im Angebot
+// (BALANCING.candidateGuarantee). Vornamen gibt es in der Gilde (Helden und Bewerber) nur einmal.
 // ============================================================
 
 import { Hero } from '../entities/Hero.js';
@@ -9,6 +11,8 @@ import { HERO_RARITIES } from '../data/heroRarities.js';
 import { TRAITS } from '../data/traits.js';
 import { FIRST_NAMES, LAST_NAMES, SKIN_TONES, HAIR_COLORS } from '../data/heroNames.js';
 import { BALANCING } from '../data/balancing.js';
+import { getPositionId } from '../data/groupRules.js';
+import { countRosterGroups } from './GroupCounter.js';
 
 export class RecruitmentSystem {
   constructor(random) {
@@ -23,7 +27,38 @@ export class RecruitmentSystem {
       const takenNames = guild.heroes.concat(guild.candidates).map((hero) => getFirstName(hero.name));
       guild.candidates.push(this.createCandidate(guild.createHeroId(), null, takenNames));
     }
+    this.applyGuarantee(guild);
     return guild.candidates;
+  }
+
+  // Garantie (BALANCING.candidateGuarantee): Fehlt dem Kader für die nächste Gruppe z.B. ein Heiler und ist
+  // keiner unter den Bewerbern, wird der letzte Bewerber durch einen Heiler gleicher Seltenheit ersetzt.
+  applyGuarantee(guild) {
+    const missing = countRosterGroups(guild).missing;
+    for (const positionId in BALANCING.candidateGuarantee) {
+      if (!missing[positionId]) {
+        continue;
+      }
+      const wanted = BALANCING.candidateGuarantee[positionId];
+      let have = guild.candidates.filter((candidate) => getPositionId(candidate.getClass()) === positionId).length;
+      // Von hinten ersetzen, aber keinen Bewerber, der selbst schon diese Position hat
+      for (let i = guild.candidates.length - 1; i >= 0 && have < wanted; i--) {
+        const old = guild.candidates[i];
+        if (getPositionId(old.getClass()) === positionId) {
+          continue;
+        }
+        guild.candidates[i] = this.createCandidateForPosition(guild, old, positionId);
+        have++;
+      }
+    }
+  }
+
+  // Ein neuer Bewerber mit derselben id und Seltenheit wie old, aber einer Klasse dieser Position
+  createCandidateForPosition(guild, old, positionId) {
+    const classes = HERO_CLASSES.filter((heroClass) => getPositionId(heroClass) === positionId);
+    const others = guild.heroes.concat(guild.candidates).filter((hero) => hero !== old);
+    const takenNames = others.map((hero) => getFirstName(hero.name));
+    return this.createHero(old.id, this.random.pick(classes).id, old.rarityId, takenNames);
   }
 
   // forcedRarityId = optional eine feste Seltenheit (für das Test-Menü)

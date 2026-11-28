@@ -2,6 +2,8 @@
 // TAVERNSCREEN – die Taverne: hier warten Bewerber darauf, angeheuert zu werden.
 // Neue Bewerber kommen jeden Morgen (nach "Tag beenden") oder sofort gegen Gold.
 // Seltene Bewerber werden mit Sound und Leuchten angekündigt.
+// Orientierung: oben, wie viele Gruppen der Kader ergibt und was für die nächste fehlt;
+// Bewerber, deren Position für die nächste Gruppe fehlt, tragen das Abzeichen "fehlt dir".
 // ============================================================
 
 import { t } from '../core/Language.js';
@@ -14,6 +16,8 @@ import { formatStats } from './format.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
 import { createTraitChip } from './TraitChip.js';
+import { countRosterGroups, getMissingRequiredPositions } from '../systems/GroupCounter.js';
+import { GROUP_RULES, getPositionId, getPositionName } from '../data/groupRules.js';
 
 export class TavernScreen {
   constructor(rootElement, game) {
@@ -29,6 +33,7 @@ export class TavernScreen {
             <div class="tavern-timer">${t('heroes.tavernTimer')}</div>
             <button class="reroll-button"></button>
           </div>
+          <div class="tavern-needs"></div>
         </section>
         <section class="candidate-list"></section>
       </div>
@@ -69,10 +74,13 @@ export class TavernScreen {
     this.root.querySelector('.hero-count').textContent = t('heroes.heroCount', { count: guild.heroes.length, max: guild.getMaxHeroes() });
     this.root.querySelector('.reroll-button').disabled = !guild.canAfford(BALANCING.candidateRerollCost);
 
+    this.renderNeeds();
+
+    const missingPositions = getMissingRequiredPositions(guild);
     const list = this.root.querySelector('.candidate-list');
     list.innerHTML = '';
     for (let i = 0; i < guild.candidates.length; i++) {
-      const card = this.createCandidateCard(guild.candidates[i]);
+      const card = this.createCandidateCard(guild.candidates[i], missingPositions);
       if (animate) {
         card.classList.add('card-enter');
         card.style.animationDelay = i * 0.15 + 's';
@@ -84,24 +92,51 @@ export class TavernScreen {
     }
   }
 
-  createCandidateCard(candidate) {
+  // Was ergibt der Kader? "Dein Kader: 1 Gruppe · für die nächste Gruppe: 1 Heiler, 3 weitere Helden"
+  renderNeeds() {
+    const result = countRosterGroups(this.game.guild);
+    const parts = [];
+    for (const positionId in GROUP_RULES.required) {
+      if (result.missing[positionId]) {
+        parts.push(result.missing[positionId] + ' ' + getPositionName(positionId));
+      }
+    }
+    if (result.missing.any) {
+      parts.push(t('heroes.moreHeroes', { count: result.missing.any }));
+    }
+    this.root.querySelector('.tavern-needs').textContent =
+      t('heroes.tavernNeeds', { count: result.groups }) + t('heroes.forGroup', { missing: parts.join(', ') });
+  }
+
+  // missingPositions = Pflicht-Positionen, die dem Kader für die nächste Gruppe fehlen (Abzeichen "fehlt dir")
+  createCandidateCard(candidate, missingPositions = []) {
     const heroClass = candidate.getClass();
     const rarity = candidate.getRarity();
 
     const card = document.createElement('div');
-    card.className = 'panel hero-card rarity-' + candidate.rarityId;
+    card.className = 'panel hero-card candidate-card rarity-' + candidate.rarityId;
     card.style.setProperty('--rarity', rarity.color);
     card.innerHTML = `
       <div class="hero-card-portrait"></div>
-      <div class="hero-card-name"></div>
-      <div class="hero-card-rarity">${rarity.name}</div>
-      <div class="hero-card-class">${heroClass.name} · ${ROLE_NAMES[heroClass.role]} · ${ROW_NAMES[heroClass.row]}</div>
-      <div class="trait-list"></div>
+      <div class="candidate-info">
+        <div class="hero-card-name"></div>
+        <div class="hero-card-rarity">${rarity.name}</div>
+        <div class="hero-card-class">${heroClass.name} · ${ROLE_NAMES[heroClass.role]} · ${ROW_NAMES[heroClass.row]}</div>
+        <div class="trait-list"></div>
+      </div>
       <div class="hero-card-stats"></div>
       <div class="hero-card-skills"></div>
       <button class="hire-button"></button>
     `;
-    card.querySelector('.hero-card-portrait').appendChild(createHeroCanvas(candidate, 7));
+    if (missingPositions.includes(getPositionId(heroClass))) {
+      const badge = document.createElement('span');
+      badge.className = 'candidate-needed';
+      badge.textContent = t('heroes.neededBadge');
+      badge.title = t('heroes.neededInfo', { position: getPositionName(getPositionId(heroClass)) });
+      card.querySelector('.candidate-info').prepend(badge);
+      card.classList.add('needed');
+    }
+    card.querySelector('.hero-card-portrait').appendChild(createHeroCanvas(candidate, 5));
     card.querySelector('.hero-card-name').textContent = candidate.name;
     card.querySelector('.hero-card-stats').textContent = formatStats(candidate.getStats());
     card.querySelector('.hero-card-skills').textContent =
