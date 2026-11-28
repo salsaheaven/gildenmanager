@@ -2,15 +2,20 @@
 // DAYENDOVERLAY – der Tagesabschluss (Vollbild-Fenster nach "Tag beenden")
 //
 // Ablauf:
-//   1. Kämpfe ansehen: Alle Runs von heute laufen nacheinander als Kampfszene ab,
-//      Begegnung für Begegnung. Jede Szene lässt sich überspringen, oder gleich alles.
+//   1. Kämpfe ansehen: Die Runs von heute laufen nacheinander als Kampfszene ab, Begegnung für Begegnung.
 //      Das Ergebnis steht schon fest (es wurde beim Tagesende berechnet), die Szene zeigt es nur.
 //      An Raid-Tagen läuft danach der Raid (Raid-Szene mit 4 Gruppenreihen), bis zum ersten Wipe.
-//      Oben wählt man "Alle Kämpfe / Nur Bosse / Keine" (wird im Browser gemerkt).
-//   2. Zusammenfassung: ganz oben die Bilanz des Tages (Gold ±, Kisten, besiegte Bosse, Level-Ups, Verletzte),
-//      darunter pro Run Ergebnis, Gold, Boss-Kiste ("Jetzt öffnen"), EP und Level-Ups; beim Raid
+//      Oben wählt man "Höhepunkte / Alle / Keine" (wird im Browser gemerkt, bleibt immer sichtbar):
+//        Höhepunkte (Standard) = nur Runs mit Geschichte (siehe systems/DayHighlights.js),
+//        die anderen Runs erscheinen gleich als Ergebnis-Karte in der Zusammenfassung.
+//      Ein einziger Knopf "Überspringen" springt zur Zusammenfassung.
+//   2. Zusammenfassung: ganz oben die Bilanz des Tages (Gold ±, Kisten, besiegte Bosse, Level-Ups, Verletzte,
+//      dazu Meldungen wie "3 Helden wieder fit" als Chips statt Toasts), darunter pro Run Ergebnis, Gold,
+//      Boss-Kiste ("Jetzt öffnen") und pro Held ein EP-Balken, der sich füllt (XpBar.js); beim Raid
 //      die besiegten Bosse, das Gold und wo es am nächsten Raid-Tag weitergeht.
-//      Erst jetzt erscheinen die Level-Up-Banner, damit sie das Ergebnis nicht vorher verraten.
+//      Erst jetzt erscheinen die Level-Up-Banner, damit sie das Ergebnis nicht vorher verraten
+//      (main.js zeigt sie, wenn die EP-Balken fertig sind).
+//      Wählt man in der Zusammenfassung "Höhepunkte" oder "Alle", laufen die Szenen (noch einmal) ab.
 // ============================================================
 
 import { t } from '../core/Language.js';
@@ -33,12 +38,15 @@ import { BattleScene } from './BattleScene.js';
 import { createHeroCanvas, createSpriteCanvas, createChestCanvas } from './PixelArt.js';
 import { outcomeText } from './DungeonScreen.js';
 import { Sound } from './Sound.js';
+import { createXpBar } from './XpBar.js';
+import { isHighlightRun, isHighlightEncounter } from '../systems/DayHighlights.js';
 
-// Welche Kämpfe als Szene laufen (die Wahl merkt sich der Browser, siehe loadSceneMode)
+// Welche Kämpfe als Szene laufen (die Wahl merkt sich der Browser, siehe loadSceneMode).
+// Der erste Eintrag ist der Standard.
 // (Die Beschriftung kommt erst beim Anzeigen aus t(), dann ist die Sprache schon gesetzt)
 const SCENE_MODES = [
+  { id: 'highlights', labelKey: 'dayEnd.modeHighlights' },
   { id: 'all', labelKey: 'dayEnd.modeAll' },
-  { id: 'bosses', labelKey: 'dayEnd.modeBosses' },
   { id: 'none', labelKey: 'dayEnd.modeNone' },
 ];
 const SCENE_MODE_KEY = 'gildenmanager-dayend-scenes';
@@ -47,13 +55,19 @@ const SCENE_MODE_KEY = 'gildenmanager-dayend-scenes';
 const TRAVEL_SECONDS = 1.2;
 // So lange bleibt das Ergebnis eines Runs stehen, bevor es weitergeht
 const RESULT_SECONDS = 1.6;
+// Die EP-Balken der Zusammenfassung starten nach dieser Pause (die Karten fahren erst herein) …
+const XP_BARS_START_MS = 500;
+// … und jeder weitere Held etwas später als der vorige
+const XP_BARS_STAGGER_MS = 90;
 
 export class DayEndOverlay {
-  // callbacks = { onSummaryShown(), onOpenChest(boxTypeId), onClosed() }
+  // callbacks = { onSummaryShown(xpAnimationMs), onOpenChest(boxTypeId), onClosed() }
+  // xpAnimationMs = nach so vielen Millisekunden sind die EP-Balken fertig gefüllt
   constructor(game, callbacks) {
     this.game = game;
     this.callbacks = callbacks;
-    this.steps = [];        // alle Begegnungen von heute in Reihenfolge: { run, encounterIndex }
+    this.allSteps = [];     // alle Begegnungen von heute in Reihenfolge: { run, encounterIndex }
+    this.steps = [];        // die davon als Szene gezeigten (je nach Wahl)
     this.stepIndex = 0;
     this.scene = null;
     this.waitSeconds = 0;   // Wartezeit bis zum nächsten Schritt (zwischen den Begegnungen)
@@ -67,7 +81,7 @@ export class DayEndOverlay {
         <h2 class="day-end-title"></h2>
         <button class="skip-all-button">${t('dayEnd.skipAll')}</button>
       </div>
-      <div class="button-row day-end-modes"></div>
+      <div class="day-end-modes"></div>
       <div class="day-end-sub"></div>
       <div class="day-end-body"></div>
     `;
@@ -84,10 +98,10 @@ export class DayEndOverlay {
   // Knöpfe "Alle Kämpfe / Nur Bosse / Keine"
   renderModeButtons() {
     const container = this.root.querySelector('.day-end-modes');
-    container.innerHTML = '';
+    container.innerHTML = '<span class="day-end-modes-label">' + t('dayEnd.modeLabel') + '</span>';
     for (const mode of SCENE_MODES) {
       const button = document.createElement('button');
-      button.className = 'filter-button';
+      button.className = 'filter-button day-end-mode';
       button.textContent = t(mode.labelKey);
       button.classList.toggle('active', mode.id === this.sceneMode);
       button.addEventListener('click', () => {
@@ -98,34 +112,55 @@ export class DayEndOverlay {
     }
   }
 
-  // Neue Szenen-Wahl: gilt sofort für die restlichen Kämpfe des Abends
+  // Neue Szenen-Wahl: gilt sofort für die restlichen Kämpfe des Abends.
+  // In der Zusammenfassung startet "Höhepunkte" oder "Alle" die Szenen (noch einmal).
   changeSceneMode(modeId) {
     this.sceneMode = modeId;
     saveSceneMode(modeId);
     this.renderModeButtons();
+    if (this.phase === 'summary') {
+      this.replayScenes();
+      return;
+    }
     if (this.phase !== 'scene' && this.phase !== 'waiting') {
       return;
     }
-    const remaining = this.steps.slice(this.stepIndex + 1).filter((step) => this.isStepShown(step));
+    if (modeId === 'none') {
+      this.showSummary();
+      return;
+    }
+    // Die restlichen Kämpfe neu auswählen (aus allen Kämpfen des Abends, nicht nur aus den bisher gewählten)
+    const currentStep = this.steps[this.stepIndex];
+    const currentPosition = this.allSteps.indexOf(currentStep);
+    const remaining = this.allSteps.slice(currentPosition + 1).filter((step) => this.isStepShown(step));
     this.steps = this.steps.slice(0, this.stepIndex + 1).concat(remaining);
-    if (modeId === 'none' || (this.phase === 'scene' && !this.isStepShown(this.steps[this.stepIndex]))) {
+    if (this.phase === 'scene' && !this.isStepShown(currentStep)) {
       // Die laufende Szene passt nicht mehr: gleich zum nächsten passenden Kampf (oder zur Zusammenfassung)
       this.stepIndex++;
-      if (modeId === 'none') {
-        this.showSummary();
-      } else {
-        this.playStep();
-      }
+      this.playStep();
     }
   }
 
-  // Läuft dieser Kampf als Szene? (je nach Wahl: alle, nur Bosse oder keine)
+  // Aus der Zusammenfassung heraus die Szenen nach der aktuellen Wahl abspielen (falls es welche gibt)
+  replayScenes() {
+    const shown = this.allSteps.filter((step) => this.isStepShown(step));
+    if (shown.length === 0) {
+      return;
+    }
+    this.steps = shown;
+    this.stepIndex = 0;
+    this.root.querySelector('.skip-all-button').hidden = false;
+    this.playStep();
+  }
+
+  // Läuft dieser Kampf als Szene? (je nach Wahl: Höhepunkte, alle oder keine)
   isStepShown(step) {
     if (this.sceneMode === 'none') {
       return false;
     }
-    if (this.sceneMode === 'bosses') {
-      return step.run.result.encounters[step.encounterIndex].encounterType === 'boss';
+    if (this.sceneMode === 'highlights') {
+      const encounter = step.run.result.encounters[step.encounterIndex];
+      return isHighlightRun(step.run.report, Boolean(step.run.isRaid)) && isHighlightEncounter(encounter);
     }
     return true;
   }
@@ -144,9 +179,9 @@ export class DayEndOverlay {
     this.root.hidden = false;
     document.body.classList.add('overlay-open');
     this.root.querySelector('.day-end-title').textContent = t('dayEnd.reportOf', { day: last.day });
-    this.root.querySelector('.day-end-modes').innerHTML = '';
     this.phase = 'closed';
     this.isReplay = true;
+    this.summaryShownOnce = false;
     this.showSummary();
   }
 
@@ -160,9 +195,10 @@ export class DayEndOverlay {
   start(day, reports, daySummary, raidReport = null) {
     this.lastStart = { day, reports, daySummary, raidReport };
     this.isReplay = false;
+    this.summaryShownOnce = false; // Fanfare und Meldungen nur beim ersten Mal
     this.prepare(day, reports, daySummary, raidReport);
     // Nur die gewählten Kämpfe als Szene
-    this.steps = this.steps.filter((step) => this.isStepShown(step));
+    this.steps = this.allSteps.filter((step) => this.isStepShown(step));
 
     this.root.hidden = false;
     document.body.classList.add('overlay-open');
@@ -190,12 +226,13 @@ export class DayEndOverlay {
     if (raidReport) {
       this.runs.push({ isRaid: true, report: raidReport, result: raidReport.result, heroes: this.game.guild.heroes });
     }
-    this.steps = [];
+    this.allSteps = [];
     for (const run of this.runs) {
       for (let i = 0; i < run.result.encounters.length; i++) {
-        this.steps.push({ run: run, encounterIndex: i });
+        this.allSteps.push({ run: run, encounterIndex: i });
       }
     }
+    this.steps = this.allSteps;
   }
 
   // Wird in jedem Bild aufgerufen (seconds = vergangene echte Zeit)
@@ -241,14 +278,15 @@ export class DayEndOverlay {
     const body = this.root.querySelector('.day-end-body');
     body.innerHTML = '<div class="scene-box"></div>';
     this.phase = 'scene';
+    // Ohne eigenen "Überspringen"-Knopf in der Szene: Der Knopf oben springt zur Zusammenfassung
     this.scene = new BattleScene(body.querySelector('.scene-box'), encounterResult, run.heroes,
-      () => this.onSceneFinished(step), true);
+      () => this.onSceneFinished(step), false);
   }
 
   // Eine Begegnung ist fertig: kurz warten, beim letzten Kampf eines Runs das Ergebnis einblenden
   onSceneFinished(step) {
     const run = step.run;
-    // Letzter gezeigter Kampf dieses Runs? (bei "Nur Bosse" fehlen die Trash-Kämpfe)
+    // Letzter gezeigter Kampf dieses Runs? (bei "Höhepunkte" fehlen evtl. Trash-Kämpfe)
     const nextStep = this.steps[this.stepIndex + 1];
     const isLastOfRun = !nextStep || nextStep.run !== run;
     const body = this.root.querySelector('.day-end-body');
@@ -284,12 +322,14 @@ export class DayEndOverlay {
     this.scene = null;
     this.root.querySelector('.skip-all-button').hidden = true;
     this.root.querySelector('.day-end-sub').textContent = this.isReplay ? t('dayEnd.achievedThatDay') : t('dayEnd.achievedToday');
-    this.root.querySelector('.day-end-modes').innerHTML = '';
+    // Die Szenen-Wahl bleibt sichtbar: "Höhepunkte" oder "Alle" spielt die Szenen ab
+    this.renderModeButtons();
 
     const body = this.root.querySelector('.day-end-body');
     body.innerHTML = '<div class="day-summary"></div><div class="lab-actions"><button class="big-button next-day-button"></button></div>';
     const summary = body.querySelector('.day-summary');
     // Ganz oben: die Kernzahlen des Tages
+    this.xpBars = []; // EP-Balken aller Helden, werden unten nacheinander abgespielt
     summary.appendChild(this.createBalanceBar());
     for (const run of this.runs) {
       summary.appendChild(run.isRaid ? this.createRaidCard(run.report) : this.createRunCard(run.report));
@@ -309,19 +349,43 @@ export class DayEndOverlay {
       this.close();
     });
 
+    // EP-Balken nacheinander füllen
+    let xpAnimationMs = 0;
+    this.xpBars.forEach((bar, index) => {
+      xpAnimationMs = Math.max(xpAnimationMs, bar.play(XP_BARS_START_MS + index * XP_BARS_STAGGER_MS));
+    });
+
     // Fanfare für den besten Erfolg des Tages (Server-First am größten)
     const serverFirst = this.runs.find((run) => run.report.serverFirst);
     const best = this.runs.find((run) => run.report.firstClear) || this.runs.find((run) => run.report.outcome === 'success') ||
       this.runs.find((run) => run.isRaid && run.report.defeatedBossIds.length > 0);
-    if (this.isReplay) {
-      // "Bericht von gestern": keine Fanfare und keine Meldungen noch einmal
+    const firstTime = !this.summaryShownOnce;
+    this.summaryShownOnce = true;
+    if (this.isReplay || !firstTime) {
+      // "Bericht von gestern" oder Szenen noch einmal angesehen: keine Fanfare und keine Meldungen noch einmal
     } else if (serverFirst) {
       Sound.collectionPage();
       showToast(t('misc2.serverFirstTitle', { title: getServerFirstTitle(serverFirst.report.dungeonId) }), '#ffd23f');
     } else if (best) {
       Sound.itemReveal(best.report.firstClear ? 4 : 3);
     }
-    this.callbacks.onSummaryShown();
+    this.callbacks.onSummaryShown(xpAnimationMs);
+  }
+
+  // Meldungen des Abends (z.B. "3 Helden wieder fit", "Neu freigeschaltet: …") als Chips in der Bilanz,
+  // statt als Toasts über Karten und Knöpfen. entries = [{ text, color }]
+  showNotices(entries) {
+    const bar = this.root.querySelector('.day-balance');
+    if (!bar || entries.length === 0) {
+      return;
+    }
+    for (const entry of entries) {
+      const chip = document.createElement('span');
+      chip.className = 'day-balance-part day-notice';
+      chip.style.setProperty('--notice-color', entry.color || '#ffd23f');
+      chip.textContent = entry.text;
+      bar.appendChild(chip);
+    }
   }
 
   // Bilanz des Tages: Gold ±, Kisten, besiegte Bosse, Level-Ups, Verletzte (nur was nicht 0 ist, Gold immer)
@@ -585,24 +649,28 @@ export class DayEndOverlay {
     return chestLine;
   }
 
-  // Eine Zeile pro Held: Bild, Name, EP, Level-Up, Verletzung
+  // Eine Zeile pro Held: Bild, Name, EP, Verletzung und darunter der EP-Balken, der sich füllt
+  // (bei Level-Up läuft er über, siehe XpBar.js)
   createHeroRow(heroResult) {
     const row = document.createElement('div');
-    row.className = 'day-hero-row';
+    row.className = 'day-hero-row day-hero-xp-row';
     const hero = this.game.guild.findHero(heroResult.heroId);
     if (hero) {
       row.appendChild(createHeroCanvas(hero, 2));
     }
+    const main = document.createElement('div');
+    main.className = 'day-hero-main';
     const text = document.createElement('span');
     text.className = 'day-hero-text';
     text.textContent = t('dayEnd.heroXp', { name: heroResult.name, xp: heroResult.xp, catchUp: heroResult.catchUp });
-    row.appendChild(text);
-    if (heroResult.levelsGained > 0) {
-      row.insertAdjacentHTML('beforeend', '<span class="day-level-up">' + t('dayEnd.levelReached', { level: heroResult.newLevel }) + '</span>');
-    }
+    main.appendChild(text);
     if (heroResult.injured) {
-      row.insertAdjacentHTML('beforeend', '<span class="day-injured">' + t('dayEnd.injuredShort') + '</span>');
+      main.insertAdjacentHTML('beforeend', ' <span class="day-injured">' + t('dayEnd.injuredShort') + '</span>');
     }
+    const bar = createXpBar(heroResult);
+    main.appendChild(bar.element);
+    this.xpBars.push(bar);
+    row.appendChild(main);
     return row;
   }
 
@@ -669,7 +737,7 @@ function loadSceneMode() {
   } catch (error) {
     // nichts gemerkt
   }
-  return 'all';
+  return SCENE_MODES[0].id;
 }
 
 function saveSceneMode(modeId) {

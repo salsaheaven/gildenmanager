@@ -21,10 +21,13 @@ describe('Zeitraffer', () => {
     expect(timeline.speeds).toEqual([1, 1, 1, 1, 1]);
   });
 
-  it('Bosskampf: ruhige Runden schnell, Mechanik und Gefallene normal', () => {
+  it('Bosskampf: ruhige Runden schnell, Mechanik etwas schneller, Gefallene normal', () => {
     const timeline = computeEncounterTimeline(LOG, 'boss');
     const quiet = COMBAT_RULES.pacing.quietRoundSpeed;
-    expect(timeline.speeds).toEqual([quiet, quiet, 1, 1, 1]);
+    const mechanic = COMBAT_RULES.pacing.mechanicRoundSpeed;
+    expect(timeline.speeds).toEqual([quiet, quiet, mechanic, 1, 1]);
+    // Mechanik-Runden laufen langsamer als ruhige Runden, damit man die Ankündigung lesen kann
+    expect(mechanic).toBeLessThan(quiet);
   });
 
   it('Trash: alles schnell, außer der Runde, in der ein Held fällt', () => {

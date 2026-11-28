@@ -27,7 +27,7 @@ import { FoundingScreen } from './ui/FoundingScreen.js';
 import { RaidScreen } from './ui/RaidScreen.js';
 import { EndEvaluationOverlay } from './ui/EndEvaluationOverlay.js';
 import { Sound } from './ui/Sound.js';
-import { showToast, holdToasts, releaseToasts } from './ui/Toast.js';
+import { showToast, holdToasts, releaseToasts, takeHeldToasts, groupToastEntries } from './ui/Toast.js';
 import { t, getLanguage } from './core/Language.js';
 import { applyDataLanguage } from './core/DataLanguage.js';
 import { loadLanguage, changeLanguage } from './ui/LanguageSetting.js';
@@ -243,8 +243,9 @@ game.on('heroLevelUp', (data) => {
   levelUpBanner.show(data.hero, data.newLevel);
 });
 
+// groupKey 'healed': Werden mehrere Helden am selben Abend fit, fasst der Tagesabschluss das zusammen
 game.on('heroHealed', (hero) => {
-  showToast(t('main.healed', { name: hero.name }), '#1eff00');
+  showToast(t('main.healed', { name: hero.name }), '#1eff00', null, 'healed');
 });
 
 // Tagesabschluss: Kämpfe als Szene, danach Zusammenfassung mit Beute
@@ -265,11 +266,27 @@ game.on('gameWon', (evaluation) => {
   }
 });
 
+// Die Meldungen des Abends erscheinen als Chips in der Bilanz der Zusammenfassung statt als Toasts,
+// die Karten und den Knopf "Weiter" verdecken. Gleichartige werden zusammengefasst ("4 Helden wieder fit").
+// Nur Meldungen mit Knopf (z.B. "Rückgängig") bleiben Toasts, damit man den Knopf erreicht.
+function showHeldToastsAsNotices() {
+  const entries = groupToastEntries(takeHeldToasts(), {
+    healed: (count) => t('main.healedMany', { count }),
+  });
+  dayEndOverlay.showNotices(entries.filter((entry) => !entry.action));
+  for (const entry of entries.filter((entry) => entry.action)) {
+    showToast(entry.text, entry.color, entry.action);
+  }
+}
+
+let levelUpTimer = null; // wartet, bis die EP-Balken der Zusammenfassung voll gelaufen sind
 dayEndOverlay = new DayEndOverlay(game, {
-  // Erst in der Zusammenfassung kommen die Level-Up-Banner (sonst verraten sie das Ergebnis)
-  onSummaryShown: () => {
-    levelUpBanner.release();
-    releaseToasts();
+  // Erst in der Zusammenfassung kommen die Level-Up-Banner (sonst verraten sie das Ergebnis),
+  // und zwar erst, wenn die EP-Balken fertig gefüllt sind
+  onSummaryShown: (xpAnimationMs = 0) => {
+    showHeldToastsAsNotices();
+    clearTimeout(levelUpTimer);
+    levelUpTimer = setTimeout(() => levelUpBanner.release(), xpAnimationMs);
   },
   onOpenChest: (boxTypeId) => {
     showScreen('treasury');
@@ -277,6 +294,7 @@ dayEndOverlay = new DayEndOverlay(game, {
     showPendingEndEvaluation();
   },
   onClosed: () => {
+    clearTimeout(levelUpTimer);
     levelUpBanner.release();
     releaseToasts();
     showPendingEndEvaluation();

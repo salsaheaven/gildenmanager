@@ -4714,6 +4714,118 @@ body.locked-talents .talent-lock-hint {
   display: none;
 }
 
+/* ---------- W2: Tagesabschluss und Kampfszene – schneller und belohnender ---------- */
+
+/* Szenen-Wahl "Höhepunkte / Alle / Keine": schlanke Leiste, bleibt immer sichtbar */
+.day-end-modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.day-end-modes-label {
+  margin-right: 4px;
+  color: var(--text-dim);
+}
+
+/* Ein Tempo-Knopf (1x → 2x → 4x) statt drei Knöpfen */
+.scene-speed {
+  min-width: 64px;
+  padding: 2px 10px;
+}
+
+/* Meldungen des Abends ("3 Helden wieder fit") als Chips in der Bilanz statt als Toasts */
+.day-balance-part.day-notice {
+  color: var(--notice-color);
+  border-color: var(--notice-color);
+  border-style: dashed;
+}
+
+/* Zeile eines Helden in der Zusammenfassung: Bild links, rechts Name + EP und darunter der EP-Balken */
+.day-hero-row.day-hero-xp-row {
+  flex-wrap: nowrap;
+}
+
+.day-hero-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* EP-Balken (XpBar.js): füllt sich, bei Level-Up läuft er voll, "Level Up!" leuchtet auf */
+.xp-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-basis: 100%;
+}
+
+.xp-bar-level {
+  min-width: 42px;
+  font-family: var(--font-title);
+  font-size: 9px;
+  color: var(--text-dim);
+}
+
+.xp-bar-track {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  background: #0c0914;
+  border: 2px solid var(--border);
+}
+
+.xp-bar-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(#c9a6ff, #7b4fd6);
+}
+
+.xp-bar-flash {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  translate: 0 -50%;
+  padding: 0 6px;
+  font-family: var(--font-title);
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--gold);
+  background: rgba(12, 9, 20, 0.85);
+  text-shadow: 0 0 6px rgba(255, 210, 63, 0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.xp-bar.level-up .xp-bar-flash {
+  animation: xp-level-up 0.6s ease-out forwards;
+}
+
+.xp-bar.level-up .xp-bar-level {
+  color: var(--gold);
+}
+
+.xp-bar.level-up .xp-bar-track {
+  animation: xp-track-glow 0.6s ease-out;
+}
+
+@keyframes xp-level-up {
+  0%   { opacity: 0; scale: 0.5; }
+  30%  { opacity: 1; scale: 1.35; }
+  60%  { scale: 1; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes xp-track-glow {
+  0%   { box-shadow: 0 0 0 rgba(255, 210, 63, 0); }
+  30%  { box-shadow: 0 0 14px rgba(255, 210, 63, 0.95); border-color: var(--gold); }
+  100% { box-shadow: 0 0 0 rgba(255, 210, 63, 0); }
+}
+
 @media (max-width: 700px) {
   /* Heldenbildschirm: entweder die Übersicht oder die Details eines Helden */
   .hero-screen:not(.show-detail) .hero-detail,
@@ -4907,6 +5019,45 @@ body.locked-talents .talent-lock-hint {
     min-height: 0;
     max-height: 36vh;
     overflow-y: auto;
+  }
+
+  /* ---------- W2: Tagesabschluss und Kampfszene auf dem Handy ---------- */
+
+  /* Weniger Rand, damit die Szene mehr Platz hat */
+  .day-end-overlay {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .day-end-title {
+    font-size: 14px;
+  }
+
+  .day-end-header .skip-all-button {
+    padding: 4px 12px;
+  }
+
+  .day-end-sub {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  /* Die Szene füllt die Höhe des Bildschirms (die Szene ist verkleinert, deshalb geteilt durch den Zoom) */
+  .day-end-overlay .battle-scene {
+    zoom: 0.82;
+  }
+
+  /* Figuren stehen unten auf dem Boden, darüber ist Platz für Skill-Namen und Zahlen */
+  .day-end-overlay .scene-field {
+    align-items: flex-end;
+    min-height: calc((100dvh - 300px) / 0.82);
+    padding: 60px 8px 28px;
+  }
+
+  .day-end-overlay .scene-ticker {
+    min-height: 0;
+    height: 150px;
+    overflow: hidden;
   }
 }
 

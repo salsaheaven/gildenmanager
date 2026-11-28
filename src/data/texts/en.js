@@ -77,6 +77,7 @@ export const TEXTS_EN = {
   main: {
     unlocked: ({ name }) => 'Unlocked: ' + name,
     healed: ({ name }) => name + ' is fit again!',
+    healedMany: ({ count }) => count + ' heroes fit again',
     quietDay: ({ wages, day }) => 'A quiet day. Wages: −' + wages + ' gold. Day ' + day + ' begins.',
   },
 
@@ -497,10 +498,14 @@ export const TEXTS_EN = {
   // Tagesabschluss (DayEndOverlay) und Kampfszene (BattleScene)
   dayEnd: {
     veilHint: ({ name, count }) => name + ': ' + count + ' heroes without their full class set were weakened. Set pieces drop in the set dungeons.',
-    modeAll: 'All fights',
-    modeBosses: 'Bosses only',
+    modeLabel: 'Scenes:',
+    modeHighlights: 'Highlights',
+    modeAll: 'All',
     modeNone: 'None',
-    skipAll: 'Skip all',
+    skipAll: 'Skip',
+    xpLevel: ({ level }) => 'Lv ' + level,
+    xpLevelUp: 'Level Up!',
+    speedTitle: 'Scene speed (tap to change)',
     reportOf: ({ day }) => 'Report of day ' + day,
     evening: ({ day }) => 'Day ' + day + ' – evening',
     raidEncounter: ({ name, number, total, encounter }) => 'Raid · ' + name + ' · encounter ' + number + '/' + total + ': ' + encounter,
@@ -543,7 +548,6 @@ export const TEXTS_EN = {
     noLoot: 'No loot.',
     openNow: 'Open now!',
     heroXp: ({ name, xp, catchUp }) => name + ' +' + xp + ' XP' + (catchUp ? ' (catch-up bonus)' : ''),
-    levelReached: ({ level }) => 'Level ' + level + '!',
     injuredShort: 'injured',
     trainingSkipped: ({ name }) => name + ': training skipped, not enough gold for the trainer',
     trained: ({ name, xp, level }) => name + ' trains: +' + xp + ' XP' + (level ? ' · level ' + level + '!' : ''),

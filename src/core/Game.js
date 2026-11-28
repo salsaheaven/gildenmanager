@@ -598,6 +598,7 @@ export class Game {
       chestBonusItems: 0,   // Extra-Items durch "Glückspilz"
       chestBonusHero: null,
       firstClear: false,
+      firstAttempt: this.guild.getAttempts(dungeon.id) === 0, // der erste Versuch in diesem Dungeon? (für "Höhepunkte")
       serverFirst: false,   // als erste Gilde des Servers geschafft?
       // "Woran es lag": Top-Ursachen, Tipp und Hinweise (nur bei Niederlage oder Gefallenen, sonst null)
       // Mechaniken noch nicht erkundeter Bosse bleiben dabei vage

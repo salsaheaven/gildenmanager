@@ -9,7 +9,8 @@
 //   4. Wer gefallen ist, wird verletzt
 // ============================================================
 
-import { EXPERIENCE, INJURIES } from '../data/experience.js';
+import { EXPERIENCE, INJURIES, getXpForNextLevel } from '../data/experience.js';
+import { SCALING } from '../data/scaling.js';
 
 // EP für die ganze Gruppe aus einem Run (bevor sie pro Held angepasst werden)
 // result  = Ergebnis von simulateRun, dungeon = Dungeon-Daten
@@ -56,7 +57,8 @@ export function getHeroXpFactor(hero, dungeon, guild) {
 
 // Verteilt EP und Verletzungen an die echten Helden der Gilde.
 // random = Zufall des Spiels (fürs Lazarett: Mit etwas Glück wird ein Gefallener gar nicht verletzt)
-// Gibt pro Held zurück: { heroId, name, xp, levelsGained, newLevel, catchUp, injured, savedByInfirmary }
+// Gibt pro Held zurück: { heroId, name, xp, levelsGained, newLevel, catchUp, injured, savedByInfirmary,
+//   levelBefore, xpBefore, xpAfter } (der alte und neue EP-Stand sind für den EP-Balken im Tagesabschluss)
 export function applyRunResults(guild, result, dungeon, random) {
   const injuryAvoidChance = guild.hall.getEffect('injuryAvoidChance', 0);
   const groupXp = calculateRunXp(result, dungeon);
@@ -70,6 +72,8 @@ export function applyRunResults(guild, result, dungeon, random) {
     // Erst den Faktor bestimmen, dann EP geben (sonst zählt das neue Level schon mit)
     const catchUp = getsCatchUpXp(hero, guild);
     const xp = Math.round(groupXp * getHeroXpFactor(hero, dungeon, guild));
+    const levelBefore = hero.level;
+    const xpBefore = hero.xp;
     const levelsGained = hero.addXp(xp);
 
     let injured = !heroResult.alive;
@@ -91,7 +95,35 @@ export function applyRunResults(guild, result, dungeon, random) {
       catchUp: catchUp,
       injured: injured,
       savedByInfirmary: savedByInfirmary,
+      levelBefore: levelBefore,
+      xpBefore: xpBefore,
+      xpAfter: hero.xp,
     });
   }
   return outcomes;
+}
+
+// Wie füllt sich der EP-Balken eines Helden im Tagesabschluss? Gibt die Abschnitte in Reihenfolge zurück:
+//   [{ level, from, to, levelUp }]  from/to = Füllstand von 0 bis 1 auf diesem Level,
+//   levelUp = true: Der Balken läuft voll, dann kommt "Level Up!" und er beginnt beim nächsten Abschnitt von vorn.
+// Beispiel: Level 3 mit 80 % → +50 % EP → [{ level: 3, from: 0.8, to: 1, levelUp: true }, { level: 4, from: 0, to: 0.3 }]
+// heroResult = ein Eintrag aus applyRunResults. Fehlt der alte Stand (alter Bericht), gibt es nur den neuen Stand.
+export function getXpBarSteps(heroResult) {
+  const newLevel = heroResult.newLevel;
+  const fillAt = (level, xp) => (level >= SCALING.maxLevel ? 1 : Math.min(1, xp / getXpForNextLevel(level)));
+  if (heroResult.levelBefore === undefined || heroResult.xpBefore === undefined) {
+    const fill = fillAt(newLevel, heroResult.xpAfter || 0);
+    return [{ level: newLevel, from: fill, to: fill, levelUp: false }];
+  }
+  const steps = [];
+  let level = heroResult.levelBefore;
+  let from = fillAt(level, heroResult.xpBefore);
+  // Für jedes gewonnene Level läuft der Balken einmal voll
+  while (level < newLevel) {
+    steps.push({ level: level, from: from, to: 1, levelUp: true });
+    level++;
+    from = 0;
+  }
+  steps.push({ level: newLevel, from: from, to: fillAt(newLevel, heroResult.xpAfter), levelUp: false });
+  return steps;
 }

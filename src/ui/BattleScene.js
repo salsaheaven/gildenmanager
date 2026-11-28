@@ -11,7 +11,9 @@
 //     Skill-Namen erscheinen im Raid nur bei Gegnern, sonst wird es bei 20 Helden zu unruhig.
 //
 // Die Szene läuft nicht von selbst: Wer sie benutzt, ruft in jedem Bild update(sekunden) auf.
-// Mit den Knöpfen 1x / 2x / 4x läuft sie schneller. Die Wahl wird im Browser gemerkt.
+// Ein Tempo-Knopf schaltet 1x → 2x → 4x weiter (Standard: defaultSceneSpeed in combatRules.js).
+// Die Wahl wird im Browser gemerkt.
+// Pro Seite (Helden / Gegner) steht immer nur ein großer Skill-Name, damit sich die Namen nicht überlappen.
 // Zeitraffer: Trash und ruhige Runden laufen zusätzlich schneller (siehe BattleTimeline.js),
 // dann steht oben "Zeitraffer ⏩".
 // ============================================================
@@ -51,6 +53,7 @@ export class BattleScene {
 
     this.time = 0;
     this.speed = loadSpeed();  // Abspiel-Geschwindigkeit (1, 2 oder 4)
+    this.callouts = { hero: null, enemy: null }; // der gerade sichtbare Skill-Name pro Seite
     this.entryIndex = 0;
     this.finished = false;
     this.units = {}; // Kämpfer-id → Elemente der Figur
@@ -63,7 +66,7 @@ export class BattleScene {
     } else {
       this.buildLayout();
     }
-    this.renderSpeedButtons();
+    this.setupSpeedButton();
     this.tooltip = new SkillTooltip(this.container.querySelector('.scene-field'));
     this.container.querySelector('.scene-skip').hidden = !showSkip;
     for (const info of result.startingCombatants) {
@@ -80,7 +83,7 @@ export class BattleScene {
         <div class="scene-top">
           <span class="scene-round">${t('dayEnd.ready')}</span>
           <span class="scene-timelapse" hidden>${t('dayEnd.timeLapse')}</span>
-          <span class="scene-speeds"></span>
+          <button class="scene-speed"></button>
           <button class="scene-skip">${t('dayEnd.skip')}</button>
         </div>
         <div class="scene-field">
@@ -113,7 +116,7 @@ export class BattleScene {
         <div class="scene-top">
           <span class="scene-round">${t('dayEnd.ready')}</span>
           <span class="scene-timelapse" hidden>${t('dayEnd.timeLapse')}</span>
-          <span class="scene-speeds"></span>
+          <button class="scene-speed"></button>
           <button class="scene-skip">${t('dayEnd.skip')}</button>
         </div>
         <div class="scene-field raid-field">
@@ -135,22 +138,19 @@ export class BattleScene {
     return this.container.querySelector('.raid-group[data-group="' + groupIndex + '"]');
   }
 
-  // Knöpfe 1x / 2x / 4x
-  renderSpeedButtons() {
-    const container = this.container.querySelector('.scene-speeds');
-    container.innerHTML = '';
-    for (const speed of COMBAT_RULES.sceneSpeeds) {
-      const button = document.createElement('button');
-      button.textContent = speed + 'x';
-      button.classList.toggle('active', speed === this.speed);
-      button.addEventListener('click', () => {
-        Sound.click();
-        this.speed = speed;
-        saveSpeed(speed);
-        this.renderSpeedButtons();
-      });
-      container.appendChild(button);
-    }
+  // Ein Knopf für das Tempo: Jeder Druck schaltet zum nächsten Tempo (1x → 2x → 4x → 1x)
+  setupSpeedButton() {
+    const button = this.container.querySelector('.scene-speed');
+    button.title = t('dayEnd.speedTitle');
+    button.textContent = this.speed + 'x ⏵';
+    button.addEventListener('click', () => {
+      Sound.click();
+      const speeds = COMBAT_RULES.sceneSpeeds;
+      const nextIndex = (speeds.indexOf(this.speed) + 1) % speeds.length;
+      this.speed = speeds[nextIndex];
+      saveSpeed(this.speed);
+      button.textContent = this.speed + 'x ⏵';
+    });
   }
 
   // Wie schnell die Szene gerade wirklich läuft: gewähltes Tempo × Zeitraffer
@@ -427,11 +427,17 @@ export class BattleScene {
     playEffect(field, action.fx, sourceSprite, targetSprites, flightMilliseconds, this.getAnimationRate());
   }
 
-  // Großer Skill-Name über dem Handelnden (Helden goldgelb, Gegner orange-rot)
+  // Großer Skill-Name über dem Handelnden (Helden goldgelb, Gegner orange-rot).
+  // Ein neuer Name ersetzt den alten derselben Seite, damit sich die Namen nicht überlappen.
   showSkillCallout(source, name) {
+    const side = source.element.classList.contains('hero-unit') ? 'hero' : 'enemy';
+    if (this.callouts[side]) {
+      this.callouts[side].remove();
+    }
     const callout = document.createElement('div');
-    callout.className = 'skill-callout' + (source.element.classList.contains('hero-unit') ? '' : ' enemy-callout');
+    callout.className = 'skill-callout' + (side === 'hero' ? '' : ' enemy-callout');
     callout.textContent = name;
+    this.callouts[side] = callout;
     source.element.querySelector('.unit-floats').appendChild(callout);
     this.keepInsideField(callout);
     // Bei 1x etwa 1,6 Sekunden sichtbar, bei 4x entsprechend kürzer
@@ -622,13 +628,13 @@ function loadSpeed() {
   } catch (error) {
     // nichts gemerkt: Standard-Tempo
   }
-  return COMBAT_RULES.sceneSpeeds[0];
+  return COMBAT_RULES.defaultSceneSpeed;
 }
 
 function saveSpeed(speed) {
   try {
     localStorage.setItem(SPEED_STORAGE_KEY, String(speed));
   } catch (error) {
-    // nicht schlimm, dann gilt beim nächsten Mal wieder 1x
+    // nicht schlimm, dann gilt beim nächsten Mal wieder das Standard-Tempo
   }
 }
