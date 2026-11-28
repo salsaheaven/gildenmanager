@@ -31,7 +31,7 @@ import { updateUnlocks, getUnannouncedUnlocks } from '../systems/Unlocks.js';
 import { UNLOCKS } from '../data/unlocks.js';
 import { getSet } from '../data/sets.js';
 import { getItemName } from '../systems/ItemNames.js';
-import { getKnownCount, getKnowledgeTotal, getKnowledgeLevel, isEncounterKnown, getKnownDamageTypes, getHiddenMechanicNames } from '../systems/DungeonKnowledge.js';
+import { getKnownCount, getKnowledgeTotal, getKnowledgeLevel, isEncounterKnown, getKnownDamageTypes, getHiddenMechanicNames, revealDefeatedBosses } from '../systems/DungeonKnowledge.js';
 import { brew } from '../systems/AlchemySystem.js';
 import { START_TEAM_RULES, START_TEAM_CLASSES } from '../data/startTeam.js';
 import { advanceRivals, recordPlayerClear, recordPlayerRaidKill, getLeaderboard } from '../systems/RivalSystem.js';
@@ -578,6 +578,10 @@ export class Game {
     const result = expedition.resolve(heroes);
     const dungeon = getDungeon(expedition.dungeonId);
     const success = result.outcome === 'success';
+    // Besiegte Bosse gelten als aufgedeckt (Dungeonwissen, auch ohne Erkunden)
+    const defeatedBosses = result.encounters.filter((encounterResult, index) =>
+      dungeon.encounters[index].type === 'boss' && encounterResult.outcome === 'victory').length;
+    revealDefeatedBosses(this.guild, dungeon.id, defeatedBosses);
 
     const report = {
       expeditionId: expedition.id,
