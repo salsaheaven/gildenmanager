@@ -7,7 +7,9 @@
 // id        = Kennung, nach der die Oberfläche fragt (game.isFeatureUnlocked)
 // name      = Anzeige im Hinweis ("Neu: Taverne")
 // text      = kurze Erklärung beim ersten Auftauchen
-// screenId  = wohin der Hinweis springt (null = nirgends)
+// screenId  = wohin der Hinweis springt (null = nirgends): ein Bildschirm oder eins der besonderen Ziele
+//             'inventory' (Inventar-Fenster), 'collection' (Sammelbuch-Fenster), 'heroTalents' (Held mit freiem Talent),
+//             siehe goToTodo in main.js
 // condition = freigeschaltet, sobald EINE dieser Bedingungen erfüllt ist:
 //   day        = ab diesem Tag
 //   clears     = so viele geschaffte Dungeon-Runs insgesamt
@@ -23,7 +25,7 @@ export const UNLOCKS = [
     text: 'In der Taverne warten jeden Tag neue Bewerber. Mehr Helden bedeuten mehr Gruppen.',
   },
   {
-    id: 'talents', name: 'Talente', screenId: 'heroes', condition: { heroLevel: 5 },
+    id: 'talents', name: 'Talente', screenId: 'heroTalents', condition: { heroLevel: 5 },
     text: 'Ab Level 5 wählen Helden Talente. Jede Reihe bietet zwei Wege.',
   },
   {
@@ -35,11 +37,11 @@ export const UNLOCKS = [
     text: 'Vier andere Gilden kämpfen um dieselben Dungeons. Ticker und Rangliste stehen im Tagesplan.',
   },
   {
-    id: 'crafting', name: 'Zerlegen und Verbessern', screenId: 'treasury', condition: { clears: 1, day: 5 },
+    id: 'crafting', name: 'Zerlegen und Verbessern', screenId: 'inventory', condition: { clears: 1, day: 5 },
     text: 'Im Inventar kannst du Items zerlegen und mit dem Material andere verbessern (+1 bis +10).',
   },
   {
-    id: 'collection', name: 'Sammelbuch', screenId: 'treasury', condition: { bossItems: 1 },
+    id: 'collection', name: 'Sammelbuch', screenId: 'collection', condition: { bossItems: 1 },
     text: 'Jedes Boss-Item kommt ins Sammelbuch. Eine volle Seite bringt einen Titel und mehr Gold.',
   },
   {

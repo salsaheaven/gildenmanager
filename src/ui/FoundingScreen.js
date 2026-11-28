@@ -1,5 +1,6 @@
 // ============================================================
 // FOUNDINGSCREEN – Startbildschirm "Gründe deine Gilde" (Vollbild, nur bei einem neuen Spielstand)
+//   - ein Satz zum Ziel des Spiels (Sieg über Vaelor, den Endboss)
 //   - Gildenname eingeben
 //   - die 5 Helden der festen Starttruppe ansehen (Bild, Klasse, Position, Rüstungsart)
 //   - "Los geht's" gründet die Gilde (Game.foundGuild), danach verschwindet der Bildschirm
@@ -29,6 +30,7 @@ export class FoundingScreen {
     this.root.innerHTML = `
       <div class="founding-box">
         <h1>${t('founding.title')}</h1>
+        <p class="founding-goal">${t('founding.goal')}</p>
         <label class="founding-name">
           ${t('founding.nameLabel')}
           <input type="text" maxlength="${START_TEAM_RULES.maxGuildNameLength}" placeholder="${START_TEAM_RULES.defaultGuildName}">

@@ -1,5 +1,7 @@
 // ============================================================
 // TOPBAR – die Leiste oben: Gildenname (mit Titel aus dem Sammelbuch), Gold, aktueller Tag, Knopf "Tag beenden"
+// und das Zahnrad-Menü ⚙ mit Ton, Sprache und "Neues Spiel" (selten gebraucht, deshalb versteckt).
+// Am Knopf "Tag beenden" zeigt eine kleine Zahl, wie viele Punkte aus "Was gibt es heute zu tun?" noch offen sind.
 // ============================================================
 
 import { t, getLanguage, LANGUAGES } from '../core/Language.js';
@@ -27,11 +29,15 @@ export class TopBar {
       <button class="end-day-button">
         <span class="end-day-label">${t('topBar.endDay')}</span>
         <span class="end-day-plan"></span>
+        <span class="end-day-todos" hidden></span>
       </button>
-      <div class="menu-buttons">
-        <button class="mute-button"></button>
-        <button class="language-button"></button>
-        <button class="reset-button">${t('topBar.reset')}</button>
+      <div class="settings">
+        <button class="settings-button" title="${t('topBar.menuInfo')}" aria-label="${t('topBar.menuInfo')}">${t('topBar.menu')}</button>
+        <div class="settings-menu" hidden>
+          <button class="mute-button"></button>
+          <button class="language-button"></button>
+          <button class="reset-button">${t('topBar.resetLong')}</button>
+        </div>
       </div>
     `;
 
@@ -48,7 +54,19 @@ export class TopBar {
     this.update();
   }
 
+  // Das Zahnrad öffnet und schließt das Menü. Ein Tipp irgendwo anders schließt es auch.
   setupMenuButtons() {
+    const menu = this.root.querySelector('.settings-menu');
+    this.root.querySelector('.settings-button').addEventListener('click', () => {
+      Sound.click();
+      menu.hidden = !menu.hidden;
+    });
+    document.addEventListener('click', (event) => {
+      if (!menu.hidden && !event.target.closest('.settings')) {
+        menu.hidden = true;
+      }
+    });
+
     const muteButton = this.root.querySelector('.mute-button');
     muteButton.addEventListener('click', () => {
       Sound.toggleMuted();
@@ -59,7 +77,7 @@ export class TopBar {
     // Sprache: zeigt die andere Sprache an (DE ↔ EN); Umschalten speichert und lädt die Seite neu
     const languageButton = this.root.querySelector('.language-button');
     const otherLanguage = getLanguage() === 'de' ? 'en' : 'de';
-    languageButton.textContent = LANGUAGES[otherLanguage];
+    languageButton.textContent = t('topBar.language', { name: LANGUAGES[otherLanguage] });
     languageButton.title = t('topBar.languageInfo');
     languageButton.addEventListener('click', () => {
       Sound.click();
@@ -74,10 +92,10 @@ export class TopBar {
         return;
       }
       resetButton.classList.add('confirm');
-      resetButton.textContent = t('topBar.resetConfirm');
+      resetButton.textContent = t('topBar.resetConfirmLong');
       setTimeout(() => {
         resetButton.classList.remove('confirm');
-        resetButton.textContent = t('topBar.reset');
+        resetButton.textContent = t('topBar.resetLong');
       }, 3000);
     });
   }
@@ -126,6 +144,12 @@ export class TopBar {
     }
     this.root.querySelector('.end-day-plan').textContent = planText;
     this.root.querySelector('.end-day-button').classList.toggle('has-runs', runs > 0 || guild.raidPlan.activeToday);
+
+    // Kleine Zahl am Knopf: so viele Punkte aus "Was gibt es heute zu tun?" sind noch offen
+    const openTodos = this.game.getDailyTodos().length;
+    const todoBadge = this.root.querySelector('.end-day-todos');
+    todoBadge.hidden = openTodos === 0;
+    todoBadge.textContent = t('topBar.openTodos', { count: openTodos });
 
     this.root.querySelector('.mute-button').textContent = Sound.isMuted() ? t('topBar.soundOff') : t('topBar.soundOn');
   }
