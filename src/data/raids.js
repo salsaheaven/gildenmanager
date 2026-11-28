@@ -10,6 +10,10 @@
 //   minHeroes    = mit weniger Helden darf der Raid nicht los (mit weniger als 20 wird es deutlich schwerer)
 //   minTanks     = so viele Tanks braucht der Raid mindestens (wegen des Tankwechsels)
 //   minHealers   = so viele Heiler braucht der Raid mindestens
+//   determination = Raid-Entschlossenheit (gegen Raid-Mauern): Jeder Wipe an einem Raid-Boss gibt dem Raid
+//                  gegen genau diesen Boss einen Stapel, höchstens maxStacks. Pro Stapel zählen
+//                  damageDone (+0.05 = +5 % Schaden) und damageTaken (−0.03 = −3 % erlittener Schaden).
+//                  Nach dem Sieg über den Boss fallen seine Stapel auf 0 (siehe entities/RaidPlan.js).
 //
 // Ein Raid (RAIDS):
 //   id, name, description = Anzeige
@@ -41,6 +45,7 @@ export const RAID_RULES = {
   minHeroes: 10,
   minTanks: 2,
   minHealers: 4,
+  determination: { maxStacks: 5, damageDone: 0.05, damageTaken: -0.03 },
 };
 
 export const RAIDS = [

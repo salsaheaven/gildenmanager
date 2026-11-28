@@ -1438,7 +1438,9 @@ export class Game {
     const startIndex = this.getNextRaidEncounterIndex();
     const groups = getFightingGroups(this.guild, plan);
     const seed = Math.floor(this.random.next() * 2147483647);
-    const result = simulateRaidRun({ groups: groups, raidId: raid.id, startIndex: startIndex, seed: seed, recordLog: true });
+    // Raid-Entschlossenheit: Stapel gegen Bosse, an denen der Raid schon gewipet ist (siehe RaidPlan)
+    const result = simulateRaidRun({ groups: groups, raidId: raid.id, startIndex: startIndex, seed: seed, recordLog: true,
+      determination: plan.determination });
 
     const report = {
       raidId: raid.id,
@@ -1460,13 +1462,20 @@ export class Game {
       heroNames: result.heroes.map((hero) => hero.name),
       fallenNames: result.heroes.filter((hero) => !hero.alive).map((hero) => hero.name),
       heroResults: [],
+      // Raid-Entschlossenheit nach einem Wipe am Boss: { bossId, stacks } (sonst null)
+      determinationGained: null,
     };
     result.encounters.forEach((encounterResult, offset) => {
       const encounter = raid.encounters[startIndex + offset];
       if (encounterResult.outcome !== 'victory') {
+        // Wipe an einem Boss: Der Raid ist gegen ihn beim nächsten Mal entschlossener
+        if (encounter.type === 'boss') {
+          report.determinationGained = { bossId: encounter.bossId, stacks: plan.addDetermination(encounter.bossId) };
+        }
         return;
       }
       if (encounter.type === 'boss') {
+        plan.resetDetermination(encounter.bossId);
         plan.markBossDefeated(raid.id, encounter.bossId, this.getWeek());
         // Zum ersten Mal besiegt: in den Ticker, evtl. Server-First (Raid-Rennen)
         if (plan.bossKillDays[encounter.bossId] === undefined) {

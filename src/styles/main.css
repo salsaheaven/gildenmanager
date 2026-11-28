@@ -5173,6 +5173,28 @@ body.locked-talents .talent-lock-hint {
   color: var(--gold);
 }
 
+/* ---------- W4: Raid-Entschlossenheit, Taverne ---------- */
+
+/* Raid: "Entschlossenheit ■■■□□" beim nächsten Boss */
+.raid-determination {
+  margin: 6px 0 2px;
+  font-size: 16px;
+  color: var(--text-dim);
+}
+
+.raid-determination-bar {
+  letter-spacing: 2px;
+}
+
+.raid-determination.active b,
+.raid-determination.active .raid-determination-bar {
+  color: #ff8000;
+}
+
+.raid-determination-effect {
+  color: #9be15d;
+}
+
 @media (max-width: 700px) {
   .hero-pick-sheet {
     position: fixed;
