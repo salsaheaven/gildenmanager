@@ -23,6 +23,18 @@ export const GROUP_RULES = {
   required: { tank: 1, healer: 1 },
 };
 
+// Sicherheits-Regel für stehende Gruppen beim morgendlichen Einplanen (entschieden 2026-11-28, Paket W1):
+// Erst springt für jedes verletzte Mitglied ein freier Held derselben Position ein.
+// Danach setzt die Gruppe heute von selbst aus (zieht nicht los), wenn
+//   - weniger als minHeroes Helden mitgehen könnten, oder
+//   - eine dieser Positionen fehlt (nur, wenn die Gruppe sie in ihrer festen Aufstellung hat;
+//     wer bewusst ohne Heiler losschickt, soll nicht jeden Tag aussetzen).
+// So zieht keine Gruppe mehr ohne Tank oder als einzelner Held los und verliert sinnlos.
+export const GROUP_SAFETY = {
+  minHeroes: 3,
+  requiredPositions: ['tank', 'healer'],
+};
+
 // Namen für stehende Gruppen (siehe systems/StandingGroups.js), der erste freie wird genommen
 export const GROUP_NAMES = ['Gruppe A', 'Gruppe B', 'Gruppe C', 'Gruppe D', 'Gruppe E', 'Gruppe F', 'Gruppe G', 'Gruppe H'];
 

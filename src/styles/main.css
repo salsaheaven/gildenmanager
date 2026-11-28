@@ -4714,6 +4714,27 @@ body.locked-talents .talent-lock-hint {
   display: none;
 }
 
+/* ---------- W1: Gruppen-Sicherheit und Morgen-Routine ---------- */
+
+/* Aufgaben-Eintrag "X Helden haben neue Ausrüstung" mit dem Knopf "Alle ausrüsten" daneben */
+.todo-row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.todo-row .todo-entry {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-equip-all {
+  flex: none;
+  color: #1eff00;
+  border-color: #1eff00;
+  white-space: nowrap;
+}
+
 @media (max-width: 700px) {
   /* Heldenbildschirm: entweder die Übersicht oder die Details eines Helden */
   .hero-screen:not(.show-detail) .hero-detail,

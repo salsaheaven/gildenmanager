@@ -25,11 +25,11 @@ import { countPossibleGroups, groupHeroesByPosition, checkGroup } from '../syste
 import { getPositionId, GROUP_NAMES } from '../data/groupRules.js';
 import { getDailyTodos, getEndDayWarnings } from '../systems/DailyTodo.js';
 import { suggestAutoGroup, getCounterStatus } from '../systems/AutoGroup.js';
-import { getFreeGroupName, getMissingMembers, findSubstitute, getAvailableSupplies } from '../systems/StandingGroups.js';
+import { getFreeGroupName, getMissingMembers, findSubstitute, getAvailableSupplies, getSafetyProblem } from '../systems/StandingGroups.js';
 import { StandingGroup } from '../entities/StandingGroup.js';
 import { updateUnlocks, getUnannouncedUnlocks } from '../systems/Unlocks.js';
 import { UNLOCKS } from '../data/unlocks.js';
-import { getSet } from '../data/sets.js';
+import { chooseBestItems } from '../systems/BestGear.js';
 import { getItemName } from '../systems/ItemNames.js';
 import { getKnownCount, getKnowledgeTotal, getKnowledgeLevel, isEncounterKnown, getKnownDamageTypes, getHiddenMechanicNames } from '../systems/DungeonKnowledge.js';
 import { brew } from '../systems/AlchemySystem.js';
@@ -773,9 +773,10 @@ export class Game {
     return getDailyTodos(this.guild, this.lastDaySummary);
   }
 
-  // Offene Punkte, die etwas kosten, wenn der Tag jetzt endet (Nachfrage bei "Tag beenden", blockiert nie)
-  getEndDayWarnings() {
-    return getEndDayWarnings(this.guild);
+  // Offene Punkte, die etwas kosten, wenn der Tag jetzt endet (Nachfrage bei "Tag beenden", blockiert nie).
+  // riskNotes = Einschätzungen der geplanten Runs aus der Oberfläche: [{ groupName, dungeonId, riskId }] (siehe systems/DailyTodo.js)
+  getEndDayWarnings(riskNotes = []) {
+    return getEndDayWarnings(this.guild, riskNotes);
   }
 
   // Wie viele vollständige Gruppen gehen heute noch aus den freien Helden? (siehe systems/GroupCounter.js)
@@ -818,8 +819,9 @@ export class Game {
   }
 
   // Legt für jeden Platz das beste passende Item aus dem Inventar an ("Bestes anlegen").
-  // "Bestes" = höchste Summe der Werte, die der Klasse nützen (Hero.getUpgradeValue); Resistenzen und Set-Boni
-  // zählen nicht. Getragene Teile des eigenen Klassen-Sets bleiben aber dran, gesperrte Items (Schloss) auch.
+  // "Bestes" = höchste Summe der Werte, die der Klasse nützen (Hero.getUpgradeValue); Resistenzen zählen nicht.
+  // Teile des eigenen Klassen-Sets haben Vorrang, sobald damit ein Set-Bonus entsteht; getragene Teile des eigenen Sets
+  // und gesperrte Items (Schloss) bleiben dran. Die Regeln stehen in systems/BestGear.js.
   // Danach gelten alle Plätze als gesehen (keine "neu"-Markierung mehr).
   // Gibt zurück, wie viele Items angelegt wurden.
   equipBestItems(heroId) {
@@ -828,30 +830,8 @@ export class Game {
       return 0;
     }
     let count = 0;
-    for (const slot in hero.equipment) {
-      let bestItem = null;
-      let bestValue = 0;
-      // Teile des eigenen Klassen-Sets bleiben dran (sonst gingen Set-Boni verloren)
-      const current = hero.equipment[slot];
-      if (current && current.setId && getSet(current.setId).classId === hero.classId) {
-        continue;
-      }
-      // Gesperrte Items hat der Spieler bewusst festgelegt
-      if (current && current.locked) {
-        continue;
-      }
-      for (const item of this.guild.inventory) {
-        if (item.getSlot() !== slot || !hero.canEquip(item)) {
-          continue;
-        }
-        const value = hero.getUpgradeValue(item);
-        if (value > bestValue) {
-          bestValue = value;
-          bestItem = item;
-        }
-      }
-      if (bestItem) {
-        this.equipItem(heroId, bestItem.id);
+    for (const choice of chooseBestItems(this.guild, hero)) {
+      if (this.equipItem(heroId, choice.item.id)) {
         count++;
       }
     }
@@ -860,6 +840,26 @@ export class Game {
       markSlotSeen(this.guild, hero, slot);
     }
     return count;
+  }
+
+  // "Alle ausrüsten": Alle Helden bekommen das Beste aus dem Inventar (Regeln wie bei "Bestes anlegen").
+  // Wer heute eingeplant ist (Dungeon oder Raid), ist zuerst dran, danach die übrigen nach Level (höchster zuerst).
+  // So bekommen die Helden, die heute kämpfen, bei Ringen und gleicher Rüstungsart das Beste.
+  // Gibt zurück, wie viele Items insgesamt angelegt wurden.
+  equipAllHeroes() {
+    return this.equipBestForGroup(this.getEquipOrder());
+  }
+
+  // Reihenfolge für "Alle ausrüsten": Liste von Helden-ids (eingeplante zuerst, dann nach Level)
+  getEquipOrder() {
+    const planned = [];
+    for (const expedition of this.guild.expeditions) {
+      planned.push(...expedition.getHeroIds());
+    }
+    const others = this.guild.heroes.filter((hero) => !planned.includes(hero.id) && this.guild.isHeroBusy(hero.id));
+    const rest = this.guild.heroes.filter((hero) => !planned.includes(hero.id) && !this.guild.isHeroBusy(hero.id));
+    rest.sort((a, b) => b.level - a.level);
+    return planned.concat(others.map((hero) => hero.id), rest.map((hero) => hero.id));
   }
 
   // Merkt sich, was diese Helden gerade tragen: { heldId: { platz: itemId oder null } } (für "Rückgängig")
@@ -1119,7 +1119,9 @@ export class Game {
 
   // Plant eine stehende Gruppe für heute ein, mit allen Mitgliedern, die heute können (nicht verletzt, nicht schon eingeplant),
   // und den gewohnten Vorräten, soweit da. Gibt true zurück, wenn sie heute loszieht.
-  planStandingGroup(groupId) {
+  // withSubstitutes = true: Für verletzte Mitglieder springt gleich freier Ersatz derselben Position ein
+  // (beim Einplanen von Hand, z.B. "Wieder einplanen"; morgens macht planStandingGroups das erst, wenn alle Gruppen stehen).
+  planStandingGroup(groupId, withSubstitutes = true) {
     const group = this.findStandingGroup(groupId);
     if (!group || this.getTodaysExpedition(groupId) || !this.isDungeonUnlocked(group.dungeonId)) {
       return false;
@@ -1136,22 +1138,50 @@ export class Game {
       return false;
     }
     this.guild.expeditions[this.guild.expeditions.length - 1].standingGroupId = group.id;
+    group.skipReason = null;
+    if (withSubstitutes) {
+      this.fillSubstitutes(groupId);
+    }
     return true;
   }
 
   // Jeden Morgen: alle stehenden Gruppen einplanen. Entlassene Helden fallen vorher aus ihrer Gruppe,
   // leere Gruppen lösen sich auf.
   // An Raid-Tagen (sobald der Raid offen ist) ziehen sie nicht los.
+  // Ablauf (Paket W1 "Gruppen-Sicherheit"):
+  //   1. Alle Gruppen mit ihren eigenen Mitgliedern einplanen (so nimmt keine Gruppe einer anderen die Leute weg)
+  //   2. Für verletzte Mitglieder springt freier Ersatz derselben Position ein
+  //   3. Ist eine Gruppe danach nicht sicher (Tank/Heiler fehlt, zu wenige Helden, siehe GROUP_SAFETY),
+  //      setzt sie heute von selbst aus. Den Grund merkt sie sich in skipReason (für den Aufgaben-Kasten).
   planStandingGroups() {
     for (const group of this.guild.standingGroups) {
       group.heroIds = group.heroIds.filter((heroId) => this.guild.findHero(heroId));
+      group.skipReason = null;
     }
     this.guild.standingGroups = this.guild.standingGroups.filter((group) => group.heroIds.length > 0);
     if (this.areDungeonsClosedToday()) {
       return;
     }
+    // 1. Einplanen
     for (const group of this.guild.standingGroups) {
-      this.planStandingGroup(group.id);
+      this.planStandingGroup(group.id, false);
+    }
+    // 2. Ersatz
+    for (const group of this.guild.standingGroups) {
+      this.fillSubstitutes(group.id);
+    }
+    // 3. Sicherheits-Prüfung
+    for (const group of this.guild.standingGroups) {
+      if (!this.isDungeonUnlocked(group.dungeonId)) {
+        continue;
+      }
+      const expedition = this.getTodaysExpedition(group.id);
+      const heroIds = expedition ? expedition.getHeroIds() : [];
+      const problem = getSafetyProblem(this.guild, group, heroIds);
+      if (problem) {
+        this.skipStandingGroupToday(group.id);
+        group.skipReason = problem;
+      }
     }
   }
 
@@ -1161,9 +1191,9 @@ export class Game {
     return group ? getMissingMembers(this.guild, group) : [];
   }
 
-  // "Ersatz einsetzen": Für ein fehlendes Mitglied springt heute ein freier Held derselben Position ein.
-  // Nur für heute, die Gruppe selbst bleibt gleich. Gibt den Ersatz-Helden zurück oder null.
-  addSubstitute(groupId) {
+  // Wer würde als Nächstes als Ersatz einspringen? Gibt einen freien Helden derselben Position
+  // wie ein noch nicht ersetztes fehlendes Mitglied zurück, sonst null. Ändert nichts.
+  findNextSubstitute(groupId) {
     const expedition = this.getTodaysExpedition(groupId);
     if (!expedition || expedition.heroIds.length >= 5) {
       return null;
@@ -1185,12 +1215,31 @@ export class Game {
       }
       const substitute = findSubstitute(this.guild, missing.positionId);
       if (substitute) {
-        expedition.heroIds.push(substitute.id);
-        this.emit('changed');
         return substitute;
       }
     }
     return null;
+  }
+
+  // "Ersatz einsetzen": Für ein fehlendes Mitglied springt heute ein freier Held derselben Position ein.
+  // Nur für heute, die Gruppe selbst bleibt gleich. Gibt den Ersatz-Helden zurück oder null.
+  addSubstitute(groupId) {
+    const substitute = this.findNextSubstitute(groupId);
+    if (!substitute) {
+      return null;
+    }
+    this.getTodaysExpedition(groupId).heroIds.push(substitute.id);
+    this.emit('changed');
+    return substitute;
+  }
+
+  // Setzt so viel Ersatz ein, wie es gibt (einen nach dem anderen). Gibt die Zahl der Ersatz-Helden zurück.
+  fillSubstitutes(groupId) {
+    let count = 0;
+    while (this.addSubstitute(groupId)) {
+      count++;
+    }
+    return count;
   }
 
   // Heute aussetzen: Der heutige Run der Gruppe fällt aus, morgen zieht sie wieder los.

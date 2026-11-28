@@ -17,20 +17,20 @@ import { suggestSupplies } from '../systems/SupplyAdvice.js';
 import { getConsumable } from '../data/consumables.js';
 
 // Die Einschätzung als Daten (für den Kasten unten und für den Knopf "Auto-Gruppe"):
-// { name, color, detail, title, likelyCause, withSupplies }. detail = Zusatz wie "· Gefallene: oft", likelyCause nur bei vollem Wissen.
+// { id, name, color, detail, title, likelyCause, withSupplies }. id = Kennung der Stufe ('hopeless', 'unknown', 'easy' …). detail = Zusatz wie "· Gefallene: oft", likelyCause nur bei vollem Wissen.
 // withSupplies = nur wenn die Gruppe keine Vorräte mitnimmt und Tränke die Einschätzung deutlich verbessern würden:
 //                { names: "Wutelixier + Steinhaut", name: "Machbar", color } (Tränke-Ratgeber, siehe systems/SupplyAdvice.js)
 export function getRiskSummary(game, heroes, dungeonId, retreatRuleId, supplies = []) {
   const knowledge = game.getDungeonKnowledge(dungeonId);
   if (knowledge.level === 'none' || heroes.length === 0) {
     return {
-      name: UNKNOWN_RISK.name, color: UNKNOWN_RISK.color, detail: '(' + UNKNOWN_RISK.hint + ')', likelyCause: null,
+      id: UNKNOWN_RISK.id, name: UNKNOWN_RISK.name, color: UNKNOWN_RISK.color, detail: '(' + UNKNOWN_RISK.hint + ')', likelyCause: null,
       title: t('parts.riskUnknownTitle'), withSupplies: null,
     };
   }
   const chances = estimateChancesFor(game, heroes, dungeonId, retreatRuleId, supplies);
   const level = getLevelFor(knowledge, chances);
-  const summary = { name: level.name, color: level.color, likelyCause: null, withSupplies: null };
+  const summary = { id: level.id, name: level.name, color: level.color, likelyCause: null, withSupplies: null };
   if (knowledge.level === 'partial') {
     summary.detail = t('parts.riskPartialDetail', { known: knowledge.known, total: knowledge.total });
     summary.title = t('parts.riskPartialTitle');
@@ -44,6 +44,17 @@ export function getRiskSummary(game, heroes, dungeonId, retreatRuleId, supplies 
     summary.withSupplies = getSupplyUpgrade(game, heroes, dungeonId, retreatRuleId, knowledge, chances);
   }
   return summary;
+}
+
+// Nur die Kennung der Einschätzung ('hopeless', 'unknown', 'risky' …), ohne Tränke-Ratgeber
+// (spart Simulationen, z.B. für die Nachfrage bei "Tag beenden", siehe EndDayCheck.js).
+// Ergibt dieselbe Stufe wie getRiskSummary (gleiche Simulation mit festem Zufall).
+export function getRiskLevelId(game, heroes, dungeonId, retreatRuleId, supplies = []) {
+  const knowledge = game.getDungeonKnowledge(dungeonId);
+  if (knowledge.level === 'none' || heroes.length === 0) {
+    return UNKNOWN_RISK.id;
+  }
+  return getLevelFor(knowledge, estimateChancesFor(game, heroes, dungeonId, retreatRuleId, supplies)).id;
 }
 
 // Siegchance der Gruppe mit diesen Vorräten (Erkunden zählt mit)

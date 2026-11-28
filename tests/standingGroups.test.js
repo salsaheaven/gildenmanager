@@ -54,31 +54,25 @@ describe('Stehende Gruppen', () => {
     expect(game.guild.expeditions).toHaveLength(0);
   });
 
-  it('verletzte Mitglieder fehlen, Ersatz derselben Position springt nur heute ein', () => {
-    const game = gameWithHeroes(12);
-    const tank = game.guild.heroes.find((hero) => hero.getClass().role === 'tank');
-    const others = game.guild.heroes.filter((hero) => hero.getClass().role !== 'tank').slice(0, 4);
-    const ids = [tank.id].concat(others.map((hero) => hero.id));
-    game.createStandingGroup('bearCave', ids, 'never');
+  it('verletzte Mitglieder fehlen, Ersatz derselben Position springt morgens von selbst ein (nur heute)', () => {
+    const game = new Game(31);
+    game.foundGuild('', ['paladin', 'rogue', 'mage', 'bard', 'druid', 'warrior']);
+    const tank = game.guild.heroes[0];
+    const otherTank = game.guild.heroes[5];
+    game.createStandingGroup('bearCave', startTeamIds(game), 'never');
     const groupId = game.guild.standingGroups[0].id;
     game.skipStandingGroupToday(groupId);
     tank.injuryDays = 2;
     game.endDay();
 
     expect(game.getMissingMembers(groupId).map((entry) => entry.hero.id)).toEqual([tank.id]);
-    expect(game.getDailyTodos().some((todo) => todo.id === 'groupMissing')).toBe(true);
-    const otherTank = game.guild.heroes.find((hero) => hero.getClass().role === 'tank' && hero.id !== tank.id && !hero.isInjured());
-    const substitute = game.addSubstitute(groupId);
-    if (otherTank) {
-      expect(substitute.getClass().role).toBe('tank');
-      expect(game.getTodaysExpedition(groupId).getHeroIds()).toContain(substitute.id);
-      expect(game.guild.standingGroups[0].heroIds).not.toContain(substitute.id);
-      expect(game.getDailyTodos().some((todo) => todo.id === 'groupMissing')).toBe(false);
-      // Kein zweiter Ersatz für dasselbe fehlende Mitglied
-      expect(game.addSubstitute(groupId)).toBeNull();
-    } else {
-      expect(substitute).toBeNull();
-    }
+    const expedition = game.getTodaysExpedition(groupId);
+    expect(expedition.getHeroIds()).toContain(otherTank.id);
+    expect(game.guild.standingGroups[0].heroIds).not.toContain(otherTank.id);
+    expect(game.getDailyTodos().some((todo) => todo.id === 'groupMissing')).toBe(false);
+    // Kein zweiter Ersatz für dasselbe fehlende Mitglied
+    expect(game.findNextSubstitute(groupId)).toBeNull();
+    expect(game.addSubstitute(groupId)).toBeNull();
   });
 
   it('ein Held gehört nur zu einer Gruppe, wird mitgespeichert', () => {

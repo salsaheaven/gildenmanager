@@ -62,6 +62,14 @@ export const TEXTS_EN = {
     groups: ({ count }) => count === 1 ? '1 full group could still set out' : count + ' full groups could still set out',
     candidate: 'A rare applicant is waiting in the tavern',
     newDungeon: ({ name }) => 'New dungeon open: ' + name,
+    groupSkipped: ({ group, reason }) => group + ' sits out: ' + reason,
+    skipInjured: ({ position }) => position + ' injured',
+    skipMissing: ({ position }) => position + ' missing',
+    skipTooFew: ({ count }) => count === 0 ? 'nobody ready' : 'only ' + count + (count === 1 ? ' hero' : ' heroes') + ' ready',
+    equipAll: 'Equip all',
+    equipAllInfo: 'All heroes get the best from the inventory (own set pieces first, locked items stay)',
+    equipAllDone: ({ count }) => count === 1 ? '1 upgrade equipped' : count + ' upgrades equipped',
+    equipAllNothing: 'Nothing better in the inventory',
     nextBar: ({ count, text }) => count + ' open · Next: ' + text + ' ›',
   },
 
@@ -72,6 +80,9 @@ export const TEXTS_EN = {
     idleHeroes: ({ count }) => count === 1 ? '1 hero has nothing to do' : count + ' heroes have nothing to do',
     groupMissing: ({ count }) => count === 1 ? 'A group is missing someone' : count + ' groups are missing someone',
     raidNotReady: 'Raid day, but the raid lineup isn\'t ready: no raid today',
+    riskHopeless: ({ group, risk, dungeon }) => group + ': ' + risk + ' in ' + dungeon,
+    riskUnknown: ({ group, dungeon }) => group + ': ' + dungeon + ' is not scouted yet',
+    oneOffRun: 'Run',
   },
 
   main: {
@@ -184,6 +195,7 @@ export const TEXTS_EN = {
     skipInfo: 'The group sits out today and sets out again tomorrow.',
     allInjured: 'all injured, not setting out today',
     sittingOut: 'sitting out today',
+    sittingOutBecause: ({ reason }) => 'sitting out today: ' + reason,
     replan: 'Plan again',
     nobodyCanGo: ({ group }) => 'Nobody from ' + group + ' can set out today.',
     equipInfo: 'Gives every member the best gear from the inventory. Locked items (🔒) and own set pieces stay on.',

@@ -4,12 +4,15 @@
 // Jede Zeile ist ein Knopf, der direkt an die richtige Stelle springt.
 // Ist nichts zu tun, steht dort "Alles erledigt", und man kann den Tag beenden.
 // Neu freigeschaltete Teile des Spiels stehen ganz oben mit kurzer Erklärung (das Tutorial).
+// Der Eintrag "X Helden haben neue Ausrüstung" hat zusätzlich den Knopf "Alle ausrüsten" (Game.equipAllHeroes).
 // ============================================================
 
 import { t } from '../core/Language.js';
 import { Sound } from './Sound.js';
 import { getUnlock } from '../data/unlocks.js';
 import { getDungeon } from '../data/dungeons.js';
+import { getPositionName } from '../data/groupRules.js';
+import { showToast } from './Toast.js';
 
 // Text pro Eintrag, abhängig von der Anzahl
 // (die Sätze stehen in data/texts unter "todo", z.B. t('todo.boxes', { count: 3 }))
@@ -17,11 +20,14 @@ function getTodoText(todo) {
   if (todo.id === 'newDungeon') {
     return t('todo.newDungeon', { name: getDungeon(todo.dungeonId).name });
   }
+  if (todo.id === 'groupSkipped') {
+    return t('todo.groupSkipped', { group: todo.groupName, reason: describeSkipReason(todo.reason) });
+  }
   return t('todo.' + todo.id, { count: todo.count });
 }
 
 // Wichtige Einträge (rot statt gold)
-const WARNING_IDS = ['groupMissing', 'raidNotReady', 'upkeep', 'unhappy'];
+const WARNING_IDS = ['groupSkipped', 'groupMissing', 'raidNotReady', 'upkeep', 'unhappy'];
 
 // onGoTo(screenId) = zu einem Bildschirm springen
 export function createTodoBox(game, onGoTo) {
@@ -49,9 +55,55 @@ export function createTodoBox(game, onGoTo) {
       Sound.click();
       onGoTo(todo.screenId, todo);
     });
+    if (todo.id === 'newGear') {
+      list.appendChild(createNewGearEntry(game, button));
+      continue;
+    }
     list.appendChild(button);
   }
   return box;
+}
+
+// Grund, warum eine Gruppe heute aussetzt, in Worten: "Tank verletzt", "nur 2 Helden einsatzbereit"
+// (reason kommt aus systems/StandingGroups.js getSafetyProblem)
+export function describeSkipReason(reason) {
+  if (reason.id === 'tooFew') {
+    return t('todo.skipTooFew', { count: reason.count });
+  }
+  const key = reason.id === 'injured' ? 'todo.skipInjured' : 'todo.skipMissing';
+  return t(key, { position: getPositionName(reason.positionId) });
+}
+
+// "X Helden haben neue Ausrüstung" mit dem Knopf "Alle ausrüsten" daneben.
+// Die Rückmeldung zeigt, wie viele Upgrades angelegt wurden, und hat "Rückgängig".
+function createNewGearEntry(game, entryButton) {
+  const row = document.createElement('div');
+  row.className = 'todo-row';
+  row.appendChild(entryButton);
+  const equipButton = document.createElement('button');
+  equipButton.className = 'todo-equip-all';
+  equipButton.textContent = t('todo.equipAll');
+  equipButton.title = t('todo.equipAllInfo');
+  equipButton.addEventListener('click', () => {
+    const snapshot = game.getEquipmentSnapshot(game.guild.heroes.map((hero) => hero.id));
+    const count = game.equipAllHeroes();
+    if (count > 0) {
+      Sound.itemReveal(2);
+      showToast(t('todo.equipAllDone', { count }), '#1eff00', {
+        label: t('heroes.undo'),
+        onClick: () => {
+          Sound.click();
+          game.restoreEquipment(snapshot);
+        },
+      });
+    } else {
+      Sound.click();
+      showToast(t('todo.equipAllNothing'), '#9d9d9d');
+    }
+    game.emit('changed'); // auch ohne Tausch: die "neu"-Markierungen sind weg
+  });
+  row.appendChild(equipButton);
+  return row;
 }
 
 // Neu freigeschaltet (Tutorial): Name, kurze Erklärung und "Ansehen ›".
