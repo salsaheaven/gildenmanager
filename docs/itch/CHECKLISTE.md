@@ -19,7 +19,7 @@
    - "Enable scrollbars" aus
 6. **Pricing:** **No payments** (kostenlos).
 7. **Release status:** *In development* (passt zu Early Access); Genre: Simulation; Tags aus SEITE.md.
-8. **Custom noun / Lizenz:** unter "License" (falls angezeigt) MIT angeben; GitHub-Link in die Beschreibung (Platzhalter in SEITE.md prüfen!).
+8. **Custom noun / Lizenz:** unter "License" (falls angezeigt) GNU GPL v3 angeben; GitHub-Link in die Beschreibung (Platzhalter in SEITE.md prüfen!).
 9. **Community:** **Comments** aktivieren (Feedback), optional Discussion board.
 10. **Sprachen:** English, German.
 11. **Visibility:** erst **Draft** speichern, **Preview** testen (PC und echtes Handy: Spielstand speichern, Sprache wechseln, Tag beenden), dann auf **Public** stellen.

@@ -4,7 +4,7 @@
 **Kurzbeschreibung (Tagline):** Manage a guild, don't fight. A pixel-art guild management game. / Manage deine Gilde, statt selbst zu kämpfen.
 **Genre:** Simulation (alternativ: Strategy)
 **Tags:** management, pixel-art, idle, turn-based, rpg, loot, guild, dungeon-crawler, mobile-friendly, singleplayer, open-source, early-access, 2d, fantasy
-**Preis:** kostenlos (No payments) · **Lizenz:** MIT · **Sprachen:** English, Deutsch
+**Preis:** kostenlos (No payments) · **Lizenz:** GPL-3.0 · **Sprachen:** English, Deutsch
 
 ---
 
@@ -36,7 +36,7 @@
 Tip: if a group loses, "What went wrong" tells you why and which classes would help.
 
 ### Open source
-Free and open source (MIT): https://github.com/salsaheaven/gildenmanager *(link placeholder – check before publishing)*
+Free and open source (GPL-3.0): https://github.com/salsaheaven/gildenmanager *(link placeholder – check before publishing)*
 Bug reports and ideas: GitHub issues or the comments here.
 
 ---
@@ -69,5 +69,5 @@ Bug reports and ideas: GitHub issues or the comments here.
 Tipp: Verliert eine Gruppe, zeigt „Woran es lag“, warum und welche Klassen helfen würden.
 
 ### Open Source
-Kostenlos und Open Source (MIT): https://github.com/salsaheaven/gildenmanager *(Link-Platzhalter – vor Veröffentlichung prüfen)*
+Kostenlos und Open Source (GPL-3.0): https://github.com/salsaheaven/gildenmanager *(Link-Platzhalter – vor Veröffentlichung prüfen)*
 Fehler und Ideen: GitHub-Issues oder die Kommentare hier.

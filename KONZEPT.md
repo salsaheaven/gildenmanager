@@ -248,7 +248,7 @@ Auslöser: 90-Tage-Bot aus Team-Welle 1: 2,7k Gold an Tag 30, 93k an Tag 90, nie
 - Test-Menü und Kampf-Labor (Entwickler-Werkzeuge) bleiben deutsch.
 
 ## Release (2026-11-29)
-- Das Spiel ist **kostenlos und Open Source (MIT-Lizenz)**, keine Bezahlung.
+- Das Spiel ist **kostenlos und Open Source unter der GNU GPL v3 (GPL-3.0-or-later)**, keine Bezahlung (geändert 2026-11-29, vorher MIT): Abwandlungen müssen ebenfalls offen unter derselben Lizenz bleiben.
 - Veröffentlichung auf itch.io (Browser-Version, ZIP aus `npm run itch`) als ehrlich gekennzeichneter **Early Access / Prototyp**; Feedback ausdrücklich erwünscht.
 - **Spielstände können bei Updates verloren gehen** (kein Umrechnen alter Stände, siehe `SAVE_VERSION`); Hinweis steht auf dem Gründungsbildschirm.
 - **Name: „Server First“** (entschieden 2026-11-29). Sichtbar im Browser-Tab, auf dem Gründungsbildschirm, im Titelbild, auf der itch.io-Seite und in der README. Repo und Code heißen intern weiter „gildenmanager“.
