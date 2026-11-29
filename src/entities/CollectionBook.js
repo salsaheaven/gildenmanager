@@ -83,13 +83,23 @@ export class CollectionBook {
     return COLLECTION_PAGES.filter((page) => this.isPageComplete(page)).map((page) => page.title);
   }
 
-  // Gold-Bonus eines Dungeons (0, solange seine Seite nicht voll ist)
-  getGoldBonus(dungeonId) {
-    const page = getCollectionPage(dungeonId);
+  // Beute-Wirkung der vollen Seite: Mindest-Seltenheit für dieses Boss-Item (z.B. 'epic'),
+  // oder null, solange seine Seite nicht voll ist
+  getMinRarityFor(bossItemId) {
+    return this.getPageMinRarity(this.findPageOf(bossItemId));
+  }
+
+  // Dasselbe für einen ganzen Dungeon oder Raid (id = Dungeon-id oder Raid-id), z.B. für den Tagesabschluss
+  getDungeonMinRarity(dungeonId) {
+    return this.getPageMinRarity(getCollectionPage(dungeonId));
+  }
+
+  // Mindest-Seltenheit einer Seite, wenn sie voll ist (sonst null)
+  getPageMinRarity(page) {
     if (page === null || !this.isPageComplete(page)) {
-      return 0;
+      return null;
     }
-    return page.goldBonus;
+    return page.minRarity;
   }
 
   // ---------- Speichern ----------

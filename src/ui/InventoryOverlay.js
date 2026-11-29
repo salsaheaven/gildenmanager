@@ -3,7 +3,7 @@
 // Wird über den Knopf "Inventar" in der Reiterleiste geöffnet, von jedem Bildschirm aus.
 // Oben: Kategorien (Alle, Waffe, Nebenhand, Kopf …). Darunter alle Items als Raster.
 // Klick auf ein Item zeigt Details mit Verkaufen, Zerlegen und Verbessern.
-// Oben steht der Materialbestand (Arkanstaub, Kristalle), unten "Schrott verkaufen" und "Schrott zerlegen"
+// Oben steht der Materialbestand (Arkanstaub, Kräuter, Aschenessenz), unten "Schrott verkaufen" und "Schrott zerlegen"
 // (Schrott = Weiß und Grau, ohne Boss-Items und gesperrte Items), dazu "Veraltetes zerlegen":
 // Veraltet = für keinen Helden ein Upgrade (siehe systems/GearValue.js), solche Items tragen ein Schild "veraltet".
 // "Mehrere auswählen": Items antippen (✓), dann alle markierten verkaufen oder zerlegen (Massen-Verkauf).

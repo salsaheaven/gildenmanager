@@ -6,7 +6,7 @@
 // id         = interner Name des Rezepts
 // consumableId = welche Ware herauskommt (siehe data/consumables.js)
 // tier       = welche Stufe des Alchemielabors nötig ist (brewTier in data/buildings.js)
-// cost       = Material pro Brauen { herbs, dust, crystal } (das Labor macht Kräuter billiger: brewCostFactor)
+// cost       = Material pro Brauen { herbs, dust } (das Labor macht Kräuter billiger: brewCostFactor)
 //
 // Brauen kostet kein Gold. Zahlen grob gesetzt, gebalanced wird am Ende.
 // ============================================================
@@ -23,8 +23,8 @@ export const BREW_RECIPES = [
   { id: 'brewFireWard', consumableId: 'fireWard', tier: 2, cost: { herbs: 5, dust: 2 } },
   { id: 'brewLightWard', consumableId: 'lightWard', tier: 2, cost: { herbs: 5, dust: 2 } },
   // Stufe 3: starke Elixiere
-  { id: 'brewFury', consumableId: 'furyElixir', tier: 3, cost: { herbs: 7, crystal: 1 } },
-  { id: 'brewStoneskin', consumableId: 'stoneskin', tier: 3, cost: { herbs: 7, crystal: 1 } },
+  { id: 'brewFury', consumableId: 'furyElixir', tier: 3, cost: { herbs: 7, dust: 5 } },
+  { id: 'brewStoneskin', consumableId: 'stoneskin', tier: 3, cost: { herbs: 7, dust: 5 } },
 ];
 
 export function getBrewRecipe(recipeId) {

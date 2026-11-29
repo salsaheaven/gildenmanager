@@ -18,8 +18,8 @@ import { showToast } from './Toast.js';
 // Wie lange Funken oder Riss zu sehen sind (Millisekunden, passend zur Animation in main.css)
 const EFFECT_DURATION = 900;
 
-// Material als kurzer Text. Leere Sorten werden weggelassen, z.B. "✧ 6 · ◆ 1" oder "✧ 2".
-// showZero = true zeigt auch "◆ 0" (für den Bestand oben im Inventar)
+// Material als kurzer Text. Leere Sorten werden weggelassen, z.B. "✧ 6 · ❀ 2" oder "✧ 2".
+// showZero = true zeigt auch "❀ 0" (für den Bestand oben im Inventar)
 export function describeMaterials(materials, showZero = false) {
   const parts = [];
   for (const materialId in MATERIALS) {
@@ -47,7 +47,7 @@ export function createMaterialChips(materials) {
   return container;
 }
 
-// Text für den Knopf, z.B. "Verbessern auf +7 (✧ 21 · ◆ 2 · 70 Gold · 65 %)"
+// Text für den Knopf, z.B. "Verbessern auf +7 (✧ 31 · 70 Gold · 65 %)"
 function describeUpgradeCost(cost) {
   const parts = [describeMaterials(cost), cost.gold + ' ' + t('common.gold')];
   if (cost.chance < 1) {

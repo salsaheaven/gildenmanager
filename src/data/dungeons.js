@@ -14,6 +14,8 @@
 //                         { type: 'boss', bossId }
 // rewards               = gold: Gold bei Erfolg, chest: Boss-Kiste (aus lootBoxes.js),
 //                         trashGold: Gold pro besiegter Trash-Gruppe (gibt es auch, wenn der Run danach scheitert)
+//                         Gold bleibt bewusst knapp (2026-11-29): ab den Brutnestern wächst es nur noch langsam,
+//                         damit Anheuern, Tränke, Gebäude, Training und Sold echte Entscheidungen bleiben (Messung: tools/bot-durchlauf.mjs).
 // ============================================================
 
 import { getBoss, MINIONS } from './enemies.js';
@@ -57,7 +59,7 @@ export const DUNGEONS = [
       { type: 'trash', name: 'Panzerwache', enemies: ['armoredBeetle', 'armoredBeetle'] },
       { type: 'boss', bossId: 'skarrix' },
     ],
-    rewards: { gold: 110, chest: 'chestSkarrix', trashGold: 15 },
+    rewards: { gold: 95, chest: 'chestSkarrix', trashGold: 13 },
   },
   {
     id: 'frostPeak',
@@ -71,7 +73,7 @@ export const DUNGEONS = [
       { type: 'trash', name: 'Frostwölfe', enemies: ['frostWolf', 'frostWolf', 'frostWolf'] },
       { type: 'boss', bossId: 'hrimgar' },
     ],
-    rewards: { gold: 150, chest: 'chestHrimgar', trashGold: 18 },
+    rewards: { gold: 115, chest: 'chestHrimgar', trashGold: 14 },
   },
   {
     id: 'witchMoor',
@@ -85,7 +87,7 @@ export const DUNGEONS = [
       { type: 'trash', name: 'Irrlichter', enemies: ['wisp', 'wisp', 'wisp', 'wisp'] },
       { type: 'boss', bossId: 'grezza' },
     ],
-    rewards: { gold: 200, chest: 'chestGrezza', trashGold: 22 },
+    rewards: { gold: 140, chest: 'chestGrezza', trashGold: 16 },
   },
   {
     id: 'sunTemple',
@@ -100,7 +102,7 @@ export const DUNGEONS = [
       { type: 'trash', name: 'Sonnenchor', enemies: ['sunAcolyte', 'sunAcolyte', 'sunAcolyte'] },
       { type: 'boss', bossId: 'azhur' },
     ],
-    rewards: { gold: 280, chest: 'chestAzhur', trashGold: 26 },
+    rewards: { gold: 170, chest: 'chestAzhur', trashGold: 18 },
   },
   {
     id: 'emberKeep',
@@ -115,7 +117,7 @@ export const DUNGEONS = [
       { type: 'trash', name: 'Drachenbrut', enemies: ['drakeling', 'drakeling', 'emberImp'] },
       { type: 'boss', bossId: 'ignara' },
     ],
-    rewards: { gold: 420, chest: 'chestIgnara', trashGold: 36 },
+    rewards: { gold: 200, chest: 'chestIgnara', trashGold: 20 },
   },
   // ---------- Set-Dungeons (Stufe 30, Endgame): Hier droppen die Klassen-Sets (siehe data/sets.js) ----------
   {
@@ -132,7 +134,7 @@ export const DUNGEONS = [
       { type: 'trash', name: 'Wehrgang', enemies: ['ironGuard', 'ironGuard', 'emberImp'] },
       { type: 'boss', bossId: 'ferron' },
     ],
-    rewards: { gold: 450, chest: 'chestFerron', trashGold: 38 },
+    rewards: { gold: 210, chest: 'chestFerron', trashGold: 20 },
   },
   {
     id: 'wildGrove',
@@ -148,7 +150,7 @@ export const DUNGEONS = [
       { type: 'trash', name: 'Moorpfad', enemies: ['bogCorpse', 'wildWolf'] },
       { type: 'boss', bossId: 'skaar' },
     ],
-    rewards: { gold: 450, chest: 'chestSkaar', trashGold: 38 },
+    rewards: { gold: 210, chest: 'chestSkaar', trashGold: 20 },
   },
   {
     id: 'arcaneArchive',
@@ -164,7 +166,7 @@ export const DUNGEONS = [
       { type: 'trash', name: 'Verbotene Abteilung', enemies: ['livingTome', 'livingTome', 'wisp', 'wisp'] },
       { type: 'boss', bossId: 'mythrel' },
     ],
-    rewards: { gold: 450, chest: 'chestMythrel', trashGold: 38 },
+    rewards: { gold: 210, chest: 'chestMythrel', trashGold: 20 },
   },
 ];
 

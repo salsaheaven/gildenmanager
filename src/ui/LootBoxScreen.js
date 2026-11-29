@@ -25,7 +25,7 @@ import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
 import { describeMaterials } from './UpgradeControls.js';
 import { getSalvageYield } from '../systems/CraftingSystem.js';
-import { getRarityRank } from '../data/rarities.js';
+import { getRarity, getRarityRank } from '../data/rarities.js';
 import { findBestUpgrade } from '../systems/GearValue.js';
 
 // Zeiten der Animation in Millisekunden
@@ -409,7 +409,7 @@ export class LootBoxScreen {
     this.bannerElement.innerHTML = '<div class="collection-banner-title"></div><div class="collection-banner-text"></div>';
     this.bannerElement.querySelector('.collection-banner-title').textContent = t('loot.pageComplete');
     this.bannerElement.querySelector('.collection-banner-text').textContent =
-      t('loot.newTitle', { title: page.title, percent: Math.round(page.goldBonus * 100) });
+      t('loot.newTitle', { title: page.title, rarity: getRarity(page.minRarity).name });
     this.bannerElement.hidden = false;
     Sound.collectionPage();
     showToast(t('loot.titleUnlocked', { title: page.title }), '#ffd23f');

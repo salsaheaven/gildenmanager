@@ -62,12 +62,12 @@ export class DebugPanel {
       }
     });
     // Zum Ausprobieren des Verbesserns: genug Material für einige Stufen
-    this.addButton('+100 Staub, +20 Kristalle', () => {
-      game.guild.addMaterials({ dust: 100, crystal: 20 });
+    this.addButton('+200 Staub', () => {
+      game.guild.addMaterials({ dust: 200 });
     });
-    // Zum Ausprobieren von Schmieden und Brauen
-    this.addButton('+50 Rohstoffe, +50 Kräuter', () => {
-      game.guild.addMaterials({ raw: 50, herbs: 50 });
+    // Zum Ausprobieren des Brauens
+    this.addButton('+50 Kräuter', () => {
+      game.guild.addMaterials({ herbs: 50 });
     });
     // Zum Ausprobieren der Gildenhalle: die laufende Baustelle sofort fertig (wie nach den restlichen Bautagen)
     this.addButton('Baustelle sofort fertig', () => {
@@ -88,9 +88,9 @@ export class DebugPanel {
       });
     }
     // Zum Ausprobieren der Eigenschaften, die nach einem Run wirken
-    this.addButton('Bewerber: Gierig + Glückspilz', () => {
+    this.addButton('Bewerber: Glückspilz', () => {
       const candidate = game.recruitmentSystem.createCandidate(game.guild.createHeroId(), 'epic');
-      candidate.traitIds = ['greedy', 'lucky'];
+      candidate.traitIds = ['lucky'];
       game.guild.candidates.push(candidate);
     });
     // Vorläufig, bis es Erfahrung gibt: alle Helden ein Level höher (höchstens bis zum Maximum)

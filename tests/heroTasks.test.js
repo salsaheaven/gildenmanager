@@ -27,7 +27,7 @@ describe('Aufgaben-Daten', () => {
     for (const rarityId in HERO_RARITIES) {
       expect(HERO_RARITIES[rarityId].dailyWage).toBeGreaterThan(0);
     }
-    for (const yieldRule of [TASK_RULES.herbYield, TASK_RULES.rawYield]) {
+    for (const yieldRule of [TASK_RULES.herbYield]) {
       expect(yieldRule.min).toBeGreaterThan(0);
       expect(yieldRule.max).toBeGreaterThanOrEqual(yieldRule.min);
     }
@@ -66,23 +66,19 @@ describe('Aufgaben verteilen', () => {
     expect(game.lastDaySummary.tasks[0].xp).toBe(0);
   });
 
-  it('Kräuter und Rohstoffe sammeln: jeden Tag etwas im Materiallager', () => {
+  it('Kräuter sammeln: jeden Tag etwas im Materiallager', () => {
     const { game, heroes } = gameWithHeroes(2);
     game.setHeroTask(heroes[0].id, 'herbs');
-    game.setHeroTask(heroes[1].id, 'gatherRaw');
+    game.setHeroTask(heroes[1].id, 'herbs');
     let herbs = 0;
-    let raw = 0;
     for (let day = 0; day < 5; day++) {
       game.endDay();
       for (const task of game.lastDaySummary.tasks) {
         herbs += task.gathered.herbs || 0;
-        raw += task.gathered.raw || 0;
       }
     }
-    expect(herbs).toBeGreaterThanOrEqual(5 * TASK_RULES.herbYield.min);
-    expect(raw).toBeGreaterThanOrEqual(5 * TASK_RULES.rawYield.min);
+    expect(herbs).toBeGreaterThanOrEqual(10 * TASK_RULES.herbYield.min);
     expect(game.guild.materials.herbs).toBe(herbs);
-    expect(game.guild.materials.raw).toBe(raw);
   });
 
   it('Verletzte und Helden im Dungeon erledigen keine Aufgabe', () => {

@@ -59,7 +59,7 @@ import { getWeekday, getWeek, isRaidDay, isRaidUnlocked, getFightingGroups, chec
 import { suggestAutoRaid } from '../systems/AutoRaid.js';
 import { createEndEvaluation } from '../systems/EndEvaluation.js';
 import { simulateRaidRun } from '../systems/combat/CombatSimulator.js';
-import { getGroupGoldBonus, getGroupExtraChestItems } from '../systems/TraitEffects.js';
+import { getGroupExtraChestItems } from '../systems/TraitEffects.js';
 
 // Höchstens so viele Helden pro Raid-Gruppe
 const RAID_GROUP_SIZE = RAID_RULES.groupSize;
@@ -333,7 +333,7 @@ export class Game {
 
   // ---------- Aktionen: Zerlegen & Verbessern (siehe data/crafting.js) ----------
 
-  // Zerlegt ein Item aus dem Inventar zu Material. Gibt das Material zurück ({ dust, crystal, raw })
+  // Zerlegt ein Item aus dem Inventar zu Material. Gibt das Material zurück ({ dust })
   // oder null (Item nicht da oder gesperrt).
   salvageItem(itemId) {
     const found = this.guild.findItem(itemId);
@@ -592,15 +592,13 @@ export class Game {
       fallenNames: result.heroes.filter((hero) => !hero.alive).map((hero) => hero.name),
       gold: 0,
       trashGold: 0,
-      bonusGold: 0,         // Extra-Gold durch "Gierig"
-      bonusGoldHero: null,  // wer es gebracht hat
-      collectionGold: 0,    // Extra-Gold durch die volle Sammelbuch-Seite dieses Dungeons
       supplies: expedition.supplies.slice(), // verbrauchte Vorräte
       scouted: expedition.scouting !== null,  // war der Run durch Erkunden vorbereitet?
       scouting: expedition.scouting,          // Vorteil: null, 'partial' oder 'full' (siehe data/heroTasks.js)
       chest: null,
       chestBonusItems: 0,   // Extra-Items durch "Glückspilz"
       chestBonusHero: null,
+      collectionMinRarity: null, // volle Sammelbuch-Seite: Boss-Item der Kiste mindestens in dieser Seltenheit (z.B. 'epic')
       firstClear: false,
       firstAttempt: this.guild.getAttempts(dungeon.id) === 0, // der erste Versuch in diesem Dungeon? (für "Höhepunkte")
       serverFirst: false,   // als erste Gilde des Servers geschafft?
@@ -636,18 +634,10 @@ export class Game {
       // Items in der Stufe des Dungeons; die Klassen der Gruppe bestimmen, welche Set-Teile bevorzugt kommen
       const groupClassIds = heroes.map((hero) => hero.classId);
       this.guild.addBox(dungeon.rewards.chest, dungeon.level, extraItems.bonus, groupClassIds);
+      // Volle Sammelbuch-Seite: Das Boss-Item kommt mindestens in Lila (siehe LootSystem.rollBossItem)
+      report.collectionMinRarity = this.guild.collection.getDungeonMinRarity(dungeon.id);
       this.guild.dungeonClears[dungeon.id] = this.guild.getClears(dungeon.id) + 1;
     }
-
-    // Ein Gieriger in der Gruppe holt mehr Gold heraus (auf Boss- und Trash-Gold)
-    const goldBonus = getGroupGoldBonus(heroes);
-    report.bonusGold = Math.round((report.gold + report.trashGold) * goldBonus.bonus);
-    report.bonusGoldHero = report.bonusGold > 0 ? goldBonus.heroName : null;
-    this.guild.addGold(report.bonusGold);
-
-    // Volle Sammelbuch-Seite dieses Dungeons: mehr Gold (auf Boss- und Trash-Gold)
-    report.collectionGold = Math.round((report.gold + report.trashGold) * this.guild.collection.getGoldBonus(dungeon.id));
-    this.guild.addGold(report.collectionGold);
 
     // "Woran es lag": Ohne Vorräte gescheitert? Dann sagen, was die besten Tränke gebracht hätten
     if (!success && report.analysis && expedition.supplies.length === 0) {
@@ -1568,9 +1558,6 @@ export class Game {
       this.emit('gameWon', this.guild.endEvaluation);
     }
 
-    // Volle Sammelbuch-Seite des Raids: mehr Gold
-    report.collectionGold = Math.round(report.gold * this.guild.collection.getGoldBonus(raid.id));
-    report.gold += report.collectionGold;
     this.guild.addGold(report.gold);
     plan.lastFoughtDay = this.day;
 

@@ -6,6 +6,7 @@ import { Item } from '../src/entities/Item.js';
 import { Game } from '../src/core/Game.js';
 import { COLLECTION_PAGES, getPageItems, getAllCollectionItems } from '../src/data/collectionBook.js';
 import { DUNGEONS } from '../src/data/dungeons.js';
+import { getRarityRank } from '../src/data/rarities.js';
 
 // Ein Boss-Item von Hand
 function bossItem(bossItemId, rarityId) {
@@ -45,10 +46,11 @@ describe('Sammelbuch eintragen', () => {
     expect(book.getProgress().found).toBe(1);
   });
 
-  it('volle Seite: wird einmal gemeldet, schaltet Titel und Gold-Bonus frei; Glanz ab Lila', () => {
+  it('volle Seite: wird einmal gemeldet, schaltet Titel und Mindest-Seltenheit frei; Glanz ab Lila', () => {
     const book = new CollectionBook();
     const ids = getPageItems(BEAR_PAGE).map((entry) => entry.id);
-    expect(book.getGoldBonus('bearCave')).toBe(0);
+    expect(book.getDungeonMinRarity('bearCave')).toBeNull();
+    expect(book.getMinRarityFor(ids[0])).toBeNull();
 
     for (let i = 0; i < ids.length - 1; i++) {
       expect(book.record(bossItem(ids[i], 'epic')).completedPage).toBeNull();
@@ -60,7 +62,8 @@ describe('Sammelbuch eintragen', () => {
     expect(book.record(bossItem(ids[ids.length - 1], 'epic')).completedPage).toBeNull();
     expect(book.isPageShiny(BEAR_PAGE)).toBe(true);
 
-    expect(book.getGoldBonus('bearCave')).toBe(BEAR_PAGE.goldBonus);
+    expect(book.getDungeonMinRarity('bearCave')).toBe('epic');
+    expect(book.getMinRarityFor(ids[0])).toBe(BEAR_PAGE.minRarity);
     expect(book.getUnlockedTitles()).toEqual([BEAR_PAGE.title]);
     // Titel wählen läuft über das Spiel (Titel gibt es aus Sammelbuch und Server-Firsts)
     const game = new Game(1);
@@ -86,26 +89,29 @@ describe('Sammelbuch im Spiel', () => {
     expect(loaded.guild.collection.getBestRarity(boss.bossItemId)).toBe(boss.rarityId);
   });
 
-  it('volle Seite gibt mehr Gold in ihrem Dungeon', () => {
+  it('volle Seite: Boss-Items dieses Dungeons kommen mindestens in Lila, andere Dungeons nicht', () => {
     const game = new Game(2);
     for (const entry of getPageItems(BEAR_PAGE)) {
       game.guild.collection.record(bossItem(entry.id, 'rare'));
     }
-    game.guild.gold = 10000;
-    // Eine starke Gruppe, die die Bärenhöhle sicher schafft
-    const ids = [];
-    for (const candidate of game.guild.candidates.slice(0, 4)) {
-      game.hireHero(candidate.id);
-      ids.push(candidate.id);
+    for (let i = 0; i < 20; i++) {
+      game.guild.addBox('chestGrimfang', 1);
+      const boss = game.openBox('chestGrimfang').find((item) => item.bossItemId);
+      expect(getRarityRank(boss.rarityId)).toBeGreaterThanOrEqual(getRarityRank('epic'));
     }
-    for (const hero of game.guild.heroes) {
-      hero.level = 10;
+    // Die Kapelle hat noch keine volle Seite: dort kommen auch schwächere Boss-Items
+    const rarities = [];
+    for (let i = 0; i < 30; i++) {
+      game.guild.addBox('chestMorva', 3);
+      rarities.push(game.openBox('chestMorva').find((item) => item.bossItemId).rarityId);
     }
-    game.startExpedition('bearCave', ids, 'never');
-    game.endDay();
-    const report = game.guild.reports[0];
-    expect(report.gold + report.trashGold).toBeGreaterThan(0);
-    expect(report.collectionGold).toBe(Math.round((report.gold + report.trashGold) * BEAR_PAGE.goldBonus));
-    expect(report.collectionGold).toBeGreaterThan(0);
+    expect(rarities.some((rarityId) => getRarityRank(rarityId) < getRarityRank('epic'))).toBe(true);
+  });
+
+  it('jede Seite hat eine gültige Mindest-Seltenheit', () => {
+    for (const page of COLLECTION_PAGES) {
+      expect(() => getRarityRank(page.minRarity)).not.toThrow();
+      expect(page.goldBonus).toBeUndefined();
+    }
   });
 });

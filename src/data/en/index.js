@@ -15,7 +15,7 @@ import { RANKS } from '../endEvaluation.js';
 import { START_TEAM_RULES } from '../startTeam.js';
 import { ROLE_NAMES, ROW_NAMES } from '../heroClasses.js';
 import { STAT_NAMES, SLOT_NAMES, ARMOR_TYPES, ITEM_SUFFIXES, ITEM_TEMPLATES } from '../items.js';
-import { HERO_TASKS, JOB_TEXTS } from '../heroTasks.js';
+import { HERO_TASKS } from '../heroTasks.js';
 import { BUILDINGS } from '../buildings.js';
 import { CONSUMABLES } from '../consumables.js';
 import { MATERIALS } from '../crafting.js';
@@ -65,7 +65,6 @@ export const DATA_TRANSLATIONS_EN = [
   { name: 'ITEM_SUFFIXES', target: ITEM_SUFFIXES, texts: BASICS.ITEM_SUFFIXES_EN },
   { name: 'ITEM_TEMPLATES', target: ITEM_TEMPLATES, texts: BASICS.ITEM_TEMPLATES_EN },
   { name: 'HERO_TASKS', target: HERO_TASKS, texts: WORLD.HERO_TASKS_EN },
-  { name: 'JOB_TEXTS', target: JOB_TEXTS, texts: WORLD.JOB_TEXTS_EN },
   { name: 'BUILDINGS', target: BUILDINGS, texts: WORLD.BUILDINGS_EN },
   { name: 'CONSUMABLES', target: CONSUMABLES, texts: WORLD.CONSUMABLES_EN },
   { name: 'MATERIALS', target: MATERIALS, texts: WORLD.MATERIALS_EN },
