@@ -53,6 +53,7 @@ export const TEXTS_DE = {
     goal: 'Führe deine Gilde zum Sieg über Vaelor, den Weltenverschlinger, im Raid „Der Nachtthron“ – schneller als die vier anderen Gilden.',
     hint: 'Diese fünf Helden schließen sich dir an. Weitere Helden findest du später in der Taverne.',
     start: 'Los geht\'s!',
+    earlyAccess: 'Early Access: Spielstände können bei Updates verloren gehen.',
   },
 
   // Kasten "Was gibt es heute zu tun?" (TodoBox) und die Leiste "Weiter" (NextTodoBar)

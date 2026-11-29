@@ -37,6 +37,7 @@ export class FoundingScreen {
         </label>
         <p class="hint">${t('founding.hint')}</p>
         <div class="founding-team"></div>
+        <p class="hint founding-early-access">${t('founding.earlyAccess')}</p>
         <div class="founding-footer">
           <button class="language-button founding-language-button"></button>
           <button class="big-button founding-start-button">${t('founding.start')}</button>
