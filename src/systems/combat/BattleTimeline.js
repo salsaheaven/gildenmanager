@@ -5,8 +5,9 @@
 //
 // Zeitraffer: Nicht jede Runde ist spannend. Jede Runde bekommt einen Tempo-Faktor:
 //   - Trash: schnell (trashSpeed), außer in Runden, in denen ein Held fällt
-//   - Bosskampf: ruhige Runden schnell (quietRoundSpeed), wichtige Runden normal
-//     wichtig = Ankündigung, ausgelöste Mechanik, Raserei oder ein Held fällt
+//   - Bosskampf: ruhige Runden schnell (quietRoundSpeed), wichtige Runden etwas schneller (mechanicRoundSpeed),
+//     Runden, in denen ein Held fällt, normal
+//     wichtig = Ankündigung, ausgelöste Mechanik oder Raserei
 // Raid: 20 Helden handeln pro Runde. Damit eine Runde nicht ewig dauert, laufen ihre Einzelschritte
 //   um raidSpeed schneller (die Pause zwischen den Runden bleibt gleich).
 // Die Zahlen stehen unter "pacing" in data/combatRules.js.
@@ -67,7 +68,13 @@ function getRoundSpeeds(log, encounterType) {
     if (encounterType === 'trash') {
       speeds[round] = fallRounds[round] ? 1 : pacing.trashSpeed;
     } else if (encounterType === 'boss') {
-      speeds[round] = importantRounds[round] ? 1 : pacing.quietRoundSpeed;
+      if (fallRounds[round]) {
+        speeds[round] = 1;
+      } else if (importantRounds[round]) {
+        speeds[round] = pacing.mechanicRoundSpeed;
+      } else {
+        speeds[round] = pacing.quietRoundSpeed;
+      }
     } else {
       speeds[round] = 1;
     }

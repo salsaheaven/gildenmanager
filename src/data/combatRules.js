@@ -59,16 +59,34 @@ export const COMBAT_RULES = {
     endDelay: 1.2,     // Pause am Ende eines Kampfes
     // Zeitraffer: So viel schneller als das gewählte Tempo laufen ...
     trashSpeed: 4,      // ... Trash-Begegnungen (außer Runden, in denen ein Held fällt)
-    quietRoundSpeed: 3, // ... ruhige Runden im Bosskampf (keine Ankündigung, keine Mechanik, niemand fällt)
+    quietRoundSpeed: 6, // ... ruhige Runden im Bosskampf (keine Ankündigung, keine Mechanik, niemand fällt)
+    mechanicRoundSpeed: 2, // ... Runden mit Ankündigung oder Mechanik (Runden, in denen ein Held fällt, laufen normal)
     raidSpeed: 5,       // Raid: Die Einzelschritte einer Runde laufen so viel schneller (20 Helden statt 5)
   },
 
   // Wählbare Geschwindigkeiten der Kampfszene (Knöpfe über der Szene)
   sceneSpeeds: [1, 2, 4],
 
+  // Mit diesem Tempo startet die Szene, solange der Spieler noch nichts anderes gewählt hat
+  defaultSceneSpeed: 2,
+
   // Wie viel langsamer Effekte und aufploppende Zahlen bei 1x laufen als in main.css angegeben
   // (0.6 = sie dauern 1/0.6 ≈ 1,7-mal so lange). Bei 2x und 4x werden sie entsprechend schneller.
   sceneAnimationRate: 0.6,
+
+  // "Höhepunkte" im Tagesabschluss (Standard-Wahl): Nur Runs mit Geschichte laufen als Szene,
+  // alle anderen erscheinen gleich als Ergebnis-Karte in der Zusammenfassung (siehe systems/DayHighlights.js).
+  // true = diese Art von Run gilt als Höhepunkt.
+  highlightRules: {
+    raid: true,          // der Raid
+    firstAttempt: true,  // der erste Versuch in einem Dungeon
+    firstClear: true,    // zum ersten Mal geschafft
+    defeat: true,        // nicht geschafft (Niederlage, Rückzug, Zeit abgelaufen)
+    fallen: true,        // geschafft, aber mit Gefallenen
+    // Trash-Kämpfe eines Höhepunkts laufen nur als Szene, wenn dort etwas passiert
+    // (ein Held fällt oder der Kampf geht verloren). Bosskämpfe laufen immer.
+    trashOnlyWithStory: true,
+  },
 
   // So viele Kämpfe simuliert das Spiel, um die Siegchance zu berechnen
   simulationCount: 200,

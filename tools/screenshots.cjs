@@ -10,8 +10,8 @@ const URL = 'http://localhost:5173/';
 // Sprache der Bilder und die Beschriftungen, auf die das Skript klickt (das Test-Menü bleibt immer deutsch)
 const LANG = process.argv[2] === 'de' ? 'de' : 'en';
 const WORDS = {
-  de: { locale: 'de-DE', today: 'Heute', heroes: 'Helden', dungeons: 'Dungeons', loot: 'Beute', skipAll: 'Alles überspringen', nextDay: 'Weiter zu Tag', chapel: 'Kapelle', throne: 'Thronschatz' },
-  en: { locale: 'en-US', today: 'Today', heroes: 'Heroes', dungeons: 'Dungeons', loot: 'Loot', skipAll: 'Skip all', nextDay: 'On to day', chapel: 'Chapel', throne: 'Throne Treasure' },
+  de: { locale: 'de-DE', today: 'Heute', heroes: 'Helden', dungeons: 'Dungeons', loot: 'Beute', skipAll: 'Überspringen', nextDay: 'Weiter zu Tag', chapel: 'Kapelle', throne: 'Thronschatz' },
+  en: { locale: 'en-US', today: 'Today', heroes: 'Heroes', dungeons: 'Dungeons', loot: 'Loot', skipAll: 'Skip', nextDay: 'On to day', chapel: 'Chapel', throne: 'Throne Treasure' },
 }[LANG];
 async function newPage(browser, mobile) {
   const ctx = await browser.newContext(mobile
