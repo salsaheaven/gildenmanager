@@ -5,13 +5,17 @@
 //   Kräuter sammeln = Kräuter fürs Alchemielabor
 //   Rohstoffe sammeln = Rohstoffe für die Schmiede
 //   Aufträge        = sicheres Gold, abhängig vom Level (Gierig bringt mehr)
-//   Erkunden        = deckt den nächsten Boss des Dungeons auf und bereitet die nächsten Runs dort vor
+//   Erkunden        = deckt den nächsten Boss des Dungeons auf und bereitet die nächsten Runs dort vor.
+//                     Ist der Dungeon danach ganz erkundet, wechselt die Aufgabe für morgen von selbst zum nächsten
+//                     offenen, nicht ganz erkundeten Dungeon (oder auf Training bzw. Ausruhen, wenn alles bekannt ist).
 //   Ausruhen        = nichts
 // Die Zahlen stehen in data/heroTasks.js (TASK_RULES) und data/heroRarities.js (Sold).
 // ============================================================
 
 import { TASK_RULES, JOB_TEXTS } from '../data/heroTasks.js';
-import { revealNextPart } from './DungeonKnowledge.js';
+import { revealNextPart, getKnowledgeLevel, findNextScoutingDungeon } from './DungeonKnowledge.js';
+import { getDungeon } from '../data/dungeons.js';
+import { t } from '../core/Language.js';
 import { getGroupGoldBonus } from './TraitEffects.js';
 import { EXPERIENCE } from '../data/experience.js';
 import { HERO_RARITIES } from '../data/heroRarities.js';
@@ -41,6 +45,8 @@ export function getTrainingCost(guild) {
 //   gathered = gesammeltes Material, z.B. { herbs: 2 } (sonst null)
 //   gold = verdientes Gold bei Aufträgen (greedyGold = davon durch "Gierig"), jobText = was er getan hat
 //   skipped = Grund, warum die Aufgabe ausfiel (z.B. 'noGold'), sonst null
+//   nextTask = beim Erkunden: neue Aufgabe ab morgen, wenn der Dungeon jetzt ganz erkundet ist
+//              ({ taskId, dungeonId }, sonst null); note = der Hinweis dazu in Worten (sonst null)
 export function resolveHeroTasks(guild, entries, random) {
   const results = [];
   for (const entry of entries) {
@@ -48,7 +54,7 @@ export function resolveHeroTasks(guild, entries, random) {
     const result = {
       heroId: hero.id, name: hero.name, taskId: entry.taskId,
       xp: 0, levelsGained: 0, newLevel: hero.level, gathered: null, scoutedDungeonId: null, revealedBossId: null,
-      gold: 0, jobText: null, greedyGold: 0, skipped: null,
+      gold: 0, jobText: null, greedyGold: 0, skipped: null, nextTask: null, note: null,
     };
 
     if (entry.taskId === 'training') {
@@ -81,6 +87,10 @@ export function resolveHeroTasks(guild, entries, random) {
         // Ohne Kartenraum hält die Vorbereitung 1 Kampftag, mit Kartenraum länger
         guild.scoutedDungeons[dungeonId] = guild.hall.getEffect('scoutingRunDays', 1);
         result.scoutedDungeonId = dungeonId;
+        // Ganz erkundet? Dann morgen woanders weiter, statt Tage zu vergeuden
+        if (getKnowledgeLevel(guild, dungeonId) === 'full') {
+          switchScoutingTask(guild, hero, result);
+        }
       } else {
         result.skipped = 'noDungeon';
       }
@@ -88,6 +98,24 @@ export function resolveHeroTasks(guild, entries, random) {
     results.push(result);
   }
   return results;
+}
+
+// Der Dungeon des Erkunders ist ganz erkundet: Die Aufgabe wechselt zum nächsten offenen, nicht ganz
+// erkundeten Dungeon. Ist alles bekannt, trainiert er (oder ruht sich aus, wenn das Gold für den Trainer fehlt).
+// Schreibt die neue Aufgabe und den Hinweis in result (nextTask, note).
+function switchScoutingTask(guild, hero, result) {
+  const nextDungeonId = findNextScoutingDungeon(guild);
+  if (nextDungeonId) {
+    hero.task = { taskId: 'scouting', dungeonId: nextDungeonId };
+    result.note = t('dayEnd.scoutingNext', { name: hero.name, dungeon: getDungeon(nextDungeonId).name });
+  } else if (guild.canAfford(getTrainingCost(guild))) {
+    hero.task = { taskId: 'training', dungeonId: null };
+    result.note = t('dayEnd.scoutingAllKnownTraining', { name: hero.name });
+  } else {
+    hero.task = { taskId: 'rest', dungeonId: null };
+    result.note = t('dayEnd.scoutingAllKnownRest', { name: hero.name });
+  }
+  result.nextTask = { taskId: hero.task.taskId, dungeonId: hero.task.dungeonId };
 }
 
 // Sold aller Helden für einen Tag

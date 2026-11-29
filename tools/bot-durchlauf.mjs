@@ -47,6 +47,8 @@ const stats = {
   equippedRarities: {},// Seltenheiten der angelegten Ausrüstung am letzten Tag
   pityHits: 0,         // so oft hat die Lila-Pity ein Item aufgewertet
   rarityRolls: 0,      // so oft wurde eine Seltenheit ausgewürfelt
+  playerServerFirsts: [], // pro Spielstand: so viele Dungeon-Server-Firsts holte der Bot (von 10)
+  rivalFirstDays: {},  // Dungeon-id → Liste: an welchem Tag die erste KI-Gilde ihn schaffte
 };
 
 // Zeiträume für die Beute-Statistik: [erster Tag, letzter Tag]
@@ -255,6 +257,19 @@ for (let savegame = 1; savegame <= SAVEGAMES; savegame++) {
       (stats.setPiecesAt[day] ||= []).push(guild.heroes.reduce((sum, hero) => sum + hero.getOwnSetPieceCount(), 0) / guild.heroes.length);
     }
   }
+  // Server-Firsts in den Dungeons: wie viele holte der Bot, wann waren die KI-Gilden zuerst?
+  let playerFirsts = 0;
+  for (const dungeon of DUNGEONS) {
+    const first = guild.serverFirsts[dungeon.id];
+    if (first && first.isPlayer) {
+      playerFirsts++;
+    }
+    const rivalDays = guild.rivals.map((rival) => rival.clears[dungeon.id]).filter((day) => day !== undefined);
+    if (rivalDays.length > 0) {
+      (stats.rivalFirstDays[dungeon.id] ||= []).push(Math.min(...rivalDays));
+    }
+  }
+  stats.playerServerFirsts.push(playerFirsts);
 }
 
 // ---------- Ausgabe ----------
@@ -283,6 +298,12 @@ console.log('Kisten', stats.chests, '· Items', stats.items, '· davon Upgrade',
   '· Kisten ganz ohne Upgrade', percent(stats.chestsWithoutUpgrade, stats.chests));
 console.log('Ø passende Resistenz pro Held in Dungeons mit Schatten/Säure …:',
   stats.resistanceRuns > 0 ? (stats.resistanceSum / stats.resistanceRuns).toFixed(1) + ' %' : '-');
+console.log('Server-Firsts des Bots (Dungeons, von ' + DUNGEONS.length + '): Ø', average(stats.playerServerFirsts),
+  '· je Spielstand', stats.playerServerFirsts.join(' '));
+for (const dungeonId in stats.rivalFirstDays) {
+  console.log('Erste KI-Gilde', dungeonId.padEnd(13), 'Ø Tag', average(stats.rivalFirstDays[dungeonId]),
+    '(' + stats.rivalFirstDays[dungeonId].length + ' Spielstände)');
+}
 for (const day in stats.levelAt) {
   console.log('Tag', day, '· Ø Level', average(stats.levelAt[day]), '· Ø Gold', average(stats.goldAt[day]),
     '· Ø eigene Set-Teile pro Held', average(stats.setPiecesAt[day]));

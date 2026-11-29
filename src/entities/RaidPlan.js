@@ -4,6 +4,8 @@
 //   - selectedRaidId: in welchen Raid es an Raid-Tagen geht (man wählt frei zwischen den offenen Raids)
 //   - Wochen-Sperre pro Raid: lockouts[raidId] = { week, defeatedBossIds }
 //   - clears[raidId]: wie oft der Raid ganz geschafft wurde; firstClearDays[raidId]: an welchem Tag zum ersten Mal
+//   - determination[bossId]: Raid-Entschlossenheit, Stapel gegen diesen Raid-Boss (jeder Wipe an ihm +1,
+//     höchstens RAID_RULES.determination.maxStacks, nach dem Sieg über ihn wieder 0)
 //   - skippedDay: an diesem Tag setzt der Raid aus (Knopf "Heute aussetzen")
 //   - activeToday, notReadyToday, dungeonsClosedToday: von Game.refreshRaidToday ausgerechnet
 //     (nicht gespeichert), damit Tagesplan, "beschäftigt" und Hinweise es ohne Tageszähler wissen.
@@ -24,6 +26,7 @@ export class RaidPlan {
     this.clears = {};          // Raid-id → wie oft ganz geschafft
     this.firstClearDays = {};  // Raid-id → Tag des ersten vollständigen Siegs
     this.bossKillDays = {};    // Raid-Boss-id → Tag des ersten Siegs (Rangliste, Raid-Rennen)
+    this.determination = {};   // Raid-Boss-id → Stapel Entschlossenheit (fehlt = 0)
     this.skippedDay = 0;       // an diesem Tag setzt der Raid aus (0 = nie)
     this.lastFoughtDay = 0;    // an diesem Tag wurde zuletzt geraidet
     this.activeToday = false;  // zieht der Raid heute los? (siehe Game.refreshRaidToday)
@@ -73,6 +76,25 @@ export class RaidPlan {
     return this.clears[raidId] || 0;
   }
 
+  // ---------- Raid-Entschlossenheit (Zahlen in RAID_RULES.determination) ----------
+
+  // Wie viele Stapel Entschlossenheit hat der Raid gegen diesen Boss? (0 bis maxStacks)
+  getDetermination(bossId) {
+    return this.determination[bossId] || 0;
+  }
+
+  // Wipe an diesem Boss: ein Stapel mehr (höchstens maxStacks)
+  addDetermination(bossId) {
+    const stacks = Math.min(this.getDetermination(bossId) + 1, RAID_RULES.determination.maxStacks);
+    this.determination[bossId] = stacks;
+    return stacks;
+  }
+
+  // Sieg über diesen Boss: Die Entschlossenheit gegen ihn fällt auf 0
+  resetDetermination(bossId) {
+    delete this.determination[bossId];
+  }
+
   // Entlassene Helden fallen aus der Aufstellung
   removeMissingHeroes(guild) {
     this.groups = this.groups.map((group) => group.filter((heroId) => guild.findHero(heroId)));
@@ -86,6 +108,7 @@ export class RaidPlan {
       clears: this.clears,
       firstClearDays: this.firstClearDays,
       bossKillDays: this.bossKillDays,
+      determination: this.determination,
       skippedDay: this.skippedDay,
       lastFoughtDay: this.lastFoughtDay,
     };
@@ -98,6 +121,7 @@ export class RaidPlan {
     plan.clears = data.clears;
     plan.firstClearDays = data.firstClearDays;
     plan.bossKillDays = data.bossKillDays;
+    plan.determination = data.determination || {}; // Spielstände von vor der Entschlossenheit: keine Stapel
     plan.skippedDay = data.skippedDay;
     plan.lastFoughtDay = data.lastFoughtDay;
     return plan;

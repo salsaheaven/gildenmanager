@@ -51,6 +51,11 @@ export const BALANCING = {
   // Wie viele Bewerber gleichzeitig in der Taverne warten
   candidateCount: 4,
 
+  // Garantie in der Taverne: Fehlt dem Kader für die nächste vollständige Gruppe diese Position
+  // (systems/GroupCounter.js), sind mindestens so viele Bewerber dieser Position im Angebot.
+  // positionIds aus data/groupRules.js, z.B. { healer: 1 } = solange kein Heiler übrig ist, kommt mindestens einer.
+  candidateGuarantee: { healer: 1 },
+
   // Neue Bewerber kommen jeden Morgen (nach "Tag beenden").
   // Gold, um sofort neue Bewerber zu rufen
   candidateRerollCost: 20,

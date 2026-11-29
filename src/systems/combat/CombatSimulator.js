@@ -34,7 +34,7 @@ import { COMBAT_RULES } from '../../data/combatRules.js';
 import { getBoss, MINIONS } from '../../data/enemies.js';
 import { getHeroClass } from '../../data/heroClasses.js';
 import { getDungeon } from '../../data/dungeons.js';
-import { getRaid } from '../../data/raids.js';
+import { getRaid, RAID_RULES } from '../../data/raids.js';
 import { getRetreatRule } from '../../data/retreatRules.js';
 import { TASK_RULES } from '../../data/heroTasks.js';
 import { combineSupplyEffects, applySupplyEffects, applyManaAtStart, applyRestHealth, drinkEmergencyPotions } from './SupplyEffects.js';
@@ -122,9 +122,20 @@ export function simulateRaid(options) {
   return result;
 }
 
+// Raid-Entschlossenheit (RAID_RULES.determination): Gegen einen Boss, an dem der Raid schon gewipet ist,
+// machen alle Helden mehr Schaden und nehmen weniger. sign = +1 (vor dem Kampf) oder −1 (danach wieder weg).
+function applyDetermination(heroes, stacks, sign) {
+  const rules = RAID_RULES.determination;
+  for (const hero of heroes) {
+    hero.orderSettings.damageDone += sign * stacks * rules.damageDone;
+    hero.orderSettings.damageTaken += sign * stacks * rules.damageTaken;
+  }
+}
+
 // Ein Raid-Tag: Der Raid kämpft sich ab startIndex Begegnung für Begegnung vor, bis zum ersten Wipe
 // (Leben und Mana gehen mit, zwischen den Begegnungen kurze Erholung wie im Dungeon).
-// options = { groups: [[Hero, …], …], raidId, startIndex (erste Begegnung, wegen der Wochen-Sperre), seed, recordLog }
+// options = { groups: [[Hero, …], …], raidId, startIndex (erste Begegnung, wegen der Wochen-Sperre), seed, recordLog,
+//             determination (freiwillig: { bossId: Stapel } = Raid-Entschlossenheit gegen diese Bosse, siehe RaidPlan) }
 // Gibt { raidId, startIndex, outcome, encounters, heroes } zurück. outcome = 'success' (alles geschafft) oder
 // das Ergebnis der verlorenen Begegnung ('defeat' / 'timeout').
 export function simulateRaidRun(options) {
@@ -147,8 +158,14 @@ export function simulateRaidRun(options) {
     if (i > startIndex) {
       restBetweenEncounters(heroes);
     }
-    const result = runEncounter(heroes, raid.encounters[i], random, options.recordLog, {}, raid.level);
+    const encounter = raid.encounters[i];
+    // Entschlossenheit wirkt nur gegen genau den Boss, an dem der Raid gewipet ist
+    const stacks = encounter.type === 'boss' && options.determination ? (options.determination[encounter.bossId] || 0) : 0;
+    applyDetermination(heroes, stacks, 1);
+    const result = runEncounter(heroes, encounter, random, options.recordLog, {}, raid.level);
+    applyDetermination(heroes, stacks, -1);
     result.isRaid = true; // für die Kampfszene: Raid-Aufstellung
+    result.determination = stacks; // so viele Stapel Entschlossenheit wirkten in diesem Kampf
     encounters.push(result);
     if (result.outcome !== 'victory') {
       outcome = result.outcome;

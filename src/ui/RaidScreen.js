@@ -18,6 +18,7 @@ import { isRaidDay, getRaidBossIds } from '../systems/RaidRules.js';
 import { createHeroCanvas, createSpriteCanvas } from './PixelArt.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
+import { attachInfo } from './InfoTip.js';
 
 export class RaidScreen {
   constructor(rootElement, game) {
@@ -202,10 +203,36 @@ export class RaidScreen {
       }
       container.appendChild(chip);
     }
+    if (nextBossId !== null) {
+      container.appendChild(this.createDeterminationLine(nextBossId));
+    }
     const note = document.createElement('div');
     note.className = 'hint';
     note.textContent = t('raid.lockoutNote');
     container.appendChild(note);
+  }
+
+  // Raid-Entschlossenheit gegen den nächsten Boss: "Entschlossenheit ■■■□□ +15 % Schaden · −9 % erlittener Schaden"
+  // (jeder Wipe an diesem Boss gibt einen Stapel, siehe RAID_RULES.determination). Erklärung in der Info-Blase.
+  createDeterminationLine(bossId) {
+    const rules = RAID_RULES.determination;
+    const stacks = this.game.guild.raidPlan.getDetermination(bossId);
+    const line = document.createElement('div');
+    line.className = 'raid-determination' + (stacks > 0 ? ' active' : '');
+    line.innerHTML = '<b></b> <span class="raid-determination-bar"></span> <span class="raid-determination-effect"></span>';
+    line.querySelector('b').textContent = t('raid.determination');
+    line.querySelector('.raid-determination-bar').textContent = '■'.repeat(stacks) + '□'.repeat(rules.maxStacks - stacks);
+    if (stacks > 0) {
+      line.querySelector('.raid-determination-effect').textContent = t('raid.determinationEffect', {
+        damage: Math.round(stacks * rules.damageDone * 100),
+        taken: Math.round(stacks * -rules.damageTaken * 100),
+      });
+    }
+    attachInfo(line, t('raid.determinationInfo', {
+      name: getBoss(bossId).name, max: rules.maxStacks,
+      damage: Math.round(rules.damageDone * 100), taken: Math.round(-rules.damageTaken * 100),
+    }));
+    return line;
   }
 
   // Reicht die Aufstellung? "Bereit: 14 Helden · 2 Tanks · 4 Heiler" oder die Probleme in Rot

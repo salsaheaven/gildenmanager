@@ -41,8 +41,10 @@ export const RIVAL_GUILDS = [
 ];
 
 export const RIVAL_RULES = {
-  // Je Dungeon-Stufe über 1 sinkt die Erfolgschance auf diesen Anteil (0.9 = jeweils 10 % weniger)
-  successFactorPerLevel: 0.9,
+  // Je Dungeon-Stufe über 1 sinkt die Erfolgschance auf diesen Anteil (0.9 = jeweils 10 % weniger).
+  // W4 (2026-11-28): 0.9 → 0.915, damit die KI-Gilden auch die späten Dungeons rechtzeitig schaffen und
+  // Server-Firsts umkämpft sind (gemessen mit tools/bot-durchlauf.mjs, siehe NOTIZEN-W4.md)
+  successFactorPerLevel: 0.915,
   // Nicht jeder Fehlschlag kommt in den Ticker (sonst wird er zu voll): Chance auf eine Meldung
   failNewsChance: 0.3,
   // So viele Meldungen merkt sich der Ticker

@@ -1,14 +1,15 @@
 // ============================================================
 // DUNGEONKNOWLEDGE – was die Gilde über einen Dungeon weiß
-// Wissen gibt es nur durch die Aufgabe "Erkunden": Jede Erkundung deckt einen weiteren Boss auf,
-// zusammen mit den Trash-Gruppen davor. Ohne Wissen sieht man nur Name, Stufe, Begegnungen und Bossnamen.
+// Wissen gibt es durch die Aufgabe "Erkunden": Jede Erkundung deckt einen weiteren Boss auf,
+// zusammen mit den Trash-Gruppen davor. Außerdem gilt ein besiegter Boss automatisch als aufgedeckt
+// (revealDefeatedBosses, nach jedem Run). Ohne Wissen sieht man nur Name, Stufe, Begegnungen und Bossnamen.
 //   none    = noch nichts erkundet: keine Fähigkeiten, keine Schadensarten, Risiko "Unbekannt"
 //   partial = einige Bosse bekannt: grobe Einschätzung ("Eher leicht / Eher schwer")
 //   full    = alles bekannt: genaue Einschätzung
 // Gespeichert wird pro Dungeon, wie viele Bosse aufgedeckt sind (guild.dungeonKnowledge).
 // ============================================================
 
-import { getDungeon } from '../data/dungeons.js';
+import { getDungeon, DUNGEONS } from '../data/dungeons.js';
 import { getBoss, MINIONS } from '../data/enemies.js';
 
 // Wie viele Teile (Bosse) hat ein Dungeon?
@@ -55,6 +56,33 @@ export function revealNextPart(guild, dungeonId) {
   guild.dungeonKnowledge[dungeonId] = known + 1;
   const bosses = getDungeon(dungeonId).encounters.filter((encounter) => encounter.type === 'boss');
   return bosses[known].bossId;
+}
+
+// Nach einem Run: Besiegte Bosse gelten als aufgedeckt (man hat sie ja gesehen und geschlagen).
+// defeatedBossCount = so viele Bosse des Dungeons hat die Gruppe in diesem Run besiegt. Die Bosse kommen
+// der Reihe nach, also sind damit die ersten defeatedBossCount Bosse bekannt.
+// Gibt zurück, wie viele Bosse dadurch neu aufgedeckt wurden (0, wenn sie schon bekannt waren).
+export function revealDefeatedBosses(guild, dungeonId, defeatedBossCount) {
+  const known = getKnownCount(guild, dungeonId);
+  const newKnown = Math.min(defeatedBossCount, getKnowledgeTotal(dungeonId));
+  if (newKnown <= known) {
+    return 0;
+  }
+  guild.dungeonKnowledge[dungeonId] = newKnown;
+  return newKnown - known;
+}
+
+// Wohin soll ein Erkunder als Nächstes? Der erste freigeschaltete Dungeon (in der Reihenfolge der Dungeon-Liste),
+// der noch nicht ganz erkundet ist. null, wenn alle offenen Dungeons ganz bekannt sind.
+// Freigeschaltet heißt wie in Game.isDungeonUnlocked: von Anfang an offen oder der Dungeon davor ist geschafft.
+export function findNextScoutingDungeon(guild) {
+  for (const dungeon of DUNGEONS) {
+    const unlocked = dungeon.unlockAfter === null || guild.getClears(dungeon.unlockAfter) > 0;
+    if (unlocked && getKnowledgeLevel(guild, dungeon.id) !== 'full') {
+      return dungeon.id;
+    }
+  }
+  return null;
 }
 
 // Schadensarten der bekannten Begegnungen (ohne 'physical'), z.B. ['shadow']

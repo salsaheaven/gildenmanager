@@ -5818,6 +5818,106 @@ body.locked-talents .talent-lock-hint {
   color: var(--gold);
 }
 
+/* ---------- W4: Raid-Entschlossenheit, Taverne ---------- */
+
+/* Raid: "Entschlossenheit ■■■□□" beim nächsten Boss */
+.raid-determination {
+  margin: 6px 0 2px;
+  font-size: 16px;
+  color: var(--text-dim);
+}
+
+.raid-determination-bar {
+  letter-spacing: 2px;
+}
+
+.raid-determination.active b,
+.raid-determination.active .raid-determination-bar {
+  color: #ff8000;
+}
+
+.raid-determination-effect {
+  color: #9be15d;
+}
+
+/* Taverne: was der Kader für die nächste Gruppe braucht */
+.tavern-needs {
+  margin-top: 6px;
+  font-size: 17px;
+  color: var(--text-dim);
+}
+
+/* Bewerberkarte kompakter: Porträt links, Name/Klasse/Eigenschaften rechts, darunter Werte und Knopf */
+.candidate-card.hero-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+  text-align: left;
+  padding: 10px;
+}
+
+.candidate-card .hero-card-portrait {
+  padding: 4px;
+}
+
+.candidate-card .candidate-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.candidate-card .hero-card-name {
+  font-size: 20px;
+}
+
+.candidate-card .trait-list {
+  justify-content: flex-start;
+}
+
+.candidate-card .hero-card-stats,
+.candidate-card .hero-card-skills,
+.candidate-card .hero-card-wage,
+.candidate-card .hire-button {
+  grid-column: 1 / -1;
+}
+
+.candidate-card .hero-card-stats,
+.candidate-card .hero-card-skills {
+  font-size: 15px;
+}
+
+.candidate-card .hero-card-wage {
+  margin-bottom: 0;
+}
+
+.candidate-card .hire-button {
+  justify-self: stretch;
+  justify-content: center;
+}
+
+/* Abzeichen "fehlt dir": Position fehlt für die nächste vollständige Gruppe */
+.candidate-needed {
+  align-self: flex-start;
+  padding: 1px 6px;
+  background: #1eff00;
+  color: #0c0914;
+  font-family: var(--font-title);
+  font-size: 8px;
+}
+
+.candidate-card.needed {
+  outline: 2px dashed #1eff00;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .candidate-list {
+    gap: 10px;
+  }
+}
+
 @media (max-width: 700px) {
   .hero-pick-sheet {
     position: fixed;

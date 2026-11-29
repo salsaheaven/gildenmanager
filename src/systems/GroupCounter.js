@@ -1,6 +1,7 @@
 // ============================================================
 // GROUPCOUNTER – Wie viele vollständige Dungeon-Gruppen kann ich heute noch bilden?
 // Gezählt werden nur freie Helden: nicht verletzt und heute noch nicht eingeplant.
+// Für die Taverne zählt countRosterGroups den ganzen Kader (wen brauche ich für die nächste Gruppe?).
 // Eine Gruppe braucht die Pflicht-Positionen aus GROUP_RULES (1 Tank, 1 Heiler), der Rest ist frei.
 // Die Regeln stehen in data/groupRules.js.
 // ============================================================
@@ -30,15 +31,32 @@ export function getFreeHeroes(guild) {
 //   free    = Anzahl freier Helden pro Position, z.B. { tank: 2, healer: 1, … }
 //   missing = was für die nächste Gruppe fehlt, z.B. { healer: 1, any: 2 } (any = Helden beliebiger Position)
 export function countPossibleGroups(guild) {
-  const freeHeroes = getFreeHeroes(guild);
-  const byPosition = groupHeroesByPosition(freeHeroes);
+  return countGroupsAmong(getFreeHeroes(guild));
+}
+
+// Wie countPossibleGroups, aber mit ALLEN Helden der Gilde (auch verletzte und heute eingeplante).
+// Für die Taverne: Welche Gruppen ergibt mein Kader, und wen brauche ich für die nächste?
+export function countRosterGroups(guild) {
+  return countGroupsAmong(guild.heroes);
+}
+
+// Pflicht-Positionen, die dem Kader für die nächste vollständige Gruppe fehlen, z.B. ['healer'].
+// Ein Bewerber mit so einer Position "fehlt dir" (Abzeichen in der Taverne).
+export function getMissingRequiredPositions(guild) {
+  const missing = countRosterGroups(guild).missing;
+  return Object.keys(GROUP_RULES.required).filter((positionId) => missing[positionId] > 0);
+}
+
+// Zählt die möglichen Gruppen aus einer Liste von Helden (Ergebnis wie bei countPossibleGroups)
+function countGroupsAmong(heroes) {
+  const byPosition = groupHeroesByPosition(heroes);
   const free = {};
   for (const positionId in byPosition) {
     free[positionId] = byPosition[positionId].length;
   }
 
   // Wie viele Gruppen gehen? Jede Pflicht-Position und die Gesamtzahl begrenzen.
-  let groups = Math.floor(freeHeroes.length / GROUP_RULES.size);
+  let groups = Math.floor(heroes.length / GROUP_RULES.size);
   for (const positionId in GROUP_RULES.required) {
     groups = Math.min(groups, Math.floor(free[positionId] / GROUP_RULES.required[positionId]));
   }
@@ -54,7 +72,7 @@ export function countPossibleGroups(guild) {
       missingRequired += lacking;
     }
   }
-  const lackingTotal = next * GROUP_RULES.size - freeHeroes.length - missingRequired;
+  const lackingTotal = next * GROUP_RULES.size - heroes.length - missingRequired;
   if (lackingTotal > 0) {
     missing.any = lackingTotal;
   }

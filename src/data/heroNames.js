@@ -1,12 +1,19 @@
 // ============================================================
 // HELDENNAMEN UND AUSSEHEN
 // Ein Bewerber bekommt einen zufälligen Vornamen, Nachnamen, Hautton und Haarfarbe.
+// Jeder Vorname kommt in der Gilde nur einmal vor (Helden und Bewerber, siehe systems/RecruitmentSystem.js).
+// Deshalb gibt es deutlich mehr Vornamen als Plätze (bis zu 35 Helden mit Kaserne plus die Bewerber).
 // ============================================================
 
 export const FIRST_NAMES = [
   'Brakka', 'Eldrin', 'Mira', 'Korvak', 'Sela', 'Doran', 'Ylva', 'Fenrik',
   'Isolde', 'Garrik', 'Nessa', 'Torvald', 'Liora', 'Bram', 'Kaela', 'Ulrik',
   'Aveline', 'Rurik', 'Tamsin', 'Oskar', 'Wenna', 'Hagen', 'Runa', 'Jorund',
+  'Alrik', 'Brunhild', 'Cedric', 'Dagny', 'Edda', 'Falko', 'Gunda', 'Hilko',
+  'Ingrid', 'Jasper', 'Kunibert', 'Lotte', 'Magnus', 'Nora', 'Odo', 'Petra',
+  'Quirin', 'Rasmus', 'Sigrun', 'Thorin', 'Ulla', 'Volker', 'Wiebke', 'Xaver',
+  'Yrsa', 'Zora', 'Arvid', 'Birke', 'Corvin', 'Dalia', 'Elmar', 'Frida',
+  'Gisla', 'Halvar', 'Ilse', 'Jarl', 'Kendra', 'Leif', 'Morgana', 'Njal',
 ];
 
 export const LAST_NAMES = [
