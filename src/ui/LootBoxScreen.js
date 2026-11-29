@@ -9,6 +9,9 @@
 //   4. Bei Legendär: Bildschirm wackelt und blitzt
 //   5. Boss-Items: Schild "Neu im Sammelbuch!" bzw. "Sammelbuch verbessert!", bei voller Seite ein Banner
 // Ein Klick auf die Bühne überspringt die Animation.
+//   Karten, die für einen Helden ein Upgrade sind, tragen ein Band "▲ Upgrade für <Name> (+12)";
+//   bei gleicher Seltenheit kommen Upgrades zuletzt.
+//   Die ruhende Truhe ist antippbar und öffnet die nächste Kiste.
 //   6. Danach: Zerlegen direkt im Ergebnis. Items antippen (markiert ✓), dann "Markierte zerlegen".
 //      "Schwache markieren" markiert alles unter Episch (ohne Boss-Items und gesperrte Items).
 // ============================================================
@@ -23,6 +26,7 @@ import { showToast } from './Toast.js';
 import { describeMaterials } from './UpgradeControls.js';
 import { getSalvageYield } from '../systems/CraftingSystem.js';
 import { getRarityRank } from '../data/rarities.js';
+import { findBestUpgrade } from '../systems/GearValue.js';
 
 // Zeiten der Animation in Millisekunden
 const FIRST_ITEM_DELAY = 450;
@@ -83,6 +87,12 @@ export class LootBoxScreen {
         this.skipAnimation();
       }
     });
+    // Ruhende Truhe antippen = die nächste Kiste öffnen
+    this.chestElement.addEventListener('click', () => {
+      if (!this.isOpening && this.chestElement.classList.contains('idle') && this.game.guild.boxes.length > 0) {
+        this.startOpening(this.game.guild.boxes[0].typeId);
+      }
+    });
 
     game.on('changed', () => this.renderSidePanel());
     this.renderSidePanel();
@@ -96,6 +106,9 @@ export class LootBoxScreen {
     this.root.querySelector('.collection-button').textContent = t('misc.collectionButton', { found: progress.found, total: progress.total });
     this.renderBoxList();
     this.renderPity();
+    if (!this.isOpening && this.chestElement.classList.contains('idle')) {
+      this.updateIdleHint();
+    }
   }
 
   renderBoxList() {
@@ -162,10 +175,18 @@ export class LootBoxScreen {
     this.chestElement.innerHTML = '';
     this.itemsElement.innerHTML = '';
     this.actionsElement.innerHTML = '';
-    // Eine Holzkiste als Deko, damit die Bühne nicht leer ist
-    this.chestElement.appendChild(createChestCanvas(getLootBoxType('wood'), 10));
+    // Die nächste Kiste (oder eine Holzkiste als Deko, damit die Bühne nicht leer ist)
+    const nextBox = this.game.guild.boxes[0];
+    this.chestElement.appendChild(createChestCanvas(nextBox ? nextBox.getType() : getLootBoxType('wood'), 10));
     this.chestElement.classList.add('idle');
-    this.hintElement.textContent = t('loot.pickChest');
+    this.updateIdleHint();
+  }
+
+  // Hinweis unter der ruhenden Truhe: antippbar, wenn eine Kiste da ist
+  updateIdleHint() {
+    const nextBox = this.game.guild.boxes[0];
+    this.chestElement.classList.toggle('tappable', Boolean(nextBox));
+    this.hintElement.textContent = nextBox ? t('loot.tapChest', { name: nextBox.getName() }) : t('loot.pickChest');
   }
 
   startOpening(boxTypeId) {
@@ -226,6 +247,18 @@ export class LootBoxScreen {
 
   // Die Öffnen-Animation für bereits geöffnete Items abspielen: wackeln, aufspringen, Items nacheinander
   playOpening(boxType, items, timeBetweenItems) {
+    // Für jedes Item merken, für wen es ein Upgrade ist (bevor etwas angelegt wird)
+    this.upgradeInfo = new Map();
+    for (const item of items) {
+      this.upgradeInfo.set(item.id, findBestUpgrade(this.game.guild, item));
+    }
+    // Seltenstes zuletzt; bei gleicher Seltenheit kommen Upgrades nach den anderen (mehr Spannung)
+    items.sort((a, b) => {
+      if (a.getRarityRank() !== b.getRarityRank()) {
+        return a.getRarityRank() - b.getRarityRank();
+      }
+      return (this.upgradeInfo.get(a.id) ? 1 : 0) - (this.upgradeInfo.get(b.id) ? 1 : 0);
+    });
     this.isOpening = true;
     this.currentBoxType = boxType;
     this.currentItems = items;
@@ -281,7 +314,12 @@ export class LootBoxScreen {
     const item = this.currentItems[this.revealedCount];
     this.revealedCount++;
 
-    this.itemsElement.appendChild(this.createItemCard(item));
+    const card = this.createItemCard(item);
+    this.itemsElement.appendChild(card);
+    // Handy: die neue Karte ins Bild holen (nicht hinter den festen Leisten unten verstecken)
+    if (window.innerWidth <= MOBILE_WIDTH) {
+      card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
     // Automatisch verkaufte/zerlegte Items liegen nicht mehr im Inventar
     if (!item.autoJunked) {
       this.inventory.revealItem(item);
@@ -319,15 +357,31 @@ export class LootBoxScreen {
     name.textContent = item.name;
     card.appendChild(name);
 
+    // Seltenheit und Stufe als zwei Teile, die bei schmalen Karten untereinander rutschen statt zu überlappen
     const rarityLabel = document.createElement('div');
     rarityLabel.className = 'card-rarity';
-    rarityLabel.textContent = t('loot.rarityLevel', { rarity: rarity.name, level: item.itemLevel });
+    rarityLabel.title = t('loot.rarityLevel', { rarity: rarity.name, level: item.itemLevel });
+    const rarityPart = document.createElement('span');
+    rarityPart.textContent = rarity.name;
+    const levelPart = document.createElement('span');
+    levelPart.textContent = t('loot.itemLevelShort', { level: item.itemLevel });
+    rarityLabel.append(rarityPart, levelPart);
     card.appendChild(rarityLabel);
 
     const stats = document.createElement('div');
     stats.className = 'card-stats';
     stats.textContent = formatItemValues(item);
     card.appendChild(stats);
+
+    // Upgrade-Band: für welchen Helden lohnt es sich?
+    const upgrade = this.upgradeInfo ? this.upgradeInfo.get(item.id) : null;
+    if (upgrade && !item.autoJunked) {
+      card.classList.add('is-upgrade');
+      const band = document.createElement('div');
+      band.className = 'upgrade-band';
+      band.textContent = t('loot.upgradeFor', { name: upgrade.hero.name, value: Math.max(1, Math.round(upgrade.value)) });
+      card.appendChild(band);
+    }
 
     // Schrott, der automatisch verwertet wurde (Einstellung im Inventar)
     if (item.autoJunked) {

@@ -4,7 +4,8 @@
 // Oben: Kategorien (Alle, Waffe, Nebenhand, Kopf …). Darunter alle Items als Raster.
 // Klick auf ein Item zeigt Details mit Verkaufen, Zerlegen und Verbessern.
 // Oben steht der Materialbestand (Arkanstaub, Kristalle), unten "Schrott verkaufen" und "Schrott zerlegen"
-// (Schrott = Weiß und Grau, ohne Boss-Items und gesperrte Items).
+// (Schrott = Weiß und Grau, ohne Boss-Items und gesperrte Items), dazu "Veraltetes zerlegen":
+// Veraltet = für keinen Helden ein Upgrade (siehe systems/GearValue.js), solche Items tragen ein Schild "veraltet".
 // "Mehrere auswählen": Items antippen (✓), dann alle markierten verkaufen oder zerlegen (Massen-Verkauf).
 // "Automatisch": Schrott aus neuen Kisten gleich verkaufen oder zerlegen (Einstellung wird gespeichert).
 // Schließen mit dem X oder der Escape-Taste.
@@ -18,7 +19,8 @@ import { createItemCanvas } from './PixelArt.js';
 import { describeItemKind, describeSuitableClasses } from './format.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
-import { describeMaterials, createUpgradeButton, applyUpgradeGlow } from './UpgradeControls.js';
+import { describeMaterials, createUpgradeButton, applyUpgradeGlow, createMaterialChips } from './UpgradeControls.js';
+import { isOutdated, getOutdatedItems } from '../systems/GearValue.js';
 import { createReforgeControls, createSetReforgeControls } from './CraftingControls.js';
 import { createSetLine } from './SetInfo.js';
 import { createLockButton, createLockBadge } from './LockButton.js';
@@ -58,6 +60,7 @@ export class InventoryOverlay {
           <div class="junk-buttons">
             <button class="sell-junk-button"></button>
             <button class="salvage-junk-button"></button>
+            <button class="salvage-outdated-button" title="${t('loot.outdatedInfo')}"></button>
           </div>
           <div class="auto-junk">
             <div class="hint">${t('loot.autoJunkLabel')}</div>
@@ -83,6 +86,15 @@ export class InventoryOverlay {
       if (result.count > 0) {
         Sound.salvage();
         showToast(t('loot.junkSalvaged', { count: result.count, materials: describeMaterials(result.materials) }));
+      }
+    });
+
+    this.root.querySelector('.salvage-outdated-button').addEventListener('click', () => {
+      const ids = getOutdatedItems(this.game.guild).filter((item) => !this.hiddenItemIds.has(item.id)).map((item) => item.id);
+      const result = this.game.salvageItems(ids);
+      if (result.count > 0) {
+        Sound.salvage();
+        showToast(t('loot.outdatedSalvaged', { count: result.count, materials: describeMaterials(result.materials) }), '#c9b8ff');
       }
     });
 
@@ -187,7 +199,9 @@ export class InventoryOverlay {
 
     const items = this.getVisibleItems();
     this.root.querySelector('.inventory-count').textContent = '(' + items.length + ')';
-    this.root.querySelector('.inventory-materials').textContent = describeMaterials(this.game.guild.materials, true);
+    const materialsElement = this.root.querySelector('.inventory-materials');
+    materialsElement.innerHTML = '';
+    materialsElement.appendChild(createMaterialChips(this.game.guild.materials));
     this.renderCategories(items);
 
     const shownItems = this.getItemsInCategory(items, this.category);
@@ -338,6 +352,14 @@ export class InventoryOverlay {
     if (lockBadge) {
       slot.appendChild(lockBadge);
     }
+    // Veraltet: für keinen Helden ein Upgrade
+    if (isOutdated(this.game.guild, item)) {
+      slot.classList.add('outdated');
+      const tag = document.createElement('span');
+      tag.className = 'outdated-tag';
+      tag.textContent = t('loot.outdated');
+      slot.appendChild(tag);
+    }
 
     if (this.newItemIds.has(item.id)) {
       const dot = document.createElement('span');
@@ -471,6 +493,19 @@ export class InventoryOverlay {
     }
     salvageButton.textContent = t('loot.salvageJunk', { count: junk.length, materials: describeMaterials(total) || '✧ 0' });
     salvageButton.disabled = junk.length === 0;
+
+    // Veraltetes zerlegen: alles, was für keinen Helden ein Upgrade ist
+    const outdated = items.filter((item) => isOutdated(this.game.guild, item));
+    const outdatedTotal = {};
+    for (const item of outdated) {
+      const materials = getSalvageYield(item);
+      for (const materialId in materials) {
+        outdatedTotal[materialId] = (outdatedTotal[materialId] || 0) + materials[materialId];
+      }
+    }
+    const outdatedButton = this.root.querySelector('.salvage-outdated-button');
+    outdatedButton.textContent = t('loot.salvageOutdated', { count: outdated.length, materials: describeMaterials(outdatedTotal) || '✧ 0' });
+    outdatedButton.disabled = outdated.length === 0;
   }
 }
 
