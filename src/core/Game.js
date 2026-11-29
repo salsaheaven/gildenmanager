@@ -628,7 +628,9 @@ export class Game {
       const extraItems = getGroupExtraChestItems(heroes);
       report.chestBonusItems = extraItems.bonus;
       report.chestBonusHero = extraItems.heroName;
-      this.guild.addBox(dungeon.rewards.chest, dungeon.level, extraItems.bonus); // Items in der Stufe des Dungeons
+      // Items in der Stufe des Dungeons; die Klassen der Gruppe bestimmen, welche Set-Teile bevorzugt kommen
+      const groupClassIds = heroes.map((hero) => hero.classId);
+      this.guild.addBox(dungeon.rewards.chest, dungeon.level, extraItems.bonus, groupClassIds);
       this.guild.dungeonClears[dungeon.id] = this.guild.getClears(dungeon.id) + 1;
     }
 

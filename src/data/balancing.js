@@ -14,7 +14,15 @@ export const BALANCING = {
 
   // Pity-System: Nach so vielen Items ohne Episch oder Legendär
   // ist das nächste Item garantiert mindestens episch.
-  pityEpicAfterItems: 25,
+  // (W3: von 25 auf 12 gesenkt, weil Lila in den Kisten seltener geworden ist; so greift die Pity spürbar.)
+  pityEpicAfterItems: 12,
+
+  // "Beute folgt der Gruppe" (W3):
+  // Im Set-Dungeon ist das garantierte Set-Teil so oft aus dem Set eines mitkämpfenden Helden (0.7 = 70 %),
+  // am liebsten ein Platz, der seiner Klasse noch fehlt. Sonst ist es ein beliebiges Set-Teil der Rüstungsart.
+  setPieceForGroupChance: 0.7,
+  // Im Level-Dungeon ist das garantierte Boss-Item so oft eins, das im Sammelbuch noch fehlt (0.5 = 50 %)
+  missingBossItemChance: 0.5,
 
   // Schrott-Verwertung: Items bis zu dieser Seltenheit gelten als "Schrott" (Weiß und Grau).
   // Knöpfe "Schrott verkaufen/zerlegen" und die automatische Verwertung neuer Kisten-Items nutzen diese Grenze.
