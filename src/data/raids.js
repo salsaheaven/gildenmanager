@@ -26,6 +26,7 @@
 //                  (Raid-Bosse stehen in raidBosses.js, 1–2 Trash-Gruppen vor jedem Boss;
 //                   chest = Raid-Kiste aus lootBoxes.js, die dieser Boss gibt)
 //   bossGold     = Gold für jeden besiegten Boss
+//                  (2026-11-29 etwa halbiert, ebenso trashGold, damit Gold auch im Endgame knapp bleibt)
 //   veil         = freiwillig: Fluch auf allen Helden, der nur mit dem eigenen Klassen-Set (data/sets.js) schwächer wird.
 //                  { name, text, perMissingPiece: { damageDone, damageTaken } }: pro fehlendem Set-Teil (von 3)
 //                  zählen diese Werte einmal (mit vollem Set wirkt der Schleier gar nicht).
@@ -67,8 +68,8 @@ export const RAIDS = [
       { type: 'trash', name: 'Thronwache', enemies: ['ironGuard', 'ironGuard', 'ironGuard', 'drakeling', 'drakeling', 'drakeling'] },
       { type: 'boss', bossId: 'ashKing', chest: 'raidChestAshKing' },
     ],
-    bossGold: 300,
-    trashGold: 40,
+    bossGold: 150,
+    trashGold: 15,
   },
   {
     id: 'nightThrone',
@@ -98,8 +99,8 @@ export const RAIDS = [
       { type: 'trash', name: 'Vorhof des Throns', enemies: ['drakeling', 'drakeling', 'drakeling', 'drakeling', 'ironGuard', 'ironGuard'] },
       { type: 'boss', bossId: 'vaelor', chest: 'raidChestVaelor' },
     ],
-    bossGold: 400,
-    trashGold: 50,
+    bossGold: 180,
+    trashGold: 20,
   },
 ];
 
