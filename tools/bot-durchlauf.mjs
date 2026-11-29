@@ -39,6 +39,8 @@ const stats = {
   chestsWithoutUpgrade: 0,
   levelAt: {},
   goldAt: {},
+  goldEarnedAt: {},    // Gold, das bis zu diesem Tag insgesamt hereinkam (ohne Ausgaben)
+  unpaidWageDays: 0,   // Tage, an denen mindestens ein Held keinen Sold bekam
   setPiecesAt: {},     // Ø getragene Teile des eigenen Klassen-Sets pro Held
   stuckSavegames: 0,   // Spielstände, in denen keine volle Gruppe zustande kam
   resistanceRuns: 0,   // Runs in Dungeons mit besonderer Schadensart (Schatten, Säure …)
@@ -200,6 +202,7 @@ for (let savegame = 1; savegame <= SAVEGAMES; savegame++) {
   }
   const startDay = game.day;
   let losingStreak = 0;
+  let goldEarned = 0;
   for (let day = 1; day <= DAYS; day++) {
     const ready = guild.heroes.filter((hero) => !hero.isInjured());
     if (ready.length === 5) {
@@ -222,7 +225,14 @@ for (let savegame = 1; savegame <= SAVEGAMES; savegame++) {
       stats.daysWithoutRun++;
     }
 
-    for (const report of game.endDay()) {
+    const reports = game.endDay();
+    // Gold-Verlauf: Was kam heute herein? (Bilanz des Tages plus Sold und Unterhalt, die schon abgezogen sind)
+    const summary = game.lastDaySummary;
+    goldEarned += summary.goldChange + summary.wages.paid + (summary.upkeep.paid || 0);
+    if (summary.wages.unpaidNames.length > 0) {
+      stats.unpaidWageDays++;
+    }
+    for (const report of reports) {
       stats.runs++;
       if (report.outcome === 'success') {
         stats.successes++;
@@ -253,6 +263,7 @@ for (let savegame = 1; savegame <= SAVEGAMES; savegame++) {
     if (REPORT_DAYS.includes(day)) {
       (stats.levelAt[day] ||= []).push(guild.heroes.reduce((sum, hero) => sum + hero.level, 0) / 5);
       (stats.goldAt[day] ||= []).push(guild.gold);
+      (stats.goldEarnedAt[day] ||= []).push(goldEarned);
       // Wie viele Teile ihres eigenen Klassen-Sets die Helden tragen (0 bis 3, Ø pro Held)
       (stats.setPiecesAt[day] ||= []).push(guild.heroes.reduce((sum, hero) => sum + hero.getOwnSetPieceCount(), 0) / guild.heroes.length);
     }
@@ -306,8 +317,11 @@ for (const dungeonId in stats.rivalFirstDays) {
 }
 for (const day in stats.levelAt) {
   console.log('Tag', day, '· Ø Level', average(stats.levelAt[day]), '· Ø Gold', average(stats.goldAt[day]),
+    '· Ø Gold eingenommen', average(stats.goldEarnedAt[day]),
     '· Ø eigene Set-Teile pro Held', average(stats.setPiecesAt[day]));
 }
+
+console.log('Tage mit unbezahltem Sold (alle Spielstände):', stats.unpaidWageDays);
 
 // Beute-Statistik: Seltenheiten, Upgrades, Boss-Items und Set-Teile pro Zeitraum
 const RARITY_ORDER = ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary'];

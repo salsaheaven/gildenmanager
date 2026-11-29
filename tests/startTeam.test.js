@@ -1,12 +1,10 @@
-// Tests für die Starttruppe, die Aufgabe "Aufträge erledigen" und Erkunden für mehrere Gruppen (M3, Schritt 1).
+// Tests für die Starttruppe, die gestrichenen Aufgaben und Erkunden für mehrere Gruppen (M3, Schritt 1).
 
 import { describe, it, expect } from 'vitest';
 import { START_TEAM_CLASSES, START_TEAM_RULES } from '../src/data/startTeam.js';
-import { TASK_RULES } from '../src/data/heroTasks.js';
 import { getHeroClass } from '../src/data/heroClasses.js';
 import { Game } from '../src/core/Game.js';
 import { estimateRunChances } from '../src/systems/combat/ChanceEstimator.js';
-import { resolveHeroTasks, getJobGold } from '../src/systems/HeroTaskSystem.js';
 
 // Paladin (Platte), Schurke (Leder), Magier (Stoff), Barde (Stoff), Druide (Leder)
 const GOOD_TEAM = ['paladin', 'rogue', 'mage', 'bard', 'druid'];
@@ -51,44 +49,13 @@ describe('Starttruppe', () => {
   });
 });
 
-describe('Aufträge erledigen', () => {
-  function foundedGame(seed) {
-    const game = new Game(seed);
+describe('Gestrichene Aufgaben (2026-11-29)', () => {
+  it('"Aufträge erledigen" und "Rohstoffe sammeln" gibt es nicht mehr', () => {
+    const game = new Game(23);
     game.foundGuild('', GOOD_TEAM);
-    return game;
-  }
-
-  it('bringt Gold nach Level mit etwas Zufall, aber keine EP', () => {
-    const game = foundedGame(23);
     const hero = game.guild.heroes[0];
-    hero.traitIds = [];
-    const goldBefore = game.guild.gold;
-    const [result] = resolveHeroTasks(game.guild, [{ hero, taskId: 'jobs' }], game.random);
-    const expected = getJobGold(hero);
-    expect(result.gold).toBeGreaterThanOrEqual(Math.floor(expected * (1 - TASK_RULES.jobGoldSpread)));
-    expect(result.gold).toBeLessThanOrEqual(Math.ceil(expected * (1 + TASK_RULES.jobGoldSpread)));
-    expect(result.xp).toBe(0);
-    expect(result.jobText).toBeTruthy();
-    expect(game.guild.gold).toBe(goldBefore + result.gold);
-  });
-
-  it('Gierig bringt mehr Gold', () => {
-    const game = foundedGame(24);
-    const hero = game.guild.heroes[0];
-    hero.traitIds = ['greedy'];
-    const [result] = resolveHeroTasks(game.guild, [{ hero, taskId: 'jobs' }], game.random);
-    expect(result.greedyGold).toBeGreaterThan(0);
-  });
-
-  it('läuft über "Tag beenden" und steht in der Zusammenfassung', () => {
-    const game = foundedGame(25);
-    for (const hero of game.guild.heroes) {
-      expect(game.setHeroTask(hero.id, 'jobs')).toBe('ok');
-    }
-    game.endDay();
-    const jobs = game.lastDaySummary.tasks.filter((task) => task.taskId === 'jobs');
-    expect(jobs).toHaveLength(5);
-    expect(jobs.every((task) => task.gold > 0)).toBe(true);
+    expect(game.setHeroTask(hero.id, 'jobs')).toBe('notChoosable');
+    expect(game.setHeroTask(hero.id, 'gatherRaw')).toBe('notChoosable');
   });
 });
 

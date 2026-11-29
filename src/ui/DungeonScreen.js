@@ -708,7 +708,7 @@ export class DungeonScreen {
       row.className = 'report-row outcome-' + report.outcome;
       let text = t('dungeon.reportLine', { day: report.day, name: dungeon.name, outcome: outcomeText(report.outcome) });
       if (report.outcome === 'success') {
-        text += t('dungeon.reportGold', { gold: report.gold + report.trashGold + report.bonusGold, chest: getLootBoxType(report.chest).name });
+        text += t('dungeon.reportGold', { gold: report.gold + report.trashGold, chest: getLootBoxType(report.chest).name });
       }
       if (report.fallenNames.length > 0) {
         text += t('dungeon.reportFallen', { names: report.fallenNames.join(', ') });

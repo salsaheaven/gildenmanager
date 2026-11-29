@@ -2,7 +2,7 @@
 // FORGESYSTEM – Schmieden und Umschmieden in der Schmiede der Gildenhalle
 //   - Schmieden (ab Schmiede Stufe 1): Vorlage wählen (Platz + Rüstungsart), heraus kommt ein weißes Item
 //   - Umschmieden (ab Schmiede Stufe 2): ein Rüstungsteil bekommt eine andere Rüstungsart
-// Beides kostet nur Material (Rohstoffe, Staub, Kristalle), kein Gold.
+// Beides kostet nur Staub, kein Gold.
 // Die Zahlen stehen in data/crafting.js (FORGE_RULES, REFORGE_RULES).
 // ============================================================
 

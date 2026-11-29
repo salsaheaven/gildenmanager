@@ -5,7 +5,8 @@
 //
 // dungeonId = zu welchem Dungeon die Seite gehört (oder raidId = zu welchem Raid: Items aus allen Raid-Kisten seiner Bosse)
 // title     = Gildentitel, den man bekommt, wenn die Seite voll ist (alle Items mindestens einmal gefunden)
-// goldBonus = so viel mehr Gold gibt dieser Dungeon, sobald die Seite voll ist (0.1 = +10 %)
+// minRarity = Beute-Wirkung der vollen Seite: Boss-Items dieses Dungeons (bzw. Raids) kommen ab dann
+//             mindestens in dieser Seltenheit ('epic' = Lila). Ersetzt seit 2026-11-29 den Gold-Bonus.
 // ============================================================
 
 import { getDungeon } from './dungeons.js';
@@ -13,20 +14,20 @@ import { getLootBoxType } from './lootBoxes.js';
 import { getRaid } from './raids.js';
 
 export const COLLECTION_PAGES = [
-  { dungeonId: 'bearCave', title: 'Bärenbezwinger', goldBonus: 0.1 },
-  { dungeonId: 'ruinedChapel', title: 'Schattenbrecher', goldBonus: 0.1 },
-  { dungeonId: 'broodNests', title: 'Brutjäger', goldBonus: 0.1 },
-  { dungeonId: 'frostPeak', title: 'Frostriesen-Fäller', goldBonus: 0.1 },
-  { dungeonId: 'witchMoor', title: 'Hexenbanner', goldBonus: 0.1 },
-  { dungeonId: 'sunTemple', title: 'Hüter der letzten Sonne', goldBonus: 0.1 },
-  { dungeonId: 'emberKeep', title: 'Drachentöter', goldBonus: 0.1 },
+  { dungeonId: 'bearCave', title: 'Bärenbezwinger', minRarity: 'epic' },
+  { dungeonId: 'ruinedChapel', title: 'Schattenbrecher', minRarity: 'epic' },
+  { dungeonId: 'broodNests', title: 'Brutjäger', minRarity: 'epic' },
+  { dungeonId: 'frostPeak', title: 'Frostriesen-Fäller', minRarity: 'epic' },
+  { dungeonId: 'witchMoor', title: 'Hexenbanner', minRarity: 'epic' },
+  { dungeonId: 'sunTemple', title: 'Hüter der letzten Sonne', minRarity: 'epic' },
+  { dungeonId: 'emberKeep', title: 'Drachentöter', minRarity: 'epic' },
   // Set-Dungeons: Die Seite füllt sich mit den Set-Teilen dieser Rüstungsart
-  { dungeonId: 'ironCitadel', title: 'Eiserne Garde', goldBonus: 0.1 },
-  { dungeonId: 'wildGrove', title: 'Herren der Wildnis', goldBonus: 0.1 },
-  { dungeonId: 'arcaneArchive', title: 'Hüter des Archivs', goldBonus: 0.1 },
+  { dungeonId: 'ironCitadel', title: 'Eiserne Garde', minRarity: 'epic' },
+  { dungeonId: 'wildGrove', title: 'Herren der Wildnis', minRarity: 'epic' },
+  { dungeonId: 'arcaneArchive', title: 'Hüter des Archivs', minRarity: 'epic' },
   // Raid: Die Seite füllt sich mit den Boss-Items aller vier Raid-Kisten
-  { raidId: 'ashHalls', title: 'Bezwinger der Aschenhallen', goldBonus: 0.1 },
-  { raidId: 'nightThrone', title: 'Retter der Welt', goldBonus: 0.1 },
+  { raidId: 'ashHalls', title: 'Bezwinger der Aschenhallen', minRarity: 'epic' },
+  { raidId: 'nightThrone', title: 'Retter der Welt', minRarity: 'epic' },
 ];
 
 // Ab dieser Seltenheit gilt ein Item als "glänzend". Sind alle Items einer Seite so selten, glänzt die Seite.

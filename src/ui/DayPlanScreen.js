@@ -17,7 +17,7 @@
 import { t } from '../core/Language.js';
 import { getDayPlan } from '../systems/DayPlan.js';
 import { HERO_TASKS } from '../data/heroTasks.js';
-import { getJobGold, getTrainingCost } from '../systems/HeroTaskSystem.js';
+import { getTrainingCost } from '../systems/HeroTaskSystem.js';
 import { createHeroCanvas } from './PixelArt.js';
 import { createCompactRiskBadge } from './RiskBadge.js';
 import { createIconChip } from './UiIcons.js';
@@ -507,7 +507,7 @@ export class DayPlanScreen {
 
     const select = document.createElement('select');
     for (const taskId in HERO_TASKS) {
-      // Nicht wählbar, oder noch nicht freigeschaltet (z.B. Rohstoffe sammeln erst mit der Gildenhalle)
+      // Nicht wählbar, oder noch nicht freigeschaltet (z.B. Kräuter sammeln erst mit der Gildenhalle)
       const unlock = HERO_TASKS[taskId].unlock;
       if (!HERO_TASKS[taskId].choosable || (unlock && !this.game.isFeatureUnlocked(unlock) && hero.task.taskId !== taskId)) {
         continue;
@@ -546,12 +546,6 @@ export class DayPlanScreen {
         this.game.setHeroTask(hero.id, 'scouting', dungeonSelect.value);
       });
       picker.appendChild(dungeonSelect);
-    }
-    if (hero.task.taskId === 'jobs') {
-      const hint = document.createElement('span');
-      hint.className = 'task-hint';
-      hint.textContent = t('dayPlan.jobGold', { gold: getJobGold(hero) });
-      picker.appendChild(hint);
     }
     return picker;
   }

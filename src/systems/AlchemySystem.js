@@ -1,6 +1,6 @@
 // ============================================================
 // ALCHEMYSYSTEM – Brauen im Alchemielabor der Gildenhalle
-// Aus Kräutern (und etwas Staub oder Kristallen) wird eine Ware für die Vorratskammer.
+// Aus Kräutern (und etwas Staub) wird eine Ware für die Vorratskammer.
 // Welche Rezepte gehen, hängt von der Stufe des Labors ab (brewTier), höhere Stufen sparen Kräuter (brewCostFactor).
 // Die Rezepte stehen in data/alchemy.js.
 // ============================================================

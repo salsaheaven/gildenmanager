@@ -3,9 +3,9 @@
 // Jeder Held bekommt zufällige Eigenschaften (wie viele, hängt von seiner Seltenheit ab).
 //
 // statBonus       = Prozent-Änderung der Werte: 0.1 = +10 %, -0.1 = −10 %
-// goldBonus       = mehr Gold aus dem Run (0.2 = +20 %), wenn der Held mitkämpft
 // extraChestItems = so viele Items mehr in der Boss-Kiste, wenn der Held mitkämpft
-// goldBonus und extraChestItems stapeln sich nicht: Zwei Gierige bringen nicht mehr als einer.
+// extraChestItems stapelt sich nicht: Zwei Glückspilze bringen nicht mehr als einer.
+// Gestrichen 2026-11-29: "Gierig" (+20 % Gold), weil Gold nicht knapp war (siehe KONZEPT.md).
 // ============================================================
 
 export const TRAITS = [
@@ -16,7 +16,6 @@ export const TRAITS = [
   { id: 'sturdy',   name: 'Standfest',    description: '+10 % Rüstung',               statBonus: { defense: 0.1 } },
   { id: 'hothead',  name: 'Hitzkopf',     description: '+20 % Angriff, −10 % Rüstung', statBonus: { attack: 0.2, defense: -0.1 } },
   { id: 'fragile',  name: 'Zerbrechlich', description: '+15 % Magie, −10 % Leben',    statBonus: { magic: 0.15, health: -0.1 } },
-  { id: 'greedy',   name: 'Gierig',       description: '+20 % Gold aus dem Dungeon, wenn er mitkämpft, und aus Aufträgen', statBonus: {}, goldBonus: 0.2 },
   { id: 'lucky',    name: 'Glückspilz',   description: '+1 Item in der Boss-Kiste, wenn er mitkämpft',  statBonus: {}, extraChestItems: 1 },
 ];
 

@@ -14,31 +14,30 @@ const LOOKS = { skin: '#f1c39b', hair: '#6b3f17' };
 function gameWithItem(rarityId = 'rare') {
   const game = new Game(9);
   game.guild.gold = 100000;
-  game.guild.materials = { dust: 10000, crystal: 1000, raw: 0, herbs: 0 };
+  game.guild.materials = { dust: 10000, herbs: 0, ashEssence: 0 };
   const item = new Item(game.guild.createItemId(), 'sword', rarityId, 'Testklinge', { attack: 50, health: 20 });
   game.guild.addItem(item);
   return { game, item };
 }
 
 describe('Crafting-Daten', () => {
-  it('jede Seltenheit gibt Material, Kristalle erst ab Blau', () => {
+  it('jede Seltenheit gibt Staub, seltenere mehr; nur noch Staub als Ertrag', () => {
     for (const rarity of RARITIES) {
       expect(SALVAGE_YIELD[rarity.id], rarity.id).toBeDefined();
       expect(SALVAGE_YIELD[rarity.id].dust).toBeGreaterThan(0);
+      expect(Object.keys(SALVAGE_YIELD[rarity.id])).toEqual(['dust']);
     }
-    expect(SALVAGE_YIELD.uncommon.crystal).toBe(0);
-    expect(SALVAGE_YIELD.rare.crystal).toBeGreaterThan(0);
+    expect(SALVAGE_YIELD.rare.dust).toBeGreaterThan(SALVAGE_YIELD.uncommon.dust);
   });
 
-  it('Kosten steigen, ab +6 mit Kristallen und unsicher', () => {
+  it('Kosten steigen, ab +6 mit Extra-Staub und unsicher', () => {
     const item = new Item(1, 'sword', 'rare', 'X', { attack: 10 });
     const first = getUpgradeCost(item);
-    expect(first).toMatchObject({ targetLevel: 1, crystal: 0, chance: 1 });
+    expect(first).toMatchObject({ targetLevel: 1, dust: UPGRADE_RULES.dustPerLevel, chance: 1 });
     item.upgradeLevel = 5;
     const sixth = getUpgradeCost(item);
-    expect(sixth.crystal).toBe(1);
+    expect(sixth.dust).toBe(UPGRADE_RULES.dustPerLevel * 6 + UPGRADE_RULES.extraDustPerLevel);
     expect(sixth.chance).toBeLessThan(1);
-    expect(sixth.dust).toBeGreaterThan(first.dust);
     item.upgradeLevel = UPGRADE_RULES.maxLevel;
     expect(getUpgradeCost(item)).toBeNull();
   });

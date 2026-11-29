@@ -18,7 +18,7 @@ const START_TEAM = ['paladin', 'rogue', 'mage', 'bard', 'druid'];
 function gameWithHall(levels = {}) {
   const game = new Game(77);
   game.foundGuild('', START_TEAM);
-  game.guild.materials = { dust: 1000, crystal: 100, raw: 1000, herbs: 1000 };
+  game.guild.materials = { dust: 1000, herbs: 1000, ashEssence: 0 };
   game.guild.hall.levels = { ...levels };
   return game;
 }
@@ -49,23 +49,23 @@ describe('Schmieden', () => {
     expect(game.forgeItem('plateHelmet').result).toBe('noForge');
 
     game.guild.hall.levels.forge = 1;
-    const rawBefore = game.guild.materials.raw;
+    const dustBefore = game.guild.materials.dust;
     const outcome = game.forgeItem('plateHelmet');
     expect(outcome.result).toBe('ok');
     expect(outcome.item.rarityId).toBe('common');
     expect(outcome.item.templateId).toBe('plateHelmet');
     expect(outcome.item.itemLevel).toBe(1);
     expect(game.guild.findItem(outcome.item.id)).toBeTruthy();
-    expect(game.guild.materials.raw).toBe(rawBefore - FORGE_RULES.cost.raw);
+    expect(game.guild.materials.dust).toBe(dustBefore - FORGE_RULES.cost.dust);
   });
 
   it('zu wenig Material: nichts passiert', () => {
     const game = gameWithHall({ forge: 1 });
-    game.guild.materials.raw = FORGE_RULES.cost.raw - 1;
+    game.guild.materials.dust = FORGE_RULES.cost.dust - 1;
     const itemsBefore = game.guild.inventory.length;
     expect(game.forgeItem('sword').result).toBe('notEnough');
     expect(game.guild.inventory.length).toBe(itemsBefore);
-    expect(game.guild.materials.raw).toBe(FORGE_RULES.cost.raw - 1);
+    expect(game.guild.materials.dust).toBe(FORGE_RULES.cost.dust - 1);
   });
 
   it('Item-Level folgt dem höchsten geschafften Dungeon, Schmiede Stufe 3 ist billiger', () => {
@@ -74,7 +74,7 @@ describe('Schmieden', () => {
     expect(getForgeItemLevel(game.guild)).toBe(getDungeon('ruinedChapel').level);
     const normal = getForgeCost(game.guild);
     game.guild.hall.levels.forge = 3;
-    expect(getForgeCost(game.guild).raw).toBeLessThan(normal.raw);
+    expect(getForgeCost(game.guild).dust).toBeLessThan(normal.dust);
   });
 });
 
@@ -108,9 +108,9 @@ describe('Umschmieden', () => {
 
     const white = game.lootSystem.createItem('common', 0, 1, getItemTemplate('plateArmor'));
     const epic = game.lootSystem.createItem('epic', 0, 1, getItemTemplate('plateArmor'));
-    expect(getReforgeCost(epic).raw).toBeGreaterThan(getReforgeCost(white).raw);
+    expect(getReforgeCost(epic).dust).toBeGreaterThan(getReforgeCost(white).dust);
     // Umschmieden ist teurer als ein neues Teil zu schmieden
-    expect(getReforgeCost(white).raw).toBeGreaterThan(FORGE_RULES.cost.raw);
+    expect(getReforgeCost(white).dust).toBeGreaterThan(FORGE_RULES.cost.dust);
   });
 });
 

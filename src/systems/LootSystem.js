@@ -103,11 +103,17 @@ export class LootSystem {
     return rarityId;
   }
 
-  // Ein besonderes Item des Bosses, mindestens in seiner Mindest-Seltenheit
+  // Ein besonderes Item des Bosses, mindestens in seiner Mindest-Seltenheit.
+  // Ist die Sammelbuch-Seite dieses Dungeons voll, gilt deren Mindest-Seltenheit (z.B. Lila), wenn sie höher ist.
   // groupClassIds = Klassen der Gruppe, die die Kiste erkämpft hat (für "Beute folgt der Gruppe")
   rollBossItem(boxType, guild, itemLevel, groupClassIds = []) {
     const entry = this.pickBossLootEntry(boxType, guild, groupClassIds);
-    let rarityId = this.rollRarity(boxType.chances, guild, entry.minRarity);
+    let minRarityId = entry.minRarity || null;
+    const pageMinRarityId = guild.collection.getMinRarityFor(entry.id);
+    if (pageMinRarityId && (minRarityId === null || getRarityRank(pageMinRarityId) > getRarityRank(minRarityId))) {
+      minRarityId = pageMinRarityId;
+    }
+    let rarityId = this.rollRarity(boxType.chances, guild, minRarityId);
     // Legendär gibt es nur für Waffen und Ringe (Raid-Kisten): ein Boss-Rüstungsteil bleibt dann episch
     const template = getItemTemplate(entry.templateId);
     if (rarityId === 'legendary' && boxType.legendarySlots && !boxType.legendarySlots.includes(template.slot)) {

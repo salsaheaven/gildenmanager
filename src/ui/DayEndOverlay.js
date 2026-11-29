@@ -25,6 +25,7 @@ import { showToast } from './Toast.js';
 import { HERO_TASKS } from '../data/heroTasks.js';
 import { describeSupplies } from './SupplyPicker.js';
 import { describeMaterials } from './UpgradeControls.js';
+import { getRarity } from '../data/rarities.js';
 import { createDefeatCausesView } from './DefeatCausesView.js';
 import { Hero } from '../entities/Hero.js';
 import { Expedition } from '../entities/Expedition.js';
@@ -596,7 +597,7 @@ export class DayEndOverlay {
   }
 
   renderRewards(container, report) {
-    const gold = report.gold + report.trashGold + report.bonusGold + report.collectionGold;
+    const gold = report.gold + report.trashGold;
     if (gold > 0) {
       const goldLine = document.createElement('div');
       goldLine.className = 'day-reward';
@@ -605,11 +606,8 @@ export class DayEndOverlay {
       container.appendChild(goldLine);
     }
     // Wirkung der Eigenschaften sichtbar machen
-    if (report.bonusGold > 0) {
-      container.appendChild(createTraitBonusLine(t('dayEnd.greedy', { name: report.bonusGoldHero, gold: report.bonusGold })));
-    }
-    if (report.collectionGold > 0) {
-      container.appendChild(createTraitBonusLine(t('dayEnd.collectionGold', { gold: report.collectionGold })));
+    if (report.collectionMinRarity) {
+      container.appendChild(createTraitBonusLine(t('dayEnd.collectionLoot', { rarity: getRarity(report.collectionMinRarity).name })));
     }
     if (report.chestBonusItems > 0) {
       container.appendChild(createTraitBonusLine(t('dayEnd.lucky', { name: report.chestBonusHero, count: report.chestBonusItems })));
@@ -684,7 +682,6 @@ export class DayEndOverlay {
   }
 }
 
-// Kleine Zeile unter der Beute, z.B. "Brakka ist gierig: +12 Gold"
 // Eine Zeile für das Ergebnis einer Aufgabe (null bei "Ruht sich aus")
 function describeTaskResult(task) {
   if (task.taskId === 'training') {
@@ -693,11 +690,8 @@ function describeTaskResult(task) {
     }
     return t('dayEnd.trained', { name: task.name, xp: task.xp, level: task.levelsGained > 0 ? task.newLevel : null });
   }
-  if (task.taskId === 'herbs' || task.taskId === 'gatherRaw') {
+  if (task.taskId === 'herbs') {
     return t('dayEnd.gathered', { name: task.name, task: HERO_TASKS[task.taskId].name, materials: describeMaterials(task.gathered) });
-  }
-  if (task.taskId === 'jobs') {
-    return t('dayEnd.job', { name: task.name, job: task.jobText, gold: task.gold, greedy: task.greedyGold });
   }
   if (task.taskId === 'scouting' && task.scoutedDungeonId) {
     const found = task.revealedBossId ? t('dayEnd.revealed', { name: getBoss(task.revealedBossId).name }) : t('dayEnd.allKnown');
@@ -707,6 +701,7 @@ function describeTaskResult(task) {
   return null;
 }
 
+// Kleine Zeile unter der Beute, z.B. "Brakka ist ein Glückspilz: +1 Item"
 function createTraitBonusLine(text) {
   const line = document.createElement('div');
   line.className = 'day-trait-bonus';

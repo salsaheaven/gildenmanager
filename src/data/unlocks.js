@@ -42,7 +42,7 @@ export const UNLOCKS = [
   },
   {
     id: 'collection', name: 'Sammelbuch', screenId: 'collection', condition: { bossItems: 1 },
-    text: 'Jedes Boss-Item kommt ins Sammelbuch. Eine volle Seite bringt einen Titel und mehr Gold.',
+    text: 'Jedes Boss-Item kommt ins Sammelbuch. Eine volle Seite bringt einen Titel, und die Boss-Items dieses Dungeons kommen ab dann mindestens in Lila.',
   },
   {
     id: 'raid', name: 'Raid', screenId: 'raid', condition: { heroLevel: 30 },
@@ -50,7 +50,7 @@ export const UNLOCKS = [
   },
   {
     id: 'guildHall', name: 'Gildenhalle', screenId: 'hall', condition: { clears: 3, day: 8 },
-    text: 'Baue die Gildenhalle aus: Kaserne, Lazarett, Schmiede und mehr. Neue Aufgaben: Kräuter und Rohstoffe sammeln.',
+    text: 'Baue die Gildenhalle aus: Kaserne, Lazarett, Schmiede und mehr. Neue Aufgabe: Kräuter sammeln (fürs Alchemielabor).',
   },
 ];
 

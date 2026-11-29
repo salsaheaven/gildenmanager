@@ -10,21 +10,8 @@ export const HERO_TASKS_EN = {
   rest: { name: 'Resting', description: 'Has no task today' },
   training: { name: 'Training', description: 'Gains experience without risk; the trainer costs gold' },
   herbs: { name: 'Gather herbs', description: 'Gathers herbs the alchemy lab brews potions from' },
-  gatherRaw: { name: 'Gather materials', description: 'Gathers ore, leather and cloth the forge makes gear from' },
-  jobs: { name: 'Do jobs', description: 'Earns safe gold in town, but gets no XP' },
   scouting: { name: 'Scout', description: 'Scouts a dungeon: reveals the next boss and prepares the next runs there' },
 };
-
-export const JOB_TEXTS_EN = [
-  'escorts a caravan',
-  'stands guard at the city gate',
-  'drives wolves off a farm',
-  'collects debts for a merchant',
-  'clears out a rat cellar',
-  'protects a travelling mage',
-  'helps build the city wall',
-  'hunts down a pickpocket',
-];
 
 export const BUILDINGS_EN = {
   barracks: { name: 'Barracks', description: 'Beds for more heroes', levels: { 0: { text: '+5 hero slots' }, 1: { text: '+10 hero slots' }, 2: { text: '+15 hero slots' } } },
@@ -55,8 +42,6 @@ export const CONSUMABLES_EN = {
 
 export const MATERIALS_EN = {
   dust: { name: 'Arcane dust' },
-  crystal: { name: 'Crystal' },
-  raw: { name: 'Raw materials' },
   herbs: { name: 'Herbs' },
   ashEssence: { name: 'Ash essence' },
 };
@@ -67,9 +52,9 @@ export const UNLOCKS_EN = {
   shop: { name: 'Merchant', text: 'The merchant sells potions. Two fitting potions often make hard dungeons doable: each group takes up to 2 into the dungeon.' },
   rivals: { name: 'Other guilds', text: 'Four other guilds compete for the same dungeons. News ticker and leaderboard are in the day plan.' },
   crafting: { name: 'Salvage and upgrade', text: 'In the inventory you can salvage items and use the material to upgrade others (+1 to +10).' },
-  collection: { name: 'Collection', text: 'Every boss item goes into the collection. A full page gives a title and more gold.' },
+  collection: { name: 'Collection', text: 'Every boss item goes into the collection. A full page gives a title, and from then on that dungeon\'s boss items drop at least in purple.' },
   raid: { name: 'Raid', text: 'The Ash Halls are open! On days 6 and 7 of every week your raid (10 to 20 heroes) sets out; there are no dungeons on those days. Put together the lineup in the Raid tab.' },
-  guildHall: { name: 'Guild hall', text: 'Expand the guild hall: barracks, infirmary, forge and more. New tasks: gather herbs and materials.' },
+  guildHall: { name: 'Guild hall', text: 'Expand the guild hall: barracks, infirmary, forge and more. New task: gather herbs (for the alchemy lab).' },
 };
 
 export const COUNTERS_EN = {

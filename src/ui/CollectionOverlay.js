@@ -126,10 +126,10 @@ export class CollectionOverlay {
       list.appendChild(this.createEntry(book, entry));
     }
 
-    const bonusPercent = Math.round(page.goldBonus * 100);
+    const rarityName = getRarity(page.minRarity).name;
     element.querySelector('.collection-reward').textContent = complete
-      ? t('loot.pageRewardDone', { title: page.title, percent: bonusPercent })
-      : t('loot.pageReward', { title: page.title, percent: bonusPercent });
+      ? t('loot.pageRewardDone', { title: page.title, rarity: rarityName })
+      : t('loot.pageReward', { title: page.title, rarity: rarityName });
     return element;
   }
 

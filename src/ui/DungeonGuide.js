@@ -12,7 +12,7 @@ import { t } from '../core/Language.js';
 import { getBoss, MINIONS, MECHANIC_TYPE_TEXTS } from '../data/enemies.js';
 import { getDamageType } from '../data/damageTypes.js';
 import { getLootBoxType } from '../data/lootBoxes.js';
-import { getRarity } from '../data/rarities.js';
+import { getRarity, getRarityRank } from '../data/rarities.js';
 import { getItemTemplate, SLOT_NAMES, getArmorTypeName } from '../data/items.js';
 import { getSuitableClasses, getHeroClass } from '../data/heroClasses.js';
 import { getCounterIds, getCounter } from '../data/counters.js';
@@ -184,17 +184,23 @@ function renderLoot(container, game, dungeon, chest) {
 
   const book = game.guild.collection;
   for (const entry of chest.bossLoot || []) {
-    container.appendChild(createBossItemRow(entry, book.getBestRarity(entry.id)));
+    // Volle Sammelbuch-Seite: Das Item kommt mindestens in der Seltenheit der Seite (z.B. Lila)
+    container.appendChild(createBossItemRow(entry, book.getBestRarity(entry.id), book.getMinRarityFor(entry.id)));
   }
 }
 
 // Ein Boss-Item: Bild, Name, Platz und Rüstungsart, für welche Klassen, Sterne aus dem Sammelbuch
-function createBossItemRow(entry, bestRarity) {
+// pageMinRarity = Mindest-Seltenheit durch die volle Sammelbuch-Seite (null = keine)
+function createBossItemRow(entry, bestRarity, pageMinRarity = null) {
   const template = getItemTemplate(entry.templateId);
+  let minRarityId = entry.minRarity;
+  if (pageMinRarity && getRarityRank(pageMinRarity) > getRarityRank(minRarityId)) {
+    minRarityId = pageMinRarity;
+  }
   const row = document.createElement('div');
   row.className = 'boss-item-row';
   // Ein Item nur fürs Bild, in der besten gefundenen Seltenheit (sonst der Mindest-Seltenheit)
-  const previewItem = new Item(0, entry.templateId, bestRarity || entry.minRarity, entry.name, {});
+  const previewItem = new Item(0, entry.templateId, bestRarity || minRarityId, entry.name, {});
   row.appendChild(createItemCanvas(previewItem, 3));
   row.insertAdjacentHTML('beforeend', `
     <span class="boss-item-text">
@@ -206,10 +212,10 @@ function createBossItemRow(entry, bestRarity) {
   `);
   const name = row.querySelector('.boss-item-name');
   name.textContent = entry.name;
-  name.style.color = getRarity(entry.minRarity).color;
+  name.style.color = getRarity(minRarityId).color;
   const armorTypeName = getArmorTypeName(template);
   row.querySelector('.boss-item-kind').textContent = SLOT_NAMES[template.slot] + (armorTypeName ? ' · ' + armorTypeName : '') +
-    t('guide.atLeast', { rarity: getRarity(entry.minRarity).name });
+    t('guide.atLeast', { rarity: getRarity(minRarityId).name });
   row.querySelector('.boss-item-for').textContent = t('parts.for', { names: getSuitableClasses(template).map((heroClass) => heroClass.name).join(', ') });
 
   const found = row.querySelector('.boss-item-found');

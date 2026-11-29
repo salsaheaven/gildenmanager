@@ -20,7 +20,6 @@ export const TRAITS_EN = {
   sturdy: { name: 'Sturdy', description: '+10 % armor' },
   hothead: { name: 'Hothead', description: '+20 % attack, −10 % armor' },
   fragile: { name: 'Fragile', description: '+15 % magic, −10 % health' },
-  greedy: { name: 'Greedy', description: '+20 % gold from the dungeon when fighting along, and from jobs' },
   lucky: { name: 'Lucky', description: '+1 item in the boss chest when fighting along' },
 };
 
