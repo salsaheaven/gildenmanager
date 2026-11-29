@@ -4735,6 +4735,277 @@ body.locked-talents .talent-lock-hint {
   white-space: nowrap;
 }
 
+
+/* ---------- W5: Leisten, Navigation und Tagesplan entschlacken ---------- */
+
+/* Zahnrad-Menü oben rechts (TopBar.js): Ton, Sprache, Neues Spiel */
+#top-bar .settings {
+  position: relative;
+  margin-left: auto;
+}
+
+.settings-button {
+  min-width: 44px;
+  min-height: 40px;
+  font-size: 22px;
+  line-height: 1;
+  padding: 4px 8px;
+}
+
+.settings-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 240px;
+  padding: 8px;
+  background: var(--panel);
+  border: 3px solid var(--border);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+}
+
+.settings-menu[hidden] {
+  display: none;
+}
+
+.settings-menu button {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+}
+
+/* "Neues Spiel" löscht alles: rot abgesetzt und mit Abstand zu den anderen Knöpfen */
+.settings-menu .reset-button {
+  margin-top: 8px;
+  color: #ff6b6b;
+  border-color: #8b1e1e;
+}
+
+/* Zahl der offenen Punkte am Knopf "Tag beenden" */
+.end-day-button {
+  position: relative;
+}
+
+.end-day-todos {
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #d62828;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.end-day-todos[hidden] {
+  display: none;
+}
+
+/* Gründungsbildschirm: ein Satz zum Ziel des Spiels */
+.founding-goal {
+  margin: 0 0 12px;
+  color: var(--gold);
+  font-size: 19px;
+}
+
+/* "Neu"-Abzeichen (neue Ausrüstung) als kleine Pille statt als grüner Balken */
+.new-gear-badge,
+.hero-tile-marks .new-gear-badge,
+.equipment-slot .new-gear-badge {
+  align-self: flex-start;
+  padding: 1px 5px;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+/* Tagesplan: Kopf mit Hinweis und Kosten in einer Zeile */
+.day-plan-main h2 {
+  margin-bottom: 6px;
+}
+
+.day-plan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.day-plan-chips .day-plan-hint,
+.day-plan-chips .day-plan-wages {
+  margin: 0;
+}
+
+.day-plan-main .day-plan-runs {
+  margin-bottom: 10px;
+}
+
+.go-dungeons-button[hidden] {
+  display: none;
+}
+
+/* Eine Gruppe = eine Zeile (aufklappbar) */
+.day-plan-group {
+  border: 2px solid var(--border);
+  background: #120d1c;
+}
+
+.day-plan-group.has-empty-slot {
+  border-color: #ff6b6b;
+}
+
+.day-plan-group-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.day-plan-group-line::-webkit-details-marker {
+  display: none;
+}
+
+/* Kleiner Pfeil rechts: zeigt, dass sich die Zeile aufklappen lässt */
+.day-plan-group-line::after {
+  content: '▸';
+  margin-left: auto;
+  color: var(--text-dim);
+}
+
+.day-plan-group[open] > .day-plan-group-line::after {
+  content: '▾';
+}
+
+.day-plan-group-name {
+  flex: 0 1 260px;
+  min-width: 0;
+  color: var(--gold);
+  font-weight: normal;
+}
+
+.day-plan-group-heroes {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.day-plan-portrait.injured {
+  opacity: 0.35;
+}
+
+/* Leerer Platz: heute fehlt jemand */
+.day-plan-empty-slot {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 28px;
+  height: 32px;
+  border: 2px dashed #ff6b6b;
+  background: rgba(255, 60, 60, 0.15);
+}
+
+.day-plan-group-risk .risk-badge {
+  display: inline-block;
+  margin: 0;
+}
+
+.day-plan-group.paused .day-plan-group-name {
+  color: var(--text-dim);
+}
+
+.day-plan-group-status {
+  color: var(--text-dim);
+  font-size: 0.85em;
+}
+
+.day-plan-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  border-top: 2px solid var(--border);
+}
+
+.day-plan-to-dungeon {
+  align-self: flex-start;
+}
+
+/* Verletzte: eine Zeile für alle */
+.day-plan-injured[hidden] {
+  display: none;
+}
+
+.day-plan-injured-line {
+  margin: 0 0 8px;
+}
+
+.day-plan-injured-line b {
+  color: #ff6b6b;
+  font-weight: normal;
+}
+
+.day-plan-bandages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+/* Neues vom Server: zugeklappt */
+.day-plan-server > summary {
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-size: 12px;
+  color: var(--gold);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.day-plan-server[open] > summary {
+  margin-bottom: 8px;
+}
+
+.day-plan-server > summary::-webkit-details-marker {
+  display: none;
+}
+
+.day-plan-server > summary::after {
+  content: '▸';
+  margin-left: auto;
+  color: var(--text-dim);
+}
+
+.day-plan-server[open] > summary::after {
+  content: '▾';
+}
+
+/* Name und "neu"-Pille nebeneinander */
+.day-plan-hero-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.day-plan-hero-name .new-gear-badge {
+  align-self: center;
+  margin: 0;
+}
+
+/* Schatzkammer ohne Kisten: die Deko-Kiste klein, keine riesige leere Bühne */
+.lootbox-screen.no-chests .stage-chest.idle canvas {
+  width: 64px;
+  height: auto;
+}
+
 @media (max-width: 700px) {
   /* Heldenbildschirm: entweder die Übersicht oder die Details eines Helden */
   .hero-screen:not(.show-detail) .hero-detail,
@@ -4928,6 +5199,89 @@ body.locked-talents .talent-lock-hint {
     min-height: 0;
     max-height: 36vh;
     overflow-y: auto;
+  }
+
+  /* ---------- W5 (Handy): schlanke Leisten, Tagesplan ---------- */
+
+  /* Obere Leiste in einer Zeile: Name, Gold, Tag, Zahnrad */
+  #top-bar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+
+  #top-bar .guild-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+  }
+
+  #top-bar .guild-title {
+    display: none;
+  }
+
+  #top-bar .gold {
+    font-size: 22px;
+    white-space: nowrap;
+  }
+
+  #top-bar .gold-wages {
+    font-size: 13px;
+  }
+
+  #top-bar .day-counter {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  #top-bar .settings {
+    margin-left: 0;
+  }
+
+  /* Die Leiste "Noch X offen · Weiter" fällt weg; die Zahl steht am Knopf "Tag beenden" und an "Heute" */
+  #next-todo {
+    display: none;
+  }
+
+  /* Platz unten in Höhe der festen Leisten ("Tag beenden" + Abschnitte, zusammen ~110 px),
+     auch beim automatischen Scrollen zu einem Element (scrollIntoView) */
+  #screen {
+    padding-bottom: 130px;
+  }
+
+  html {
+    scroll-padding-bottom: 130px;
+  }
+
+  /* Tagesplan: Gruppenname über den Porträts */
+  .day-plan-group-name {
+    flex: 1 1 100%;
+    order: -1;
+  }
+
+  /* Heldenübersicht: kleine Positionen (z.B. Tank 1, Heiler 2) teilen sich eine Reihe */
+  .role-overview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 14px;
+  }
+
+  .role-overview > .group-count-line {
+    flex: 1 1 100%;
+  }
+
+  .role-overview > .role-row {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+
+  /* Schatzkammer ohne Kisten: Bühne nicht auf Bildschirmhöhe strecken */
+  .lootbox-screen.no-chests {
+    min-height: 0;
   }
 }
 

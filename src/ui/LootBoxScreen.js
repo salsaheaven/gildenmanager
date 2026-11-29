@@ -96,6 +96,8 @@ export class LootBoxScreen {
     this.root.querySelector('.collection-button').textContent = t('misc.collectionButton', { found: progress.found, total: progress.total });
     this.renderBoxList();
     this.renderPity();
+    // Ohne Kisten bleibt die Deko-Kiste auf der Bühne klein (siehe main.css, "no-chests")
+    this.root.querySelector('.lootbox-screen').classList.toggle('no-chests', this.game.guild.boxes.length === 0);
   }
 
   renderBoxList() {

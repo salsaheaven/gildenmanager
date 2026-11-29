@@ -42,7 +42,8 @@ import { UNLOCKS, getUnlock } from './data/unlocks.js';
 const AUTOSAVE_SECONDS = 5;
 
 // Die 5 Abschnitte des Spiels, jeder mit seinen Bildschirmen (Unterreitern).
-// Inventar und Sammelbuch sind Fenster und hängen als Extra-Knöpfe am Abschnitt "Beute" (siehe unten).
+// Das Inventar ist ein Fenster und hängt als Extra-Knopf am Abschnitt "Beute" (siehe unten).
+// Das Sammelbuch (auch ein Fenster) öffnet der Knopf in der Schatzkammer.
 const SECTIONS = [
   { id: 'today', name: t('nav.today'), screens: [{ id: 'plan', name: t('nav.plan') }] },
   { id: 'heroesSection', name: t('nav.heroesSection'), screens: [{ id: 'heroes', name: t('nav.heroes') }, { id: 'tavern', name: t('nav.tavern') }] },
@@ -82,7 +83,7 @@ new TopBar(document.getElementById('top-bar'), game, () => {
   isResetting = true;
   saveManager.deleteSave();
   location.reload();
-}, (screenId) => showScreen(screenId), switchLanguage);
+}, (screenId) => goToTodo(screenId), switchLanguage);
 
 // Jeder Bildschirm bekommt einen eigenen Bereich. Sichtbar ist immer nur einer.
 const screenArea = document.getElementById('screen');
@@ -101,10 +102,32 @@ for (const screenId of screenIds.concat(HIDDEN_SCREENS)) {
 }
 
 const navBar = new NavBar(document.getElementById('nav-bar'), document.getElementById('sub-nav'), SECTIONS, showScreen);
-// "Weiter" zum nächsten offenen Punkt aus "Was gibt es heute zu tun?"
 // Zu einem Eintrag aus "Was gibt es heute zu tun?" springen (bei einem neuen Dungeon gleich dessen Karte öffnen,
-// bei einem freien Talent gleich den Helden)
+// bei einem freien Talent gleich den Helden). Wird auch von der "Weiter"-Leiste, dem Tagesplan und der
+// Nachfrage bei "Tag beenden" benutzt.
+// Neben den Bildschirmen gibt es drei besondere Ziele (z.B. aus den Freischalt-Hinweisen in data/unlocks.js):
+//   'inventory'   = das Inventar-Fenster öffnen
+//   'collection'  = das Sammelbuch öffnen (die Schatzkammer liegt darunter)
+//   'heroTalents' = zum ersten Helden mit freiem Talent, Talent-Bereich aufgeklappt
 function goToTodo(screenId, todo) {
+  if (screenId === 'inventory') {
+    inventory.open();
+    return;
+  }
+  if (screenId === 'collection') {
+    showScreen('treasury');
+    collection.open();
+    return;
+  }
+  if (screenId === 'heroTalents') {
+    showScreen('heroes');
+    const heroWithTalent = game.guild.heroes.find((hero) => hero.getFreeTalentPicks() > 0);
+    if (heroWithTalent) {
+      heroScreen.selectHero(heroWithTalent.id);
+      heroScreen.scrollToTalents();
+    }
+    return;
+  }
   showScreen(screenId);
   if (todo && todo.dungeonId) {
     dungeonScreen.openDungeon(todo.dungeonId);
@@ -127,7 +150,6 @@ navBar.addExtraButton('loot', 'inventory', t('nav.inventory'), () => inventory.t
 game.on('itemForged', (item) => inventory.revealItem(item));
 
 const collection = new CollectionOverlay(game);
-navBar.addExtraButton('loot', 'collection', t('nav.collection'), () => collection.open());
 const lootBoxScreen = new LootBoxScreen(screenElements.treasury, game, inventory, collection);
 const heroScreen = new HeroScreen(screenElements.heroes, game, () => showScreen('tavern'), inventory);
 new TavernScreen(screenElements.tavern, game);
@@ -173,6 +195,10 @@ function showScreen(screenId) {
 // (neue Items zeigt der Inventar-Knopf selbst an)
 function updateBadges() {
   const guild = game.guild;
+  // "Heute": wie viele Punkte aus "Was gibt es heute zu tun?" noch offen sind
+  // (ersetzt auf dem Handy die Leiste "Noch X offen · Weiter", siehe NextTodoBar.js)
+  const openTodos = game.getDailyTodos().length;
+  navBar.setBadge('plan', openTodos > 0 ? String(openTodos) : '');
   navBar.setBadge('treasury', guild.boxes.length > 0 ? String(guild.boxes.length) : '');
   // Neue Bewerber sind nur eine Info (leise)
   navBar.setBadge('tavern', tavernHasNews ? '!' : '', true);
@@ -198,7 +224,8 @@ game.on('changed', updateBadges);
 // ---------- Schrittweises Freischalten (Tutorial, siehe data/unlocks.js) ----------
 
 // Welcher Bildschirm bzw. Knopf gehört zu welcher Freischaltung?
-const SCREENS_BY_UNLOCK = { tavern: 'tavern', shop: 'shop', guildHall: 'hall', collection: 'collection', raid: 'raid' };
+// (Der Knopf "Sammelbuch" in der Schatzkammer wird über die CSS-Klasse locked-collection ausgeblendet.)
+const SCREENS_BY_UNLOCK = { tavern: 'tavern', shop: 'shop', guildHall: 'hall', raid: 'raid' };
 
 // Blendet aus, was noch gesperrt ist: Reiter über die NavBar, alles andere über CSS-Klassen am <body>
 // (z.B. "locked-crafting" versteckt Zerlegen und Verbessern, siehe main.css)
