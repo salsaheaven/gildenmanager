@@ -786,6 +786,6 @@ export const TEXTS_EN = {
 
   // Titel des Browser-Tabs
   page: {
-    title: 'Guild Manager – Run your MMORPG guild',
+    title: 'Server First – Run your MMORPG guild',
   },
 };

@@ -1,5 +1,5 @@
 // ============================================================
-// ITCH-ZIP – packt den Ordner dist/ in release/gildenmanager-web.zip (für itch.io).
+// ITCH-ZIP – packt den Ordner dist/ in release/server-first-web.zip (für itch.io).
 // index.html liegt direkt im Wurzelverzeichnis der ZIP. Aufruf: npm run itch (baut vorher).
 // Braucht das Programm "zip" (Linux/macOS; unter Windows: Git Bash oder WSL).
 // ============================================================
@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const dist = resolve(root, 'dist');
-const zipFile = resolve(root, 'release', 'gildenmanager-web.zip');
+const zipFile = resolve(root, 'release', 'server-first-web.zip');
 
 if (!existsSync(resolve(dist, 'index.html'))) {
   console.error('dist/index.html fehlt – erst "npm run build" ausführen.');

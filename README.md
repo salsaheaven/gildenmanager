@@ -2,7 +2,7 @@
 
 <img src="public/apple-touch-icon.png" width="96" alt="Pixel treasure chest" />
 
-# Guild Manager
+# Server First
 
 **Run your MMORPG guild – without fighting yourself.**<br>
 A pixel-art management game for browser and phone.
@@ -79,7 +79,7 @@ A learning and vibe-coding project, built together with [Claude Code](https://cl
 
 ## License and open source
 
-Guild Manager is free and open source under the [MIT License](LICENSE) – play it, fork it, learn from it.
+Server First is free and open source under the [MIT License](LICENSE) – play it, fork it, learn from it.
 It is an early prototype (Early Access): saved games may be lost with updates.
 
 **Want to help?** Feedback, bug reports and ideas are very welcome – open an

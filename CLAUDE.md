@@ -1,6 +1,6 @@
 # Gildenmanager
 
-Browser-Management-Spiel (Arbeitstitel): Man managt eine MMORPG-Gilde, kämpft aber nicht selbst.
+Browser-Management-Spiel „Server First“ (intern weiter „Gildenmanager“): Man managt eine MMORPG-Gilde, kämpft aber nicht selbst.
 Man rekrutiert, levelt, skillt und rüstet Helden aus, schickt sie in Dungeons, baut die Gildenhalle aus und craftet.
 Pixel-Art. Rundenbasiert: 1 Runde = 1 Tag, jeder Held hat eine Aufgabe pro Tag. Kämpfe werden simuliert, als Szene abgespielt und als Bericht angezeigt.
 Es gibt keine Spieluhr: Alles, was Zeit braucht, passiert in `Game.endDay()` (Knopf „Tag beenden“). Die Bild-Schleife in `main.js` treibt nur Animationen an.

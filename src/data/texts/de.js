@@ -794,6 +794,6 @@ export const TEXTS_DE = {
 
   // Titel des Browser-Tabs
   page: {
-    title: 'Gildenmanager – Führe deine MMORPG-Gilde',
+    title: 'Server First – Führe deine MMORPG-Gilde',
   },
 };

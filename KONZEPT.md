@@ -251,5 +251,5 @@ Auslöser: 90-Tage-Bot aus Team-Welle 1: 2,7k Gold an Tag 30, 93k an Tag 90, nie
 - Das Spiel ist **kostenlos und Open Source (MIT-Lizenz)**, keine Bezahlung.
 - Veröffentlichung auf itch.io (Browser-Version, ZIP aus `npm run itch`) als ehrlich gekennzeichneter **Early Access / Prototyp**; Feedback ausdrücklich erwünscht.
 - **Spielstände können bei Updates verloren gehen** (kein Umrechnen alter Stände, siehe `SAVE_VERSION`); Hinweis steht auf dem Gründungsbildschirm.
-- Der Name bleibt vorerst „Gildenmanager“ (Arbeitstitel, offen).
+- **Name: „Server First“** (entschieden 2026-11-29). Sichtbar im Browser-Tab, auf dem Gründungsbildschirm, im Titelbild, auf der itch.io-Seite und in der README. Repo und Code heißen intern weiter „gildenmanager“.
 - Seitentext, Checkliste, Titelbild und Screenshots liegen in `docs/itch/`.

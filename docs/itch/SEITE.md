@@ -1,6 +1,6 @@
 # itch.io-Seitentext (zum Kopieren)
 
-**Titel:** Gildenmanager (Arbeitstitel)
+**Titel:** Server First
 **Kurzbeschreibung (Tagline):** Manage a guild, don't fight. A pixel-art guild management game. / Manage deine Gilde, statt selbst zu kämpfen.
 **Genre:** Simulation (alternativ: Strategy)
 **Tags:** management, pixel-art, idle, turn-based, rpg, loot, guild, dungeon-crawler, mobile-friendly, singleplayer, open-source, early-access, 2d, fantasy

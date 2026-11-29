@@ -1,13 +1,13 @@
 # itch.io: Checkliste zur Veröffentlichung
 
 ## Hochzuladen
-- [ ] `release/gildenmanager-web.zip` (erzeugen mit `npm run itch`; index.html liegt direkt in der ZIP-Wurzel)
+- [ ] `release/server-first-web.zip` (erzeugen mit `npm run itch`; index.html liegt direkt in der ZIP-Wurzel)
 - [ ] Titelbild: `docs/itch/cover.png` (630x500)
 - [ ] Screenshots: `docs/itch/screenshots/` (5 Bilder, PC und Handy; mindestens 3 hochladen)
 - [ ] Seitentext aus `docs/itch/SEITE.md` (Englisch zuerst, Deutsch darunter)
 
 ## Einstellungen (Dashboard → Create new project)
-1. **Title:** Gildenmanager; **Project URL** frei wählen.
+1. **Title:** Server First; **Project URL** frei wählen.
 2. **Short description / tagline:** aus SEITE.md.
 3. **Classification:** Games; **Kind of project: HTML**.
 4. **Uploads:** ZIP hochladen, Haken **"This file will be played in the browser"**.
