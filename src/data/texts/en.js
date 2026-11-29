@@ -692,6 +692,7 @@ export const TEXTS_EN = {
 
   // Kampfprotokoll und Beschriftungen in der Kampfszene (erzeugt von der Kampf-Logik)
   combat: {
+    castPreparing: ({ name }) => name + ' is being prepared!',
     crit: ' (critical)',
     hits: ({ caster, action, target, crit, amount }) => caster + ': ' + action + ' hits ' + target + crit + ' for ' + amount + '.',
     defeated: ({ name }) => name + ' is defeated!',

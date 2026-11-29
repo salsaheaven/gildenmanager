@@ -503,7 +503,7 @@ export class BattleScene {
   updateCastBar(cast, quiet) {
     const bar = this.container.querySelector('.cast-bar');
     if (cast.state === 'start') {
-      bar.querySelector('.cast-name').textContent = cast.name + ' wird vorbereitet!';
+      bar.querySelector('.cast-name').textContent = t('combat.castPreparing', { name: cast.name });
       bar.hidden = false;
       // Animation neu starten
       const fill = bar.querySelector('.cast-fill');

@@ -150,14 +150,24 @@ const SCENES = {
   // Tagesabschluss: Zusammenfassung mit Bilanz und EP-Balken (PC und Handy)
   async 'day-end'(browser) {
     for (const mobile of [false, true]) {
-      const page = await newPage(browser, mobile);
-      await planAutoRun(page);
-      await endDay(page); await skipScenes(page);
-      await dismissBanner(page);
-      await page.waitForTimeout(2000); // EP-Balken laufen lassen
-      await hideToasts(page);
-      await shot(page, mobile ? 'day-end-mobile' : 'day-end');
-      await page.context().close();
+      // Bis zu 5 Versuche: Für die README soll der Run gewonnen sein (die Starttruppe verliert selten)
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const page = await newPage(browser, mobile);
+        await planAutoRun(page);
+        await endDay(page); await skipScenes(page);
+        await page.waitForTimeout(3000); // EP-Balken laufen lassen, danach kommt das Level-Up-Banner
+        await dismissBanner(page);
+        await page.waitForTimeout(500);
+        const won = await page.evaluate(() => !document.querySelector('.day-run-card.outcome-defeat, .day-run-card.outcome-timeout'));
+        if (!won && attempt < 4) {
+          await page.context().close();
+          continue;
+        }
+        await hideToasts(page);
+        await shot(page, mobile ? 'day-end-mobile' : 'day-end');
+        await page.context().close();
+        break;
+      }
     }
   },
 
