@@ -237,3 +237,10 @@ Grundlage: drei Audits (Oberfläche am Handy, 90-Tage-Bot wie ein Spieler, erste
 - Übersetzt werden Oberfläche, Erklärtexte, Kampfprotokoll, Ticker und Eigennamen von Bossen, Dungeons und Items; Heldennamen bleiben, wie sie sind.
 - Beim Sprachwechsel werden Item- und Gruppennamen neu gebaut. Schon geschriebene Ticker-Meldungen und Berichte bleiben in der alten Sprache; den Gildennamen wählt der Spieler selbst.
 - Test-Menü und Kampf-Labor (Entwickler-Werkzeuge) bleiben deutsch.
+
+## Release (2026-11-29)
+- Das Spiel ist **kostenlos und Open Source (MIT-Lizenz)**, keine Bezahlung.
+- Veröffentlichung auf itch.io (Browser-Version, ZIP aus `npm run itch`) als ehrlich gekennzeichneter **Early Access / Prototyp**; Feedback ausdrücklich erwünscht.
+- **Spielstände können bei Updates verloren gehen** (kein Umrechnen alter Stände, siehe `SAVE_VERSION`); Hinweis steht auf dem Gründungsbildschirm.
+- Der Name bleibt vorerst „Gildenmanager“ (Arbeitstitel, offen).
+- Seitentext, Checkliste, Titelbild und Screenshots liegen in `docs/itch/`.
