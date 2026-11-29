@@ -701,7 +701,8 @@ function describeTaskResult(task) {
   }
   if (task.taskId === 'scouting' && task.scoutedDungeonId) {
     const found = task.revealedBossId ? t('dayEnd.revealed', { name: getBoss(task.revealedBossId).name }) : t('dayEnd.allKnown');
-    return t('dayEnd.scouting', { name: task.name, dungeon: getDungeon(task.scoutedDungeonId).name, found });
+    // Hinweis, wenn der Held ab morgen woanders erkundet oder trainiert (siehe HeroTaskSystem.js)
+    return t('dayEnd.scouting', { name: task.name, dungeon: getDungeon(task.scoutedDungeonId).name, found }) + (task.note ? ' ' + task.note : '');
   }
   return null;
 }
