@@ -5118,6 +5118,125 @@ body.locked-talents .talent-lock-hint {
   100% { box-shadow: 0 0 0 rgba(255, 210, 63, 0); }
 }
 
+/* ---------- W3: Kisten-Moment (Upgrade-Band, antippbare Truhe) und veraltete Items im Inventar ---------- */
+
+/* Seltenheit und Stufe: zwei Teile, die bei Platzmangel untereinander rutschen statt zu überlappen */
+.card-rarity {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 6px;
+  row-gap: 3px;
+  line-height: 1.3;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Upgrade-Karte: goldenes Band unten über die ganze Breite, leichtes Pulsieren */
+.item-card.is-upgrade {
+  padding-bottom: 0;
+}
+
+.upgrade-band {
+  align-self: stretch;
+  margin: 2px -8px 0;
+  padding: 5px 4px;
+  background: linear-gradient(180deg, #ffe27a, #e0a522);
+  color: #2a1a05;
+  font-family: var(--font-title);
+  font-size: 8px;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 0 12px #ffd23f;
+  animation: upgrade-band-in 0.5s ease-out 0.25s both, upgrade-band-pulse 1.6s ease-in-out 0.8s infinite;
+}
+
+@keyframes upgrade-band-in {
+  from { transform: scaleX(0); opacity: 0; }
+  to   { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes upgrade-band-pulse {
+  50% { box-shadow: 0 0 22px #ffd23f; }
+}
+
+/* Ruhende Truhe: antippbar, wenn eine Kiste wartet */
+.stage-chest.idle.tappable {
+  opacity: 0.9;
+  cursor: pointer;
+}
+
+.stage-chest.idle.tappable:hover {
+  filter: brightness(1.2) drop-shadow(0 0 10px #ffd23f);
+}
+
+/* Inventar: Material mit Namen */
+.inventory-materials .material-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 16px;
+}
+
+.material-chip {
+  color: var(--material);
+  white-space: nowrap;
+}
+
+/* Inventar: veraltete Items (für keinen Helden ein Upgrade) */
+.inventory-slot.outdated canvas {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+.outdated-tag {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  font-size: 11px;
+  line-height: 1;
+  color: #ffb0a0;
+  background: rgba(20, 10, 10, 0.75);
+  text-align: center;
+  pointer-events: none;
+}
+
+.salvage-outdated-button {
+  border-color: #c9b8ff;
+  color: #c9b8ff;
+}
+
+@media (max-width: 700px) {
+  /* Ergebnis der Kiste nicht hinter "Tag beenden" und der Abschnittsleiste verstecken */
+  .stage {
+    padding-bottom: 40px;
+  }
+
+  .stage .item-card {
+    scroll-margin-bottom: 150px;
+  }
+
+  .stage-actions {
+    scroll-margin-bottom: 150px;
+  }
+
+  .item-card {
+    width: 140px;
+  }
+
+  .inventory-header {
+    flex-wrap: wrap;
+  }
+
+  .inventory-materials {
+    margin: 4px 0 0;
+    order: 3;
+    width: 100%;
+  }
+}
+
 @media (max-width: 700px) {
   /* Heldenbildschirm: entweder die Übersicht oder die Details eines Helden */
   .hero-screen:not(.show-detail) .hero-detail,

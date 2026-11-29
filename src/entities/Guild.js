@@ -100,8 +100,9 @@ export class Guild {
   // ---------- Kisten ----------
 
   // itemLevel = Item-Level der Items darin (1 = Anfang)
-  addBox(boxTypeId, itemLevel = 1, bonusItems = 0) {
-    this.boxes.push(new LootBox(boxTypeId, itemLevel, bonusItems));
+  // groupClassIds = Klassen der Gruppe, die die Kiste erkämpft hat (siehe LootBox)
+  addBox(boxTypeId, itemLevel = 1, bonusItems = 0, groupClassIds = []) {
+    this.boxes.push(new LootBox(boxTypeId, itemLevel, bonusItems, groupClassIds));
   }
 
   // Nimmt eine Kiste dieser Art heraus (oder null, wenn keine da ist)

@@ -4,6 +4,8 @@
 // Aufruf:  node tools/bot-durchlauf.mjs [Tage] [Spielstände] [Modus] [Resistenz-Gewicht]
 //   Modus "level": nimmt den höchsten Dungeon, dessen Stufe höchstens dem Ø Gruppenlevel entspricht
 //   Modus "push":  nimmt immer den höchsten freigeschalteten Dungeon
+//   Modus "sets":  wie "level", wechselt aber Tag für Tag zwischen allen Dungeons der höchsten passenden Stufe
+//                  (am Ende also reihum durch die 3 Set-Dungeons, so wie ein Spieler Set-Teile sammelt)
 //   Resistenz-Gewicht: so viele Werte-Punkte ist 1 % passende Resistenz für den Bot wert (Standard 0.5,
 //                      0 = Resistenzen ignorieren). So lässt sich messen, wie viel Resistenzen bringen.
 // Beispiel: node tools/bot-durchlauf.mjs 60 20 level 0.5
@@ -16,7 +18,8 @@
 import { Game } from '../src/core/Game.js';
 import { DUNGEONS, getDungeonDamageTypes } from '../src/data/dungeons.js';
 import { EQUIPMENT_SLOTS } from '../src/entities/Hero.js';
-import { STANDARD_GROUP } from './messhilfen.mjs';
+import { getSet } from '../src/data/sets.js';
+import { BALANCING } from '../src/data/balancing.js';
 
 const DAYS = Number(process.argv[2] || 60);
 const SAVEGAMES = Number(process.argv[3] || 20);
@@ -36,10 +39,31 @@ const stats = {
   chestsWithoutUpgrade: 0,
   levelAt: {},
   goldAt: {},
+  setPiecesAt: {},     // Ø getragene Teile des eigenen Klassen-Sets pro Held
   stuckSavegames: 0,   // Spielstände, in denen keine volle Gruppe zustande kam
   resistanceRuns: 0,   // Runs in Dungeons mit besonderer Schadensart (Schatten, Säure …)
   resistanceSum: 0,    // Summe der passenden Resistenz pro Held in diesen Runs
+  loot: {},            // Beute-Statistik pro Zeitraum (siehe LOOT_PERIODS)
+  equippedRarities: {},// Seltenheiten der angelegten Ausrüstung am letzten Tag
+  pityHits: 0,         // so oft hat die Lila-Pity ein Item aufgewertet
+  rarityRolls: 0,      // so oft wurde eine Seltenheit ausgewürfelt
 };
+
+// Zeiträume für die Beute-Statistik: [erster Tag, letzter Tag]
+const LOOT_PERIODS = [['Tag 1-21', 1, 21], ['Tag 22-45', 22, 45], ['Tag 46-90', 46, 90]];
+for (const period of LOOT_PERIODS) {
+  stats.loot[period[0]] = {
+    days: 0, items: 0, upgrades: 0, rarities: {}, epics: 0, epicUpgrades: 0,
+    randomItems: 0, randomEpics: 0,      // Zufalls-Items (ohne Boss-Items und Set-Teile) und davon Lila
+    bossItems: 0, bossItemsKnown: 0,     // Boss-Items (ohne Set-Teile) und davon schon im Sammelbuch
+    setPieces: 0, setPiecesOwnClass: 0, setPiecesKnown: 0, // Set-Teile, davon für eine Klasse der Gilde, davon schon im Sammelbuch
+  };
+}
+// Zu welchem Zeitraum gehört ein Tag?
+function getLootPeriod(day) {
+  const period = LOOT_PERIODS.find((entry) => day >= entry[1] && day <= entry[2]);
+  return period ? stats.loot[period[0]] : null;
+}
 for (const dungeon of DUNGEONS) {
   stats.firstClearDays[dungeon.id] = [];
 }
@@ -52,6 +76,11 @@ function chooseDungeon(game, heroes) {
   }
   const averageLevel = heroes.reduce((sum, hero) => sum + hero.level, 0) / heroes.length;
   const fitting = unlocked.filter((dungeon) => dungeon.level <= Math.max(1, averageLevel));
+  if (MODE === 'sets') {
+    const highest = fitting[fitting.length - 1].level;
+    const sameLevel = fitting.filter((dungeon) => dungeon.level === highest);
+    return sameLevel[game.day % sameLevel.length];
+  }
   return fitting[fitting.length - 1];
 }
 
@@ -88,16 +117,54 @@ function equipForDungeon(game, hero, dungeon) {
 }
 
 // Alle Kisten öffnen und zählen, wie viele Items für irgendwen ein Upgrade (nach Werten) sind
-function openAllChests(game) {
+// day = wievielter Tag des Durchlaufs (für die Beute-Statistik pro Zeitraum)
+function openAllChests(game, day) {
   const guild = game.guild;
+  const period = getLootPeriod(day);
+  const ownClasses = guild.heroes.map((hero) => hero.classId);
   while (guild.boxes.length > 0) {
+    const knownBefore = { ...guild.collection.found }; // Sammelbuch vor dem Öffnen
     const items = game.openBox(guild.boxes[0].typeId);
     stats.chests++;
     stats.items += items.length;
     let upgrades = 0;
     for (const item of items) {
-      if (guild.heroes.some((hero) => hero.canEquip(item) && hero.getUpgradeValue(item) > 0)) {
+      const isUpgrade = guild.heroes.some((hero) => hero.canEquip(item) && hero.getUpgradeValue(item) > 0);
+      if (isUpgrade) {
         upgrades++;
+      }
+      if (period) {
+        period.items++;
+        period.rarities[item.rarityId] = (period.rarities[item.rarityId] || 0) + 1;
+        if (isUpgrade) {
+          period.upgrades++;
+        }
+        if (item.rarityId === 'epic') {
+          period.epics++;
+          if (isUpgrade) {
+            period.epicUpgrades++;
+          }
+        }
+        if (!item.bossItemId) {
+          period.randomItems++;
+          if (item.rarityId === 'epic') {
+            period.randomEpics++;
+          }
+        }
+        if (item.setId) {
+          period.setPieces++;
+          if (ownClasses.includes(getSet(item.setId).classId)) {
+            period.setPiecesOwnClass++;
+          }
+          if (knownBefore[item.bossItemId]) {
+            period.setPiecesKnown++;
+          }
+        } else if (item.bossItemId) {
+          period.bossItems++;
+          if (knownBefore[item.bossItemId]) {
+            period.bossItemsKnown++;
+          }
+        }
       }
     }
     stats.upgradeItems += upgrades;
@@ -110,6 +177,16 @@ function openAllChests(game) {
 for (let savegame = 1; savegame <= SAVEGAMES; savegame++) {
   const game = new Game(savegame * 1000 + 7);
   const guild = game.guild;
+  // Mitzählen, wie oft die Lila-Pity greift: Würfelt das Spiel eine Seltenheit aus, während der Zähler voll ist,
+  // ist das Ergebnis garantiert Lila (siehe LootSystem.rollRarity)
+  const originalRollRarity = game.lootSystem.rollRarity.bind(game.lootSystem);
+  game.lootSystem.rollRarity = (...args) => {
+    stats.rarityRolls++;
+    if (guild.itemsSinceEpic >= BALANCING.pityEpicAfterItems) {
+      stats.pityHits++;
+    }
+    return originalRollRarity(...args);
+  };
   // Start-Kisten öffnen
   while (guild.boxes.length > 0) {
     game.openBox(guild.boxes[0].typeId);
@@ -156,12 +233,26 @@ for (let savegame = 1; savegame <= SAVEGAMES; savegame++) {
         stats.firstClearDays[report.dungeonId].push(game.day - startDay);
       }
     }
-    openAllChests(game);
+    openAllChests(game, day);
+    if (getLootPeriod(day)) {
+      getLootPeriod(day).days++;
+    }
+    if (day === DAYS) {
+      for (const hero of guild.heroes) {
+        for (const slot of EQUIPMENT_SLOTS) {
+          const item = hero.equipment[slot];
+          const rarityId = item ? item.rarityId : 'leer';
+          stats.equippedRarities[rarityId] = (stats.equippedRarities[rarityId] || 0) + 1;
+        }
+      }
+    }
     game.sellAllOfRarity('poor');
 
     if (REPORT_DAYS.includes(day)) {
       (stats.levelAt[day] ||= []).push(guild.heroes.reduce((sum, hero) => sum + hero.level, 0) / 5);
       (stats.goldAt[day] ||= []).push(guild.gold);
+      // Wie viele Teile ihres eigenen Klassen-Sets die Helden tragen (0 bis 3, Ø pro Held)
+      (stats.setPiecesAt[day] ||= []).push(guild.heroes.reduce((sum, hero) => sum + hero.getOwnSetPieceCount(), 0) / guild.heroes.length);
     }
   }
 }
@@ -193,5 +284,27 @@ console.log('Kisten', stats.chests, '· Items', stats.items, '· davon Upgrade',
 console.log('Ø passende Resistenz pro Held in Dungeons mit Schatten/Säure …:',
   stats.resistanceRuns > 0 ? (stats.resistanceSum / stats.resistanceRuns).toFixed(1) + ' %' : '-');
 for (const day in stats.levelAt) {
-  console.log('Tag', day, '· Ø Level', average(stats.levelAt[day]), '· Ø Gold', average(stats.goldAt[day]));
+  console.log('Tag', day, '· Ø Level', average(stats.levelAt[day]), '· Ø Gold', average(stats.goldAt[day]),
+    '· Ø eigene Set-Teile pro Held', average(stats.setPiecesAt[day]));
 }
+
+// Beute-Statistik: Seltenheiten, Upgrades, Boss-Items und Set-Teile pro Zeitraum
+const RARITY_ORDER = ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary'];
+for (const name in stats.loot) {
+  const loot = stats.loot[name];
+  if (loot.items === 0) {
+    continue;
+  }
+  const rarityText = RARITY_ORDER.map((rarityId) => rarityId + ' ' + percent(loot.rarities[rarityId] || 0, loot.items)).join(' · ');
+  console.log('Beute', name.padEnd(10), '· Items/Tag', (loot.items / Math.max(1, loot.days)).toFixed(1),
+    '· Upgrade', percent(loot.upgrades, loot.items), '·', rarityText);
+  console.log('     ', ''.padEnd(10), '· Lila unter den Zufalls-Items', percent(loot.randomEpics, loot.randomItems));
+  console.log('     ', ''.padEnd(10), '· Lila davon Upgrade', percent(loot.epicUpgrades, loot.epics),
+    '· Boss-Items schon im Sammelbuch', percent(loot.bossItemsKnown, loot.bossItems), '(' + loot.bossItems + ')',
+    '· Set-Teile für eigene Klasse', percent(loot.setPiecesOwnClass, loot.setPieces),
+    '· schon im Sammelbuch', percent(loot.setPiecesKnown, loot.setPieces), '(' + loot.setPieces + ')');
+}
+console.log('Lila-Pity gegriffen:', stats.pityHits, 'Mal bei', stats.rarityRolls, 'Würfen (nach', BALANCING.pityEpicAfterItems, 'Items ohne Lila)');
+const equippedTotal = Object.values(stats.equippedRarities).reduce((sum, value) => sum + value, 0);
+console.log('Angelegt am letzten Tag:', Object.keys(stats.equippedRarities).map((rarityId) =>
+  rarityId + ' ' + percent(stats.equippedRarities[rarityId], equippedTotal)).join(' · '));

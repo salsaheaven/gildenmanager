@@ -2,6 +2,7 @@
 // UPGRADECONTROLS – Zerlegen und Verbessern in der Oberfläche
 // Benutzt im Inventar (InventoryOverlay) und in der Ausrüstungsliste des Helden (EquipPanel).
 //   - describeMaterials: Material als kurzer Text, z.B. "✧ 12 · ◆ 3"
+//   - createMaterialChips: Materialbestand mit Symbol, Zahl UND Namen, z.B. "✧ 12 Arkanstaub" (oben im Inventar)
 //   - createUpgradeButton: Knopf "Verbessern auf +4 (✧ 12 · 40 Gold)" mit Chance ab +6
 //   - playUpgradeEffect: Funken (geklappt) oder Riss (fehlgeschlagen) über einem Bereich
 //   - applyUpgradeGlow: verbesserte Items leuchten stärker und zeigen "+3"
@@ -28,6 +29,22 @@ export function describeMaterials(materials, showZero = false) {
     }
   }
   return parts.join(' · ');
+}
+
+// Materialbestand als kleine Kästchen mit Symbol, Zahl und Namen (z.B. "✧ 12 Arkanstaub"),
+// damit man nicht raten muss, was die Symbole bedeuten. Gibt ein Element zurück.
+export function createMaterialChips(materials) {
+  const container = document.createElement('span');
+  container.className = 'material-chips';
+  for (const materialId in MATERIALS) {
+    const material = MATERIALS[materialId];
+    const chip = document.createElement('span');
+    chip.className = 'material-chip';
+    chip.style.setProperty('--material', material.color);
+    chip.textContent = material.icon + ' ' + (materials[materialId] || 0) + ' ' + material.name;
+    container.appendChild(chip);
+  }
+  return container;
 }
 
 // Text für den Knopf, z.B. "Verbessern auf +7 (✧ 21 · ◆ 2 · 70 Gold · 65 %)"

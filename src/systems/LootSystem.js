@@ -4,6 +4,9 @@
 // - Pity-System: Nach zu viel Pech gibt es garantiert ein episches Item
 // - Item-Vorlage, Name und Werte (Werte wachsen mit dem Item-Level, siehe data/scaling.js)
 // - Boss-Kisten: ein garantiertes Boss-Item (fester Name, Mindest-Seltenheit, feste Resistenz des Bosses)
+// - "Beute folgt der Gruppe": Im Set-Dungeon ist das Set-Teil meist aus dem Set eines mitkämpfenden Helden
+//   (am liebsten ein Teil, das ihm noch fehlt), im Level-Dungeon ist das Boss-Item oft eins, das im Sammelbuch
+//   noch fehlt (Chancen in data/balancing.js)
 // - Resistenzen: Zufalls-Items haben manchmal eine zufällige Resistenz (Chance und Höhe in rarities.js)
 // - Raid-Kisten: Legendär nur hier, immer als Waffe oder Ring; eigenes Pity (garantiert nach X Kisten ohne
 //   Legendär); dazu Raid-Zutaten (Aschenessenz)
@@ -16,6 +19,7 @@ import { RESISTANCE_TYPES } from '../data/damageTypes.js';
 import { getRarity, getRarityRank } from '../data/rarities.js';
 import { BALANCING } from '../data/balancing.js';
 import { getItemLevelFactor } from '../data/scaling.js';
+import { getSet } from '../data/sets.js';
 
 export class LootSystem {
   constructor(random) {
@@ -26,13 +30,14 @@ export class LootSystem {
   // und gibt sie sortiert zurück (das seltenste zuletzt, für die Spannung!).
   // itemLevel  = Item-Level aller Items in der Kiste
   // bonusItems = so viele Zufalls-Items kommen zusätzlich dazu (z.B. durch einen Glückspilz)
-  rollBoxContents(boxType, guild, itemLevel = 1, bonusItems = 0) {
+  // groupClassIds = Klassen der Helden, die die Kiste erkämpft haben (z.B. ['warrior', 'mage']), leer = unbekannt
+  rollBoxContents(boxType, guild, itemLevel = 1, bonusItems = 0, groupClassIds = []) {
     const items = [];
     let normalCount = boxType.itemCount + bonusItems;
 
     // Boss-Kiste: ein Item aus der Beutetabelle des Bosses ist garantiert
     if (boxType.bossLoot) {
-      const bossItem = this.rollBossItem(boxType, guild, itemLevel);
+      const bossItem = this.rollBossItem(boxType, guild, itemLevel, groupClassIds);
       items.push(bossItem);
       guild.addItem(bossItem);
       normalCount--;
@@ -69,8 +74,13 @@ export class LootSystem {
   }
 
   // Würfelt eine Seltenheit aus und kümmert sich um den Pity-Zähler.
-  rollRarity(chances, guild) {
+  // minRarityId = freiwillig: mindestens diese Seltenheit (Boss-Items). Ein so garantiertes Lila zählt
+  //               für die Pity wie ein gewürfeltes (der Zähler fängt wieder bei 0 an).
+  rollRarity(chances, guild, minRarityId = null) {
     let rarityId = this.random.pickWeighted(chances);
+    if (minRarityId && getRarityRank(rarityId) < getRarityRank(minRarityId)) {
+      rarityId = minRarityId;
+    }
 
     const epicRank = getRarityRank('epic');
     const pityReached = guild.itemsSinceEpic >= BALANCING.pityEpicAfterItems;
@@ -94,12 +104,10 @@ export class LootSystem {
   }
 
   // Ein besonderes Item des Bosses, mindestens in seiner Mindest-Seltenheit
-  rollBossItem(boxType, guild, itemLevel) {
-    const entry = this.random.pick(boxType.bossLoot);
-    let rarityId = this.rollRarity(boxType.chances, guild);
-    if (getRarityRank(rarityId) < getRarityRank(entry.minRarity)) {
-      rarityId = entry.minRarity;
-    }
+  // groupClassIds = Klassen der Gruppe, die die Kiste erkämpft hat (für "Beute folgt der Gruppe")
+  rollBossItem(boxType, guild, itemLevel, groupClassIds = []) {
+    const entry = this.pickBossLootEntry(boxType, guild, groupClassIds);
+    let rarityId = this.rollRarity(boxType.chances, guild, entry.minRarity);
     // Legendär gibt es nur für Waffen und Ringe (Raid-Kisten): ein Boss-Rüstungsteil bleibt dann episch
     const template = getItemTemplate(entry.templateId);
     if (rarityId === 'legendary' && boxType.legendarySlots && !boxType.legendarySlots.includes(template.slot)) {
@@ -110,6 +118,60 @@ export class LootSystem {
     item.bossItemId = entry.id; // damit das Sammelbuch das Item erkennt
     item.setId = entry.setId || null; // Set-Teile der Set-Dungeons (siehe data/sets.js)
     return item;
+  }
+
+  // Welches Boss-Item kommt in die Kiste? ("Beute folgt der Gruppe")
+  // - Set-Dungeon: Mit der Chance BALANCING.setPieceForGroupChance ist es ein Teil aus dem Set
+  //   eines mitkämpfenden Helden, und zwar am liebsten ein Platz, der seiner Klasse noch fehlt.
+  // - Level-Dungeon: Mit der Chance BALANCING.missingBossItemChance ist es ein Item, das im Sammelbuch noch fehlt.
+  // - Sonst (und in Raid-Kisten) ganz zufällig aus der Beutetabelle.
+  pickBossLootEntry(boxType, guild, groupClassIds) {
+    const isSetChest = boxType.bossLoot.some((entry) => entry.setId);
+    if (isSetChest) {
+      // Sets der mitkämpfenden Helden, die in dieser Kiste liegen können (doppelte Klassen zählen doppelt)
+      const groupSetIds = [];
+      for (const classId of groupClassIds) {
+        const entry = boxType.bossLoot.find((loot) => loot.setId && getSet(loot.setId).classId === classId);
+        if (entry) {
+          groupSetIds.push(entry.setId);
+        }
+      }
+      if (groupSetIds.length > 0 && this.random.next() < BALANCING.setPieceForGroupChance) {
+        // Am liebsten ein Set, dem noch ein Teil fehlt (sonst ein beliebiges Set der Gruppe)
+        const setsWithGaps = groupSetIds.filter((setId) =>
+          boxType.bossLoot.some((entry) => entry.setId === setId && this.isSetPieceMissing(guild, entry)));
+        const setId = this.random.pick(setsWithGaps.length > 0 ? setsWithGaps : groupSetIds);
+        const setEntries = boxType.bossLoot.filter((entry) => entry.setId === setId);
+        const missing = setEntries.filter((entry) => this.isSetPieceMissing(guild, entry));
+        return this.random.pick(missing.length > 0 ? missing : setEntries);
+      }
+    } else if (!boxType.isRaidChest && this.random.next() < BALANCING.missingBossItemChance) {
+      const missing = boxType.bossLoot.filter((entry) => guild.collection.getBestRarity(entry.id) === null);
+      if (missing.length > 0) {
+        return this.random.pick(missing);
+      }
+    }
+    return this.random.pick(boxType.bossLoot);
+  }
+
+  // Fehlt dieses Set-Teil der Gilde noch? Ja, wenn mehr Helden der Set-Klasse es nicht tragen,
+  // als Exemplare im Inventar liegen (oder wenn die Gilde gar keinen Helden dieser Klasse hat).
+  isSetPieceMissing(guild, entry) {
+    const set = getSet(entry.setId);
+    const slot = getItemTemplate(entry.templateId).slot;
+    const heroesOfClass = guild.heroes.filter((hero) => hero.classId === set.classId);
+    if (heroesOfClass.length === 0) {
+      return true;
+    }
+    let heroesWithout = 0;
+    for (const hero of heroesOfClass) {
+      const worn = hero.equipment[slot];
+      if (!worn || worn.bossItemId !== entry.id) {
+        heroesWithout++;
+      }
+    }
+    const copiesInInventory = guild.inventory.filter((item) => item.bossItemId === entry.id).length;
+    return heroesWithout > copiesInInventory;
   }
 
   // Baut ein fertiges Item: zufällige Vorlage, passender Name, Werte mit leichter Streuung.

@@ -22,6 +22,9 @@
 //               - Pity: Nach BALANCING.raidLegendaryPityAfter Raid-Kisten ohne Legendär ist die nächste garantiert legendär
 //               - raidIngredients = { min, max }: so viele Raid-Zutaten (Aschenessenz) liegen dazu (zum Umschmieden von Set-Teilen)
 // In allen anderen Kisten ist die Chance auf Legendär 0 (entschieden 2026-11-06: Orange nur noch im Raid).
+// W3 "Seltenheit wieder wertvoll": Späte Kisten (Tempel, Drachenhort, Set-Dungeons) haben ein Item weniger, und Lila
+// ist dort deutlich seltener (Zufalls-Items höchstens ~14 %, in Set-Dungeon-Kisten 8 %). Set-Teile bleiben immer Lila
+// (minRarity 'epic'), die Pity (BALANCING.pityEpicAfterItems) sorgt dafür, dass Lila nie zu lange ausbleibt.
 // ============================================================
 
 import { getSetLoot } from './sets.js';
@@ -141,7 +144,7 @@ export const LOOT_BOXES = [
     mainColor: '#3a6a3a',
     darkColor: '#1a2a1a',
     shakeTime: 1.9,
-    chances: { poor: 0, common: 12, uncommon: 33, rare: 34, epic: 21, legendary: 0 },
+    chances: { poor: 0, common: 12, uncommon: 35, rare: 37, epic: 16, legendary: 0 },
     bossLoot: [
       { id: 'moorbarkVest', templateId: 'wildLeatherArmor', name: 'Moorrindenwams', minRarity: 'rare' },
       { id: 'wispBow', templateId: 'bow', name: 'Irrlichtbogen', minRarity: 'rare' },
@@ -153,11 +156,11 @@ export const LOOT_BOXES = [
     bossResistance: 'fire',
     name: 'Schatz der letzten Sonne',
     price: null,
-    itemCount: 5,
+    itemCount: 4,
     mainColor: '#e0b030',
     darkColor: '#8a5a10',
     shakeTime: 2.1,
-    chances: { poor: 0, common: 10, uncommon: 30, rare: 35, epic: 25, legendary: 0 },
+    chances: { poor: 0, common: 10, uncommon: 33, rare: 43, epic: 14, legendary: 0 },
     bossLoot: [
       { id: 'sunBlade', templateId: 'katana', name: 'Sonnenklinge', minRarity: 'rare' },
       { id: 'sunChoirLute', templateId: 'lute', name: 'Laute des Sonnenchors', minRarity: 'rare' },
@@ -170,11 +173,11 @@ export const LOOT_BOXES = [
     bossResistance: 'fire',
     name: 'Hort der Drachenmutter',
     price: null,
-    itemCount: 5,
+    itemCount: 4,
     mainColor: '#d04020',
     darkColor: '#6a1a0a',
     shakeTime: 2.3,
-    chances: { poor: 0, common: 5, uncommon: 25, rare: 38, epic: 32, legendary: 0 },
+    chances: { poor: 0, common: 5, uncommon: 33, rare: 50, epic: 12, legendary: 0 },
     bossLoot: [
       { id: 'forgeHammer', templateId: 'mace', name: 'Vorraks Schmiedehammer', minRarity: 'rare' },
       { id: 'dragonscaleHelm', templateId: 'plateHelmet', name: 'Drachenschuppenhelm', minRarity: 'rare' },
@@ -187,11 +190,11 @@ export const LOOT_BOXES = [
     id: 'chestFerron',
     name: 'Waffenkammer der Zitadelle',
     price: null,
-    itemCount: 4,
+    itemCount: 3,
     mainColor: '#8a93a6',
     darkColor: '#3a4050',
     shakeTime: 2.4,
-    chances: { poor: 0, common: 5, uncommon: 20, rare: 40, epic: 35, legendary: 0 },
+    chances: { poor: 0, common: 5, uncommon: 35, rare: 52, epic: 8, legendary: 0 },
     // Das garantierte Boss-Item ist immer ein Set-Teil (plate, siehe data/sets.js)
     bossLoot: getSetLoot('plate'),
   },
@@ -199,11 +202,11 @@ export const LOOT_BOXES = [
     id: 'chestSkaar',
     name: 'Bau der Urbestie',
     price: null,
-    itemCount: 4,
+    itemCount: 3,
     mainColor: '#6f8a4a',
     darkColor: '#2a3a1a',
     shakeTime: 2.4,
-    chances: { poor: 0, common: 5, uncommon: 20, rare: 40, epic: 35, legendary: 0 },
+    chances: { poor: 0, common: 5, uncommon: 35, rare: 52, epic: 8, legendary: 0 },
     // Das garantierte Boss-Item ist immer ein Set-Teil (leather, siehe data/sets.js)
     bossLoot: getSetLoot('leather'),
   },
@@ -211,11 +214,11 @@ export const LOOT_BOXES = [
     id: 'chestMythrel',
     name: 'Verbotene Regale',
     price: null,
-    itemCount: 4,
+    itemCount: 3,
     mainColor: '#7a5ac8',
     darkColor: '#2a1a5a',
     shakeTime: 2.4,
-    chances: { poor: 0, common: 5, uncommon: 20, rare: 40, epic: 35, legendary: 0 },
+    chances: { poor: 0, common: 5, uncommon: 35, rare: 52, epic: 8, legendary: 0 },
     // Das garantierte Boss-Item ist immer ein Set-Teil (cloth, siehe data/sets.js)
     bossLoot: getSetLoot('cloth'),
   },
