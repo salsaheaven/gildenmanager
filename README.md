@@ -76,3 +76,12 @@ The design documents and code comments are written in German:
 [KONZEPT.md](KONZEPT.md) (game design and decisions), [PLAN.md](PLAN.md) (milestones), [CLAUDE.md](CLAUDE.md) (code structure and rules).
 
 A learning and vibe-coding project, built together with [Claude Code](https://claude.ai/code).
+
+## License and open source
+
+Guild Manager is free and open source under the [MIT License](LICENSE) – play it, fork it, learn from it.
+It is an early prototype (Early Access): saved games may be lost with updates.
+
+**Want to help?** Feedback, bug reports and ideas are very welcome – open an
+[issue](https://github.com/salsaheaven/gildenmanager/issues) or a pull request. Balancing feedback
+(too easy? a wall somewhere?) is especially useful. Please run `npm test` before sending code.
