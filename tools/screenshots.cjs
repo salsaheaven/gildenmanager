@@ -187,9 +187,18 @@ const SCENES = {
     const page = await newPage(browser, true);
     await debug(page, '+1000 Gold');
     await playDays(page, 1);
+    // Kapelle erkunden lassen und die Helden etwas leveln: Dann zeigt die Einschätzung ein Wort
+    // und darunter den Tränke-Hinweis ("With …: Doable") statt "Unbekannt"
+    await debug(page, 'Alle Dungeons erkunden');
+    await debug(page, '+1 Level (alle Helden)', 3);
     await nav(page, WORDS.dungeons); await hideToasts(page);
     await js(page, '.dungeon-card', 'Chapel'); await page.waitForTimeout(400);
     await js(page, 'button', 'Move Group'); await page.waitForTimeout(700);
+    // Die (leere) Planungs-Karte zuklappen: Die Dungeon-Liste mit der Gruppe und ihrer Einschätzung ist aufgeräumter
+    const open = await page.evaluate(() => Boolean(document.querySelector('.dungeon-plan-card')));
+    if (open) { await js(page, '.dungeon-card', 'Chapel'); await page.waitForTimeout(500); }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(1500);
     await hideToasts(page);
     await shot(page, 'dungeon');
     await page.context().close();
@@ -258,7 +267,8 @@ const SCENES = {
     await nav(page, WORDS.dungeons); await subNav(page, 'Raid'); await page.waitForTimeout(400);
     await js(page, '.auto-raid-button'); await page.waitForTimeout(500); await hideToasts(page);
     await endDay(page);
-    await page.waitForTimeout(4500); await hideToasts(page);
+    // Nach etwa 6 s: Runde ~12, der Steinkoloss kündigt seinen Gruppenschlag an (Zielgruppe rot) – ruhiger, gut lesbarer Moment
+    await page.waitForTimeout(6000); await hideToasts(page);
     await shot(page, 'raid-battle');
     await page.context().close();
   },
