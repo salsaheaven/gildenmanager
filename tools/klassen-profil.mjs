@@ -8,7 +8,9 @@
 //                  anderen eingesetzt (z.B. alle Heiler statt des Priesters), jeder Dungeon auf seiner Stufe mit
 //                  grüner Ausrüstung des vorigen Dungeons. Feld = Siege in %, am Ende der Durchschnitt.
 //                  Zeigt: Wie viel bringt eine Klasse insgesamt (Werte UND Konter) in derselben Gruppe?
-//   ohne Angabe: beides. Position (freiwillig, nur bei "tausch"): nur diese Position messen, z.B. support
+//   Teil "platz5": Krieger + Priester + Schurke + Magier, der 5. Platz wird mit jeder Klasse außer Tanks besetzt.
+//                  Zeigt: Ist ein Unterstützer so viel wert wie ein weiterer Schadensmacher oder ein zweiter Heiler?
+//   ohne Angabe: puppe und tausch. Position (freiwillig, nur bei "tausch"): nur diese Position messen, z.B. support
 // Kraftpakete (⚡, 'strength' in heroClasses.js) sollen bei "puppe" bzw. in ihrer Rolle vorne liegen,
 // Spezialisten gewinnen dafür dort, wo ihr Konter gebraucht wird (siehe KONZEPT.md, Klassen-Identität).
 // ============================================================
@@ -72,6 +74,29 @@ function measureSwaps() {
   }
 }
 
+// 5. Platz: Unterstützer gegen weiteren Schadensmacher bzw. zweiten Heiler
+function measureFifthSlot() {
+  const base = ['warrior', 'priest', 'rogue', 'mage'];
+  console.log('Siege in % (' + base.join(', ') + ' + 5. Platz):');
+  console.log('  ' + ''.padEnd(24) + DUNGEONS.map((dungeon) => dungeon.id.slice(0, 6).padStart(7)).join('') + '      Ø');
+  const candidates = HERO_CLASSES.filter((heroClass) => heroClass.role !== 'tank');
+  candidates.sort((a, b) => POSITION_ORDER.indexOf(getPositionId(b)) - POSITION_ORDER.indexOf(getPositionId(a)));
+  for (const heroClass of candidates) {
+    const wins = [];
+    for (let i = 0; i < DUNGEONS.length; i++) {
+      const dungeon = DUNGEONS[i];
+      const itemLevel = i === 0 ? 0 : DUNGEONS[i - 1].level;
+      wins.push(measureRuns({ classIds: base.concat([heroClass.id]), dungeonId: dungeon.id, level: dungeon.level, itemLevel, runs: RUNS }).win);
+    }
+    const average = Math.round(wins.reduce((sum, win) => sum + win, 0) / wins.length);
+    console.log('  ' + (getPositionId(heroClass) + ': ' + label(heroClass.id)).padEnd(24) + wins.map((win) => String(win).padStart(7)).join('') +
+      String(average).padStart(7));
+  }
+}
+
+if (PART === 'platz5') {
+  measureFifthSlot();
+}
 if (PART === 'puppe' || PART === 'alle') {
   measureDummy();
 }

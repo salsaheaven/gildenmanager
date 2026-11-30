@@ -257,8 +257,8 @@ export const ABILITIES = {
 
   // ---------- Barde ----------
   songOfBlades: {
-    name: 'Lied der Klingen', description: 'Die ganze Gruppe macht 3 Runden lang +20 % Schaden',
-    type: 'buff', target: 'allAllies', effect: 'damageDone', value: 0.2, duration: 3,
+    name: 'Lied der Klingen', description: 'Die ganze Gruppe macht 4 Runden lang +30 % Schaden',
+    type: 'buff', target: 'allAllies', effect: 'damageDone', value: 0.3, duration: 4,
     manaCost: 14, cooldown: 3, priority: 1, when: 'groupBuffMissing', fx: 'shout',
   },
   slumberTune: {
@@ -267,20 +267,20 @@ export const ABILITIES = {
     manaCost: 12, cooldown: 5, priority: 0, when: 'minionsThere', fx: 'manaGlow',
   },
   balladOfHope: {
-    name: 'Ballade der Zuversicht', description: 'Kleine Heilung über 3 Runden für alle',
-    type: 'hot', target: 'allAllies', scaling: 'magic', power: 0.35, duration: 3,
-    manaCost: 16, cooldown: 4, priority: 2, when: 'groupThreatened', fx: 'heal',
+    name: 'Ballade der Zuversicht', description: 'Heilung über 4 Runden für alle',
+    type: 'hot', target: 'allAllies', scaling: 'magic', power: 1.6, duration: 4,
+    manaCost: 16, cooldown: 3, priority: 2, when: 'groupThreatened', fx: 'heal',
   },
 
   // ---------- Schamane ----------
   bloodlust: {
-    name: 'Kampfrausch', description: 'Einmal pro Bosskampf: die ganze Gruppe macht 4 Runden lang +30 % Schaden',
-    type: 'buff', target: 'allAllies', effect: 'damageDone', value: 0.3, duration: 4, oncePerFight: true,
+    name: 'Kampfrausch', description: 'Einmal pro Bosskampf: die ganze Gruppe macht 4 Runden lang +40 % Schaden',
+    type: 'buff', target: 'allAllies', effect: 'damageDone', value: 0.4, duration: 4, oncePerFight: true,
     manaCost: 20, cooldown: 0, priority: 0, when: 'bossFightBuffMissing', fx: 'shout',
   },
   chainLightning: {
     name: 'Kettenblitz', description: 'Springt auf bis zu 3 Gegner',
-    type: 'damage', target: 'threeEnemies', scaling: 'magic', power: 1.0, damageType: 'water',
+    type: 'damage', target: 'threeEnemies', scaling: 'magic', power: 1.3, damageType: 'water',
     manaCost: 12, cooldown: 1, priority: 2, when: 'always', fx: 'lightning',
   },
   // Schamane = Fluch-Löser (Spezialist, entschieden 2026-11-30); etwas langsamer als die Lösungsrune
@@ -290,9 +290,9 @@ export const ABILITIES = {
     manaCost: 10, cooldown: 3, priority: 0, when: 'allyDebuffed', fx: 'cleanse',
   },
   stoneTotem: {
-    name: 'Felsenpfahl', description: 'Vor Gruppenschaden: alle nehmen 2 Runden lang −20 % Schaden',
-    type: 'buff', target: 'allAllies', effect: 'damageTaken', value: -0.2, duration: 2,
-    manaCost: 16, cooldown: 5, priority: 1, when: 'groupHitIncoming', fx: 'aura',
+    name: 'Felsenpfahl', description: 'Wenn die Gruppe bedroht ist: alle nehmen 3 Runden lang −35 % Schaden',
+    type: 'buff', target: 'allAllies', effect: 'damageTaken', value: -0.35, duration: 3,
+    manaCost: 16, cooldown: 5, priority: 1, when: 'groupThreatened', fx: 'aura',
   },
 
   // ---------- Chronomant ----------
@@ -307,8 +307,8 @@ export const ABILITIES = {
     manaCost: 30, cooldown: 5, priority: 2, when: 'bossFightBuffMissing', fx: 'aura',
   },
   timeStop: {
-    name: 'Zeitstillstand', description: 'Hält den Boss 1 Runde an, wenn er einen Zauber vorbereitet',
-    type: 'stun', target: 'boss', duration: 1, label: 'Angehalten',
-    manaCost: 15, cooldown: 8, priority: 0, when: 'bossCasting', fx: 'frost',
+    name: 'Zeitstillstand', description: 'Hält den Boss 2 Runden an, wenn er einen Zauber vorbereitet',
+    type: 'stun', target: 'boss', duration: 2, label: 'Angehalten',
+    manaCost: 15, cooldown: 5, priority: 0, when: 'bossCasting', fx: 'frost',
   },
 };

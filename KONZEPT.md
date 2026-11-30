@@ -259,6 +259,13 @@ Auslöser (Spieltest): „Man braucht quasi nur Helden mit Sonderfähigkeiten, u
 - **Schwierigkeit:** Gegner-Leben pro Stufe 0,6 → 0,65 als Ausgleich für die stärkeren Gruppen. Zielwerte-Abweichung 423 → 400. Bot (Starttruppe, 60 Tage, 6 Spielstände): Erfolgsquote 84 → 95 %, erster Sieg Brutnester Tag 18,7 → 12,7 (dort war vorher eine Mauer), Archiv 49,6 → 44,4.
 - **Fürs Endbalancing notiert:** Die Kraftpaket-Gruppe liegt im Schnitt vorne. Jäger und Hexenmeister liegen im Tausch-Test deutlich hinter dem Magier (dessen Flächenschaden im Sonnentempel entscheidet). Der Runenwirker taugt als einziger Heiler wenig (nur Schilde). „Eine Stufe darunter“ ist meist leichter als die Ziel-50 %. Raid-Zauber zum Unterbrechen sind unverändert (im 20er-Raid gibt es mehrere Unterbrecher).
 
+## Unterstützer gestärkt (2026-11-30)
+Spieltest-Gefühl „Unterstützer sind zu schwach“ per Messung bestätigt (`tools/klassen-profil.mjs platz5`: Krieger, Priester, Schurke, Magier + 5. Platz, Ø Siege über alle Dungeons): Barde 57, Schamane 63, Chronomant 67 gegen Jäger 74, Barbar 71 als zweiter Schadensmacher und Runenwirker 93 als zweiter Heiler. Ein Unterstützer-Platz war also weniger wert als jeder andere. Weil Heilung der Engpass ist, tragen die Unterstützer jetzt mehr zum Überleben bei:
+- **Barde:** Lied der Klingen +30 % für 4 Runden (vorher +20 %, 3), Ballade der Zuversicht Stärke 1,6 über 4 Runden, Abklingzeit 3 (vorher 0,35 über 3, Abklingzeit 4).
+- **Schamane:** Felsenpfahl −35 % für 3 Runden, sobald die Gruppe bedroht ist (vorher −20 % für 2 Runden, nur vor angekündigtem Gruppenschaden), Kampfrausch +40 % (vorher +30 %), Kettenblitz 1,3 (vorher 1,0).
+- **Chronomant:** Zeitstillstand hält den Boss 2 Runden an, Abklingzeit 5 (vorher 1 Runde, 8).
+- **Ergebnis:** Barde 72, Schamane 73, Chronomant 76 (Kraftpaket vorne), also auf dem Niveau eines zweiten Schadensmachers. Der zweite Heiler bleibt mit Abstand am stärksten (Runenwirker 93): fürs Endbalancing notiert. Die Starttruppe hat keinen Unterstützer, die Zielwerte-Kurve ändert sich nicht.
+
 ## Sprachen (entschieden 2026-11-09)
 - Deutsch und Englisch. Beim ersten Start gilt die Browser-Sprache (Deutsch bei „de…“, sonst Englisch), umschaltbar mit DE/EN oben in der Leiste und auf dem Gründungs-Bildschirm.
 - Übersetzt werden Oberfläche, Erklärtexte, Kampfprotokoll, Ticker und Eigennamen von Bossen, Dungeons und Items; Heldennamen bleiben, wie sie sind.
