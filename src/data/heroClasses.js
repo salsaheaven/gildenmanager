@@ -20,6 +20,8 @@
 // passive       = freiwillig: Fähigkeit, die immer wirkt (Anzeige: name, description). Mögliche Werte:
 //                 dodgeChance           = Anteil normaler Angriffe, denen er ausweicht (nicht großen Schlägen und Zaubern)
 //                 rageFromMissingHealth = Bonus-Schaden je fehlendem Leben (1.0 = bei fast 0 Leben doppelter Schaden)
+//                 healOnHit             = Anteil seines Schadens, der den Verbündeten mit dem wenigsten Leben heilt
+//                                         (Nahkampf-Heiler Druide: Er heilt, indem er zuschlägt)
 // pet           = freiwillig: Begleiter, der in jedem Kampf mitkämpft (nur Jäger).
 //                 Seine Werte sind ein Anteil der Werte seines Helden (healthFactor, attackFactor).
 //                 Er stellt sich einem Diener oder Trash-Gegner entgegen, der dann nur noch ihn angreift.
@@ -137,19 +139,26 @@ export const HERO_CLASSES = [
     },
   },
   {
+    // Nahkampf-Heiler (entschieden 2026-11-30): steht vorne, hält mehr aus, heilt auch mit seinen Treffern.
+    // Nachteil: Mechaniken auf die vordere Reihe treffen ihn mit.
     id: 'druid',
     name: 'Druide',
     role: 'healer',
-    row: 'back',
+    row: 'front',
     color: '#5a9a3a',
     sprite: 'heroDruid',
     weapons: ['staff'],
     armorType: 'leather',
     usefulStats: ['magic', 'mana', 'defense', 'health'],
-    baseStats: { health: 75, mana: 100, attack: 3, magic: 11, defense: 5 },
-    growth: { health: 7, mana: 10, attack: 0, magic: 2.3, defense: 1 },
+    baseStats: { health: 80, mana: 100, attack: 3, magic: 11, defense: 6 },
+    growth: { health: 7.5, mana: 10, attack: 0, magic: 2.3, defense: 1.1 },
     abilities: ['mossMantle', 'groveBlessing', 'callOfRoots'],
-    basicAttack: { name: 'Dornenwurf', scaling: 'magic', power: 0.5, fx: 'spark' },
+    basicAttack: { name: 'Dornenhieb', scaling: 'magic', power: 0.6, fx: 'slash' },
+    passive: {
+      name: 'Lebenshieb',
+      description: 'Kämpft vorne. Seine normalen Angriffe heilen den Verbündeten mit dem wenigsten Leben (30 % des Schadens).',
+      healOnHit: 0.3,
+    },
   },
   {
     id: 'samurai',

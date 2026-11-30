@@ -16,6 +16,7 @@ Faustregel: Unterschiede bis etwa ±4 Prozentpunkte sind Zufall.
 | `resistenzen.mjs` | Was bringen 1–3 Rüstungsteile mit Resistenz gegen die Schadensart eines Dungeons? | `node tools/resistenzen.mjs` |
 | `raid-entschlossenheit.mjs` | Wie schnell kommt ein Raid voran (Wochen-Sperre, bis zum ersten Wipe), ohne und mit Raid-Entschlossenheit? Erster Sieg je Boss, Bosse pro Raid-Tag | `node tools/raid-entschlossenheit.mjs nightThrone 2.5 14 20` (Raid, Set-Teile pro Held, Raid-Tage, Durchläufe) |
 | `kampfdauer.mjs` | Wie lange dauert ein Run in Runden und Minuten (Tempo 1x), mit Zeitraffer und zum Vergleich ohne? | `node tools/kampfdauer.mjs` |
+| `heiler-vergleich.mjs` | Wie schlagen sich Priester, Runenwirker und (Nahkampf-)Druide in derselben Gruppe, Dungeon für Dungeon? | `node tools/heiler-vergleich.mjs 300` |
 
 `messhilfen.mjs` enthält die gemeinsamen Bausteine (Testgruppe bauen, auch mit anderer Seltenheit der Ausrüstung, viele Runs messen).
 

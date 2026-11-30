@@ -48,7 +48,28 @@ export function heroDealsDamage(battle, caster, target, actionName, scaling, pow
       battle.addLog(t('combat.lifesteal', { name: caster.name, amount: healed }), 'heal', { hits: [caster.describeHit(healed, 'heal')] });
     }
   }
+  healOnHit(battle, caster, result.damage);
   return result.damage;
+}
+
+// Nahkampf-Heiler (Dauer-Fähigkeit healOnHit, siehe heroClasses.js): Ein Teil des Schadens heilt
+// den Verbündeten mit dem wenigsten Leben. Zählt wie jede Heilung (Heilungs-Faktor, Bedrohung, Auswertung).
+function healOnHit(battle, caster, damage) {
+  if (!caster.healOnHit || damage <= 0) {
+    return;
+  }
+  const target = battle.getLowestAlly(caster);
+  if (!target || target.getHpPercent() >= 1) {
+    return;
+  }
+  const healed = target.heal(damage * caster.healOnHit * caster.getHealingFactor());
+  if (healed <= 0) {
+    return;
+  }
+  caster.healingDone += healed;
+  caster.threat += healed * COMBAT_RULES.healThreat * caster.getThreatFactor();
+  battle.addLog(t('combat.healOnHit', { caster: caster.name, target: target.name, amount: healed }), 'heal',
+    { hits: [target.describeHit(healed, 'heal')] });
 }
 
 // Panzer brechen (Mechanik 'shell'): Treffer von Samurai, Barbar, Mönch (oder mit Konter-Talent) ziehen Punkte ab.

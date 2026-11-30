@@ -40,6 +40,7 @@ export class Combatant {
     const passive = options.passive || {};
     this.baseDodgeChance = passive.dodgeChance || 0;
     this.rageFromMissingHealth = passive.rageFromMissingHealth || 0;
+    this.healOnHit = passive.healOnHit || 0; // Druide: Treffer heilen den Verbündeten mit dem wenigsten Leben
 
     this.maxHp = options.stats.health;
     this.hp = this.maxHp;

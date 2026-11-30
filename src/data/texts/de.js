@@ -711,6 +711,7 @@ export const TEXTS_DE = {
     defeated: ({ name }) => name + ' ist besiegt!',
     falls: ({ name }) => name + ' fällt!',
     lifesteal: ({ name, amount }) => name + ' saugt ' + amount + ' Leben.',
+    healOnHit: ({ caster, target, amount }) => caster + ' heilt ' + target + ' mit seinem Treffer um ' + amount + '.',
     shellBroken: ({ caster, shell, target }) => caster + ' bricht ' + shell + ' von ' + target + '!',
     shellBrokenLabel: 'Panzer gebrochen!',
     shellCracks: ({ caster, shell }) => caster + ' schlägt Risse in ' + shell + '.',

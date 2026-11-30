@@ -703,6 +703,7 @@ export const TEXTS_EN = {
     defeated: ({ name }) => name + ' is defeated!',
     falls: ({ name }) => name + ' falls!',
     lifesteal: ({ name, amount }) => name + ' drains ' + amount + ' health.',
+    healOnHit: ({ caster, target, amount }) => caster + '\'s strike heals ' + target + ' for ' + amount + '.',
     shellBroken: ({ caster, shell, target }) => caster + ' breaks ' + target + '\'s ' + shell + '!',
     shellBrokenLabel: 'Shell broken!',
     shellCracks: ({ caster, shell }) => caster + ' cracks ' + shell + '.',
