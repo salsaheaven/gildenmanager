@@ -22,6 +22,8 @@ export const BUILDINGS_EN = {
     levels: { 0: { text: 'Up to 2 alchemists: healing and mana potions and bandages' }, 1: { text: 'Up to 4 alchemists, also ward potions' }, 2: { text: 'Up to 6 alchemists, also fury elixir and stoneskin' } } },
   trainingHall: { name: 'Training hall', description: 'Better training for heroes who don\'t fight',
     levels: { 0: { text: 'Training +25 % XP, 20 % cheaper' }, 1: { text: 'Training +50 % XP, 40 % cheaper' }, 2: { text: 'Training +75 % XP, 60 % cheaper' } } },
+  tradingPost: { name: 'Trading post', description: 'Traders do business every day and bring in gold',
+    levels: { 0: { text: 'Up to 2 traders' }, 1: { text: 'Up to 4 traders, better deals' }, 2: { text: 'Up to 6 traders, the best deals' } } },
   mapRoom: { name: 'Map room', description: 'Maps and reports make scouting more valuable',
     levels: { 0: { text: 'Scouting lasts 2 fighting days' }, 1: { text: 'Scouting lasts 3 fighting days' }, 2: { text: 'Shows in advance what the group would probably fail at' } } },
 };

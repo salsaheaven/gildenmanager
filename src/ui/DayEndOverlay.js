@@ -697,10 +697,17 @@ function describeWorkshops(workshops) {
     return lines;
   }
   // Bezahlte Löhne beider Werkstätten in einer Zeile (wie Sold und Unterhalt)
-  const paidWages = ['forge', 'alchemyLab'].filter((buildingId) => workshops[buildingId].paid)
+  const paidWages = ['forge', 'alchemyLab', 'tradingPost'].filter((buildingId) => workshops[buildingId].paid)
     .reduce((sum, buildingId) => sum + workshops[buildingId].wage, 0);
   if (paidWages > 0) {
     lines.push({ text: t('dayEnd.workshopWages', { total: paidWages }), unpaid: false });
+  }
+  // Handelskontor: Einnahmen der Händler
+  const trade = workshops.tradingPost;
+  if (!trade.paid) {
+    lines.push({ text: t('dayEnd.workshopUnpaid', { name: getBuilding('tradingPost').name, wage: trade.wage }), unpaid: true });
+  } else if (trade.earned > 0) {
+    lines.push({ text: t('dayEnd.workshopTrade', { earned: trade.earned }), unpaid: false });
   }
   for (const buildingId of ['forge', 'alchemyLab']) {
     const result = workshops[buildingId];

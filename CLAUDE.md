@@ -44,7 +44,7 @@ src/entities/  Spielobjekte: Guild, Hero, Item, LootBox, CollectionBook (Sammelb
                RivalGuild (eine KI-Gilde: welche Dungeons an welchem Tag),
                GuildHall (Gildenhalle: Stufe jedes Gebäudes, laufende Baustelle, Unterhalt bezahlt?; getEffect liefert die Wirkung), Expedition (für heute geplanter Dungeon-Run, wird bei endDay ausgekämpft),
                StandingGroup (stehende Gruppe: Name, Dungeon, feste Mitglieder, Vorräte; wird jeden Morgen eingeplant),
-               Workshop (Werkstatt von Schmiede bzw. Alchemielabor: Arbeiter, Bestellung, Fortschritt),
+               Workshop (Werkstatt von Schmiede, Alchemielabor bzw. Handelskontor: Arbeiter, Bestellung, Fortschritt),
                RaidPlan (Raid-Aufstellung in 4 Gruppen, Wochen-Sperre, heute ausgesetzt?)
 src/systems/   Regeln/Abläufe: LootSystem, RecruitmentSystem, ExperienceSystem (EP, Aufhol-Erfahrung, Verletzungen nach einem Run),
                DayPlan (welcher Held hat heute welche Aufgabe), HeroTaskSystem (Training, Erkunden, Sold bei endDay Held für Held, unzufrieden ohne Sold),
@@ -65,7 +65,7 @@ src/systems/   Regeln/Abläufe: LootSystem, RecruitmentSystem, ExperienceSystem 
                EndEvaluation (Endauswertung nach dem Endboss: Rang nach Tagen, Statistik, Platz im Raid-Rennen),
                BestGear (Regeln für „Bestes anlegen“: gesperrt bleibt, Set-Vorrang ab 2 Teilen), GearValue (für wen ist ein Item ein Upgrade, „veraltet“),
                DayHighlights (welche Runs im Tagesabschluss als Szene laufen: Höhepunkte),
-               WorkshopSystem (Arbeiter anheuern/entlassen, Bestellungen, Arbeitstag bei endDay: Schmiede liefert Items je nach Stufe und Bestellung inkl. Meisterstück = Set-Teil nach Wahl, Labor braut Tränke), TraitEffects (Eigenschaften, die nach einem Run wirken: Glückspilz)
+               WorkshopSystem (Arbeiter anheuern/entlassen, Bestellungen, Arbeitstag bei endDay: Schmiede liefert Items je nach Stufe und Bestellung inkl. Meisterstück = Set-Teil nach Wahl, Labor braut Tränke, Händler im Handelskontor bringen Gold), TraitEffects (Eigenschaften, die nach einem Run wirken: Glückspilz)
 src/systems/combat/  Kampf: CombatSimulator (Rundenablauf; simulateBattle = ein Bosskampf,
                simulateRun = ganzer Dungeon mit Trash, Bossen, Erholung und Rückzug; simulateRaid = Raid-Bosskampf mit 4 Gruppen à 5; simulateRaidRun = Raid-Tag bis zum ersten Wipe),
                BattleTimeline (wann passiert was → Dauer eines Runs, mit Zeitraffer für Trash und ruhige Runden), Battle (Zustand + Zielwahl; Verbündete = nur die eigene Gruppe, groupIndex),
@@ -81,14 +81,14 @@ src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberflä
                scaling (Level-Obergrenze, Wachstum von Items und Gegnern pro Stufe, Rüstungs-Konstante),
                experience (EP pro Begegnung, EP-Kurve, Aufhol-Erfahrung, Dauer von Verletzungen),
                heroTasks (Aufgaben pro Tag: Dungeon, Kuriert sich aus, Ruht sich aus, Training, Erkunden; Zahlen in TASK_RULES),
-               buildings (6 Gebäude à 3 Stufen: Kosten nur Gold, Bauzeit, Unterhalt, Wirkungen inkl. Arbeiterplätze),
+               buildings (7 Gebäude à 3 Stufen inkl. Handelskontor: Kosten nur Gold, Bauzeit, Unterhalt, Wirkungen inkl. Arbeiterplätze),
                startTeam (feste Starttruppe aus 5 Klassen, Pflicht-Rüstungsarten, Standard-Gildenname),
                groupRules (5 Positionen Tank/Heiler/Nahkampf/Fernkampf/Unterstützer, Reihenfolge der Heldenliste, was eine vollständige Gruppe braucht, Namen der stehenden Gruppen),
                riskLevels (Risiko-Einschätzung in Worten: Grenzen, Wörter, Farben; grobe Stufen bei teilweise erkundeten Dungeons),
                damageTypes (Schadensarten mit Farbe, Obergrenze für Resistenzen),
                defeatCauses (Tipps, Hinweise und Klassen-Tipps für „Woran es lag“),
                crafting (Verbessern: Gold-Kosten und Chancen; seit 2026-11-30 kein Material mehr),
-               workshops (Werkstätten: Anheuern, Lohn, Arbeitstage pro Item/Trank, Seltenheit je Schmiede-Stufe, Bestell-Arten, Meisterstück),
+               workshops (Werkstätten: Anheuern, Lohn, Arbeitstage pro Item/Trank, Seltenheit je Schmiede-Stufe, Bestell-Arten, Meisterstück, Einnahmen der Händler),
                alchemy (Tränke der Alchemisten: Stufe, welche Ware),
                talents (pro Klasse 3 Talentreihen à 2, Doppelwahl für seltene Helden, Umskillen-Kosten; keine Konter-Talente),
                counters (wer welche Mechanik kontert: je Konter genau 2 Spezialist-Klassen; 5 Konter: Unterbrechen, Fluch lösen, Abfangen, Panzer brechen, Wutanfall dämpfen;
@@ -128,7 +128,7 @@ src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute 
                StandingGroupControls = Anzeige und Knöpfe stehender Gruppen (Ersatz einsetzen, Bestes ausrüsten, Heute aussetzen, Wieder einplanen, Auflösen).
                LockButton = Knopf „Sperren“ an Items (Ausrüstungsliste, Inventar) und kleines 🔒; gesperrte Items tauscht „Bestes anlegen“ nicht aus, kein Verkaufen.
                SetInfo = Set-Zeile an Items und Set-Kasten am Helden (getragene Teile, aktive Boni).
-               WorkshopPanel = Werkstatt unter Schmiede bzw. Alchemielabor: Arbeiter −/+, Lohn, Fortschrittsbalken, Bestellung (Schmiede: zufällig/Vorlage/Klasse/Meisterstück mit Qualität; Labor: Trank, Vorrat).
+               WorkshopPanel = Werkstatt unter Schmiede, Alchemielabor bzw. Handelskontor: Arbeiter −/+, Lohn, Fortschrittsbalken, Bestellung (Schmiede: zufällig/Vorlage/Klasse/Meisterstück mit Qualität; Labor: Trank, Vorrat; Kontor: Einnahmen und Gewinn).
                UpgradeControls = Verbessern in der Oberfläche (Knopf mit Gold-Kosten und Chance, Funken/Riss, Leuchten und „+3“ an verbesserten Items; Inventar + Ausrüstungsliste).
                TalentPanel = die 3 Talentreihen eines Helden zum Auswählen (Heldenbildschirm + Kampf-Labor).
                RiskBadge = Einschätzung eines Runs in Worten, je nach Dungeonwissen „Unbekannt“, „Eher leicht/schwer“ oder genau („Riskant · Gefallene: oft“).

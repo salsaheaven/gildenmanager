@@ -50,7 +50,7 @@ export class Guild {
     this.nextStandingGroupId = 1;
     this.hall = new GuildHall(); // Gildenhalle: Gebäude und Baustelle (siehe data/buildings.js)
     // Werkstätten mit angeheuerten Arbeitern (siehe data/workshops.js und systems/WorkshopSystem.js)
-    this.workshops = { forge: new Workshop('forge'), alchemyLab: new Workshop('alchemyLab') };
+    this.workshops = { forge: new Workshop('forge'), alchemyLab: new Workshop('alchemyLab'), tradingPost: new Workshop('tradingPost') };
     this.firstClearDays = {};  // Dungeon-id → Tag, an dem deine Gilde ihn zum ersten Mal geschafft hat (Rangliste)
 
     // KI-Gilden und Server (siehe data/rivalGuilds.js und systems/RivalSystem.js)
@@ -323,7 +323,11 @@ export class Guild {
       lastUnlockDay: this.lastUnlockDay,
       firstClearDays: this.firstClearDays,
       hall: this.hall.toSaveData(),
-      workshops: { forge: this.workshops.forge.toSaveData(), alchemyLab: this.workshops.alchemyLab.toSaveData() },
+      workshops: {
+        forge: this.workshops.forge.toSaveData(),
+        alchemyLab: this.workshops.alchemyLab.toSaveData(),
+        tradingPost: this.workshops.tradingPost.toSaveData(),
+      },
       rivals: this.rivals.map((rival) => rival.toSaveData()),
       news: this.news,
       serverFirsts: this.serverFirsts,
@@ -370,6 +374,7 @@ export class Guild {
     guild.workshops = {
       forge: Workshop.fromSaveData(data.workshops.forge),
       alchemyLab: Workshop.fromSaveData(data.workshops.alchemyLab),
+      tradingPost: Workshop.fromSaveData(data.workshops.tradingPost),
     };
     guild.rivals = data.rivals.map((rivalData) => RivalGuild.fromSaveData(rivalData));
     guild.news = data.news;

@@ -223,6 +223,7 @@ export const TEXTS_EN = {
     toTavern: 'To the tavern',
     maxLevel: 'Max level reached!',
     xp: ({ xp, needed }) => xp + ' / ' + needed + ' XP',
+    traders: ({ count, max, wage }) => count + ' / ' + max + ' traders' + (count > 0 ? ' · wage ' + wage + ' gold/day' : ''),
     dismissInfo: 'The hero leaves the guild, their gear goes to the inventory',
     dismiss: 'Dismiss',
     dismissConfirm: 'Really dismiss?',
@@ -393,6 +394,8 @@ export const TEXTS_EN = {
     noGold: 'Not enough gold',
     quality: ({ rarities, level }) => 'Quality: ' + rarities + ' · item level ' + level,
     qualityMasterwork: ({ level }) => 'Masterwork: always epic · item level ' + level,
+    tradeTitle: 'Traders',
+    trade: ({ earning, profit, total }) => 'One trader brings in ' + earning + ' gold per day (profit after wage: ' + profit + ') · together +' + total + ' gold/day',
     workDays: ({ count }) => count + ' work days',
     inStock: ({ name, count }) => 'In the storeroom: ' + count + ' × ' + name,
   },
@@ -530,6 +533,7 @@ export const TEXTS_EN = {
   // Tagesabschluss (DayEndOverlay) und Kampfszene (BattleScene)
   dayEnd: {
     workshopWages: ({ total }) => 'Workshop wages: -' + total + ' gold',
+    workshopTrade: ({ earned }) => '💰 Trading post: +' + earned + ' gold',
     workshopForge: ({ count, names }) => '⚒ Forge: ' + count + (count === 1 ? ' item' : ' items') + ' made (' + names + ')',
     workshopLab: ({ potions }) => '⚗ Alchemy lab: ' + potions,
     workshopUnpaid: ({ name, wage }) => name + ': wage of ' + wage + ' gold not paid, no work today',

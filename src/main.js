@@ -342,7 +342,8 @@ game.on('dayEnded', (data) => {
     inventory.revealItem(item);
   }
   const workshopsWorked = summary.workshops.forge.products.length > 0 || summary.workshops.alchemyLab.products.length > 0 ||
-    !summary.workshops.forge.paid || !summary.workshops.alchemyLab.paid;
+    summary.workshops.tradingPost.earned > 0 ||
+    !summary.workshops.forge.paid || !summary.workshops.alchemyLab.paid || !summary.workshops.tradingPost.paid;
   const somethingHappened = summary.tasks.some((task) => task.taskId !== 'rest') || summary.news.length > 0 || workshopsWorked ||
     summary.finishedBuilding !== null || summary.wages.paid < summary.wages.total || summary.upkeep.paid < summary.upkeep.total;
   if (data.reports.length === 0 && !data.raidReport && !somethingHappened) {

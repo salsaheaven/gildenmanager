@@ -1,7 +1,7 @@
 // ============================================================
-// WERKSTÄTTEN – Arbeiter in Schmiede und Alchemielabor (entschieden 2026-11-30)
+// WERKSTÄTTEN – Arbeiter in Schmiede, Alchemielabor und Handelskontor (entschieden 2026-11-30)
 // Statt Material zu sammeln und selbst zu schmieden oder zu brauen, heuert man für Gold Arbeiter an.
-// Sie arbeiten jeden Tag (bei "Tag beenden") und liefern Items bzw. Tränke.
+// Sie arbeiten jeden Tag (bei "Tag beenden") und liefern Items, Tränke bzw. Gold.
 //   Mehr Arbeiter   = schneller (jeder Arbeiter schafft pro Tag einen Arbeitstag)
 //   Höhere Stufe    = bessere Items und mehr Auswahl (Schmiede) bzw. stärkere Tränke (Labor)
 // Die Logik steht in systems/WorkshopSystem.js, der Stand der Gilde in entities/Workshop.js.
@@ -41,6 +41,14 @@ export const WORKSHOPS = {
     dailyWage: 8,
     // Arbeitstage pro Trank je nach Rezept-Stufe (siehe data/alchemy.js)
     workPerPotionByTier: { 1: 3, 2: 4, 3: 5 },
+  },
+  // Handelskontor: Händler bringen jeden Tag Gold ein. Der Lohn wird zuerst bezahlt, danach kommen die Einnahmen.
+  // Gewinn pro Händler und Tag = Einnahme − Lohn (Stufe 1: 10, Stufe 2: 13, Stufe 3: 16 Gold), dazu kommt der Unterhalt.
+  // Absichtlich langsam: Stufe 1 mit 2 Händlern hat sich nach etwa 30 Tagen bezahlt gemacht, ganz ausgebaut nach etwa 35.
+  tradingPost: {
+    hireCost: 80,
+    dailyWage: 10,
+    earningByLevel: { 1: 20, 2: 23, 3: 26 },
   },
 };
 

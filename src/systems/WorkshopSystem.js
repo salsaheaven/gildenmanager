@@ -1,8 +1,9 @@
 // ============================================================
-// WORKSHOPSYSTEM – Arbeiter in Schmiede und Alchemielabor (entschieden 2026-11-30)
+// WORKSHOPSYSTEM – Arbeiter in Schmiede, Alchemielabor und Handelskontor (entschieden 2026-11-30)
 //   - Arbeiter anheuern (kostet einmal Gold) und entlassen
-//   - Bestellung wählen: Schmiede = was hergestellt wird, Labor = welcher Trank
-//   - Arbeitstag bei "Tag beenden" (runWorkshopDay): Lohn zahlen, Arbeit sammeln, fertige Stücke abliefern
+//   - Bestellung wählen: Schmiede = was hergestellt wird, Labor = welcher Trank (Handelskontor: keine Bestellung)
+//   - Arbeitstag bei "Tag beenden" (runWorkshopDay): Lohn zahlen, Arbeit sammeln, fertige Stücke abliefern,
+//     im Handelskontor bringen die Händler nach dem Lohn ihre Einnahmen
 // Jeder Arbeiter schafft pro Tag einen Arbeitstag. Ein Item braucht workPerItem Arbeitstage, ein Trank je nach Stufe.
 // Die Zahlen stehen in data/workshops.js, die Rezepte in data/alchemy.js, der Stand in entities/Workshop.js.
 // ============================================================
@@ -146,6 +147,14 @@ export function setBrewRecipe(guild, recipeId) {
 
 // ---------- Arbeitstag ----------
 
+// ---------- Handelskontor ----------
+
+// Wie viel Gold bringt ein Händler pro Tag ein? (0 ohne Kontor bzw. ohne bezahlten Unterhalt)
+export function getTraderEarning(guild) {
+  const level = guild.hall.getBuildingEffect('tradingPost', 'tradeLevel', 0);
+  return level > 0 ? WORKSHOPS.tradingPost.earningByLevel[level] : 0;
+}
+
 // So viele Arbeitstage braucht das nächste Stück der Werkstatt
 export function getWorkNeeded(guild, buildingId) {
   const workshop = guild.workshops[buildingId];
@@ -158,7 +167,8 @@ export function getWorkNeeded(guild, buildingId) {
 
 // Ein Arbeitstag in allen Werkstätten (bei "Tag beenden").
 // lootSystem = stellt die Items her (gleiche Werte-Regeln wie bei Kisten), random = Zufall des Spiels.
-// Gibt pro Werkstatt zurück, was passiert ist: { forge: {…}, alchemyLab: {…} }, jeweils
+// Gibt pro Werkstatt zurück, was passiert ist: { forge: {…}, alchemyLab: {…}, tradingPost: {…} }.
+// Handelskontor: { workers, wage, paid, earned } (siehe tradeOneDay). Schmiede und Labor jeweils
 //   { workers, wage, paid, products }
 //   workers  = so viele haben heute gearbeitet (0, wenn keiner da ist oder das Gebäude nicht wirkt)
 //   paid     = false: Das Gold reichte nicht für den Lohn, heute wurde dort nicht gearbeitet
@@ -168,7 +178,27 @@ export function runWorkshopDay(guild, lootSystem, random) {
   return {
     forge: workOneDay(guild, 'forge', () => produceForgeItem(guild, lootSystem, random)),
     alchemyLab: workOneDay(guild, 'alchemyLab', () => producePotion(guild)),
+    tradingPost: tradeOneDay(guild),
   };
+}
+
+// Handelskontor: erst den Lohn zahlen (alles oder nichts), dann bringen die Händler ihre Einnahmen.
+// Gibt { workers, wage, paid, earned } zurück (earned = eingenommenes Gold, ohne den Lohn abzuziehen).
+function tradeOneDay(guild) {
+  const workshop = guild.workshops.tradingPost;
+  const result = { workers: workshop.workers, wage: 0, paid: true, earned: 0 };
+  if (workshop.workers === 0 || getMaxWorkers(guild, 'tradingPost') === 0) {
+    result.workers = 0;
+    return result;
+  }
+  result.wage = getDailyWorkshopWage(guild, 'tradingPost');
+  if (!guild.spendGold(result.wage)) {
+    result.paid = false;
+    return result;
+  }
+  result.earned = workshop.workers * getTraderEarning(guild);
+  guild.addGold(result.earned);
+  return result;
 }
 
 // Lohn zahlen, Arbeit sammeln und fertige Stücke herstellen (produce = stellt ein Stück her und gibt es zurück)

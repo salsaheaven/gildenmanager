@@ -1,10 +1,11 @@
 // ============================================================
-// WORKSHOPPANEL – die Werkstatt unter der Karte von Schmiede und Alchemielabor (Gildenhalle)
+// WORKSHOPPANEL – die Werkstatt unter der Karte von Schmiede, Alchemielabor und Handelskontor (Gildenhalle)
 //   - Arbeiter: "2 / 4 Arbeiter" mit Knöpfen − und + (Anheuern kostet Gold), Lohn pro Tag
 //   - Fortschritt: Balken bis zum nächsten Item bzw. Trank ("1 / 2 Arbeitstage")
 //   - Schmiede: Bestellung wählen (zufällig, Platz + Rüstungsart, Klasse, Meisterstück = Set-Teil nach Wahl),
 //     darunter die Qualität (Seltenheiten in Prozent und Item-Stufe)
 //   - Labor: welcher Trank gebraut wird, und wie viele davon in der Vorratskammer liegen
+//   - Handelskontor: Einnahmen und Gewinn pro Händler und Tag (keine Bestellung, kein Fortschrittsbalken)
 // Gesperrte Bestellungen stehen blass in der Auswahl mit "(ab Stufe 2)".
 // Die Regeln stehen in systems/WorkshopSystem.js, die Zahlen in data/workshops.js.
 // ============================================================
@@ -19,18 +20,22 @@ import { SETS, SET_SLOTS } from '../data/sets.js';
 import { getRarity } from '../data/rarities.js';
 import {
   getMaxWorkers, getDailyWorkshopWage, getWorkNeeded, getForgeLevel, getAvailableForgeOrders,
-  getForgeItemLevel, getAvailableRecipes,
+  getForgeItemLevel, getAvailableRecipes, getTraderEarning,
 } from '../systems/WorkshopSystem.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
 
-// Die Werkstatt für ein Gebäude ('forge' oder 'alchemyLab'). Gibt ein Element zurück.
+// Die Werkstatt für ein Gebäude ('forge', 'alchemyLab' oder 'tradingPost'). Gibt ein Element zurück.
 export function createWorkshopPanel(game, buildingId) {
   const panel = document.createElement('div');
   panel.className = 'workshop-panel';
   panel.innerHTML = '<div class="workshop-title"></div>';
-  panel.querySelector('.workshop-title').textContent = t('workshop.title');
+  panel.querySelector('.workshop-title').textContent = buildingId === 'tradingPost' ? t('workshop.tradeTitle') : t('workshop.title');
   panel.appendChild(createWorkerRow(game, buildingId));
+  if (buildingId === 'tradingPost') {
+    panel.appendChild(createTradeLine(game));
+    return panel;
+  }
   panel.appendChild(createProgressRow(game, buildingId));
   if (buildingId === 'forge') {
     panel.appendChild(createForgeOrder(game));
@@ -49,7 +54,7 @@ function createWorkerRow(game, buildingId) {
   const row = document.createElement('div');
   row.className = 'workshop-row workshop-workers';
   row.innerHTML = '<span class="workshop-worker-text"></span>';
-  row.querySelector('.workshop-worker-text').textContent = t('workshop.workers', {
+  row.querySelector('.workshop-worker-text').textContent = t(buildingId === 'tradingPost' ? 'workshop.traders' : 'workshop.workers', {
     count: workshop.workers, max, wage: getDailyWorkshopWage(guild, buildingId),
   });
 
@@ -93,6 +98,19 @@ function createProgressRow(game, buildingId) {
   row.querySelector('.workshop-progress-text').textContent = t(key, { done: workshop.progress, needed }) + ' · ' + perDay;
   row.querySelector('.bar-fill').style.width = Math.round((workshop.progress / needed) * 100) + '%';
   return row;
+}
+
+// ---------- Handelskontor ----------
+
+// "Ein Händler bringt 20 Gold pro Tag (Gewinn nach Lohn: 10) · heute zusammen +20"
+function createTradeLine(game) {
+  const workers = game.guild.workshops.tradingPost.workers;
+  const earning = getTraderEarning(game.guild);
+  const profit = earning - WORKSHOPS.tradingPost.dailyWage;
+  const line = document.createElement('div');
+  line.className = 'hint workshop-quality';
+  line.textContent = t('workshop.trade', { earning, profit, total: workers * profit });
+  return line;
 }
 
 // ---------- Schmiede: Bestellung ----------

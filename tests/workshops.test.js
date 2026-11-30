@@ -183,3 +183,33 @@ describe('Alchemielabor', () => {
     expect(game.setBrewRecipe('brewFury')).toBe('ok');
   });
 });
+
+describe('Handelskontor', () => {
+  it('Händler bringen nach dem Lohn Gold ein, mehr auf höherer Stufe; ohne Kontor geht nichts', () => {
+    const game = gameWithWorkshops(1);
+    expect(game.hireWorker('tradingPost')).toBe('full'); // noch kein Kontor
+    game.guild.hall.levels.tradingPost = 1;
+    expect(game.hireWorker('tradingPost')).toBe('ok');
+    expect(game.hireWorker('tradingPost')).toBe('ok');
+    expect(game.hireWorker('tradingPost')).toBe('full');
+    game.endDay();
+    const trade = game.lastDaySummary.workshops.tradingPost;
+    expect(trade.paid).toBe(true);
+    expect(trade.wage).toBe(2 * WORKSHOPS.tradingPost.dailyWage);
+    expect(trade.earned).toBe(2 * WORKSHOPS.tradingPost.earningByLevel[1]);
+    expect(trade.earned).toBeGreaterThan(trade.wage);
+
+    game.guild.hall.levels.tradingPost = 3;
+    game.endDay();
+    expect(game.lastDaySummary.workshops.tradingPost.earned).toBe(2 * WORKSHOPS.tradingPost.earningByLevel[3]);
+  });
+
+  it('lohnt sich erst nach vielen Tagen (nicht zu schnell reich)', () => {
+    const rules = WORKSHOPS.tradingPost;
+    const level1 = BUILDINGS.tradingPost.levels[0];
+    const dailyProfit = 2 * (rules.earningByLevel[1] - rules.dailyWage) - level1.upkeep;
+    const investment = level1.cost.gold + 2 * rules.hireCost;
+    expect(dailyProfit).toBeGreaterThan(0);
+    expect(investment / dailyProfit).toBeGreaterThanOrEqual(20);
+  });
+});

@@ -1,9 +1,11 @@
 // ============================================================
 // BOT-DURCHLAUF – ein Bot spielt das echte Spiel viele Tage lang und misst den Fortschritt
 //
-// Aufruf:  node tools/bot-durchlauf.mjs [Tage] [Spielstände] [Modus] [Resistenz-Gewicht] [ausgeben]
+// Aufruf:  node tools/bot-durchlauf.mjs [Tage] [Spielstände] [Modus] [Resistenz-Gewicht] [ausgeben] [werkstatt]
 //   Modus "level": nimmt den höchsten Dungeon, dessen Stufe höchstens dem Ø Gruppenlevel entspricht
 //   Modus "push":  nimmt immer den höchsten freigeschalteten Dungeon
+//   Modus "bereit": nimmt den höchsten freien Dungeon, den die Gruppe laut Schätzung (20 Kämpfe) zu mindestens 70 % schafft
+//                  (wie ein Spieler, der nach der Einschätzung geht). Hier zählt Ausrüstung, nicht nur das Level.
 //   Modus "sets":  wie "level", wechselt aber Tag für Tag zwischen allen Dungeons der höchsten passenden Stufe
 //                  (am Ende also reihum durch die 3 Set-Dungeons, so wie ein Spieler Set-Teile sammelt)
 //   Resistenz-Gewicht: so viele Werte-Punkte ist 1 % passende Resistenz für den Bot wert (Standard 0.5,
@@ -11,6 +13,9 @@
 //   ausgeben: freiwillig. Dann gibt der Bot Gold aus wie ein sparsamer Spieler: Er baut die Gildenhalle aus
 //             (sobald freigeschaltet, immer die niedrigste Stufe zuerst), nimmt 2 Heiltränke mit, wenn das Gold reicht,
 //             und verkauft alles, was für keinen Helden ein Upgrade ist. So zeigt sich, ob Gold knapp ist.
+//   werkstatt: freiwillig, nur zusammen mit "ausgeben". Der Bot heuert zusätzlich Händler im Handelskontor an
+//             und steckt übriges Gold in Schmiede-Arbeiter (zufällige Items für seine Helden). So zeigt sich,
+//             wie schnell man sich mit Gold nach vorne "kaufen" kann.
 // Beispiel: node tools/bot-durchlauf.mjs 60 20 level 0.5
 //           node tools/bot-durchlauf.mjs 90 6 level 0.5 ausgeben
 //
@@ -27,12 +32,18 @@ import { BALANCING } from '../src/data/balancing.js';
 import { BUILDING_ORDER } from '../src/data/buildings.js';
 import { getConsumable } from '../src/data/consumables.js';
 import { getNextLevel } from '../src/systems/BuildingSystem.js';
+import { WORKSHOPS } from '../src/data/workshops.js';
+import { estimateRunChances } from '../src/systems/combat/ChanceEstimator.js';
 
 const DAYS = Number(process.argv[2] || 60);
 const SAVEGAMES = Number(process.argv[3] || 20);
 const MODE = process.argv[4] || 'level';
 const RESISTANCE_WEIGHT = process.argv[5] === undefined ? 0.5 : Number(process.argv[5]);
 const SPEND = process.argv[6] === 'ausgeben';
+const WORKSHOPS_ON = SPEND && process.argv[7] === 'werkstatt';
+// Modus "bereit": so sicher muss ein Run laut Schätzung sein, und so viele Kämpfe werden dafür simuliert
+const READY_CHANCE = 0.7;
+const READY_SIMULATIONS = 20;
 const REPORT_DAYS = [10, 20, 30, 45, 60, 90];
 // Ausgeben: So viel Gold behält der Bot immer übrig (für Sold und Unterhalt)
 const GOLD_RESERVE = 150;
@@ -90,6 +101,19 @@ function chooseDungeon(game, heroes) {
   if (MODE === 'push') {
     return unlocked[unlocked.length - 1];
   }
+  // "bereit": der höchste freie Dungeon, für den die Gruppe (passend ausgerüstet) mindestens READY_CHANCE schafft
+  if (MODE === 'bereit') {
+    for (let i = unlocked.length - 1; i >= 0; i--) {
+      for (const hero of heroes) {
+        equipForDungeon(game, hero, unlocked[i]);
+      }
+      const chances = estimateRunChances({ heroes, dungeonId: unlocked[i].id, count: READY_SIMULATIONS });
+      if (chances.winRate >= READY_CHANCE) {
+        return unlocked[i];
+      }
+    }
+    return unlocked[0];
+  }
   const averageLevel = heroes.reduce((sum, hero) => sum + hero.level, 0) / heroes.length;
   const fitting = unlocked.filter((dungeon) => dungeon.level <= Math.max(1, averageLevel));
   if (MODE === 'sets') {
@@ -132,14 +156,17 @@ function equipForDungeon(game, hero, dungeon) {
   }
 }
 
-// Ausgeben: das Gebäude mit der niedrigsten Stufe ausbauen, wenn Gold (plus Rücklage) und Staub reichen.
+// Ausgeben: das Gebäude mit der niedrigsten Stufe ausbauen, wenn Gold (plus Rücklage) reicht.
 // Gibt das ausgegebene Gold zurück.
 function buildCheapest(game) {
   const guild = game.guild;
   if (!game.isFeatureUnlocked('guildHall') || guild.hall.construction) {
     return 0;
   }
-  const order = BUILDING_ORDER.slice().sort((a, b) => guild.hall.getLevel(a) - guild.hall.getLevel(b));
+  // Werkstatt-Modus: Handelskontor und Schmiede zuerst (bei gleicher Stufe)
+  const preferred = WORKSHOPS_ON ? ['tradingPost', 'forge'] : [];
+  const base = preferred.concat(BUILDING_ORDER.filter((buildingId) => !preferred.includes(buildingId)));
+  const order = base.sort((a, b) => guild.hall.getLevel(a) - guild.hall.getLevel(b));
   for (const buildingId of order) {
     const nextLevel = getNextLevel(guild.hall, buildingId);
     if (nextLevel && guild.gold >= nextLevel.cost.gold + GOLD_RESERVE && game.buildBuilding(buildingId) === 'ok') {
@@ -147,6 +174,17 @@ function buildCheapest(game) {
     }
   }
   return 0;
+}
+
+// Werkstatt: erst Händler (bringen Gold), dann Schmiede-Arbeiter anheuern, solange Plätze frei sind
+// und danach noch die Rücklage übrig bleibt (Schmiede: doppelte Rücklage, Gebäude gehen vor)
+function hireWorkers(game) {
+  for (const [buildingId, reserve] of [['tradingPost', GOLD_RESERVE], ['forge', 2 * GOLD_RESERVE]]) {
+    const hireCost = WORKSHOPS[buildingId].hireCost;
+    while (game.guild.gold >= hireCost + reserve && game.hireWorker(buildingId) === 'ok') {
+      // weiter, bis alle Plätze voll sind oder das Gold knapp wird
+    }
+  }
 }
 
 // Ausgeben: 2 Heiltränke kaufen, wenn das Gold (plus Rücklage) reicht. Gibt die Vorräte für den Run zurück.
@@ -282,10 +320,15 @@ for (let savegame = 1; savegame <= SAVEGAMES; savegame++) {
     if (SPEND) {
       goldSpent += buildCheapest(game);
     }
+    if (WORKSHOPS_ON) {
+      hireWorkers(game);
+    }
     const reports = game.endDay();
     // Gold-Verlauf: Was kam heute herein? (Bilanz des Tages plus Sold und Unterhalt, die schon abgezogen sind)
     const summary = game.lastDaySummary;
-    goldEarned += summary.goldChange + summary.wages.paid + (summary.upkeep.paid || 0);
+    const workshopWages = ['forge', 'alchemyLab', 'tradingPost']
+      .reduce((sum, buildingId) => sum + (summary.workshops[buildingId].paid ? summary.workshops[buildingId].wage : 0), 0);
+    goldEarned += summary.goldChange + summary.wages.paid + (summary.upkeep.paid || 0) + workshopWages;
     if (summary.wages.unpaidNames.length > 0) {
       stats.unpaidWageDays++;
     }

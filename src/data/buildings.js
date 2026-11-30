@@ -12,7 +12,8 @@
 //     injuryAvoidChance   = Chance, dass ein Gefallener gar nicht verletzt wird (Lazarett)
 //     upgradeChanceBonus  = mehr Erfolgschance beim Verbessern ab +6 (Schmiede, 0.05 = +5 Prozentpunkte)
 //     workshopLevel       = Stufe der Schmiede-Werkstatt: was die Arbeiter herstellen können (siehe data/workshops.js)
-//     maxWorkers          = so viele Arbeiter kann die Werkstatt (Schmiede oder Alchemielabor) höchstens beschäftigen
+//     maxWorkers          = so viele Arbeiter kann die Werkstatt (Schmiede, Alchemielabor, Handelskontor) höchstens beschäftigen
+//     tradeLevel          = Stufe des Handelskontors: wie viel Gold ein Händler pro Tag einbringt (siehe data/workshops.js)
 //     brewTier            = welche Tränke die Alchemisten brauen können (Alchemielabor, siehe data/workshops.js)
 //     trainingXpBonus     = mehr EP beim Training (Trainingshalle, 0.25 = +25 %)
 //     trainingCostFactor  = Anteil der Trainingskosten (0.8 = 20 % billiger)
@@ -81,10 +82,21 @@ export const BUILDINGS = {
       { cost: { gold: 940 }, buildDays: 3, upkeep: 10, effects: { scoutingRunDays: 3, defeatForecast: true }, text: 'Zeigt vorab, woran die Gruppe wohl scheitern würde' },
     ],
   },
+  // Händler verdienen jeden Tag Gold (entschieden 2026-11-30): ein langsamer, sicherer Weg zu mehr Gold.
+  // Lohnt sich erst nach vielen Tagen (siehe data/workshops.js, tradingPost), damit man das Spiel nicht zu schnell "kauft".
+  tradingPost: {
+    name: 'Handelskontor',
+    description: 'Händler machen jeden Tag Geschäfte und bringen Gold ein',
+    levels: [
+      { cost: { gold: 300 }, buildDays: 2, upkeep: 4, effects: { maxWorkers: 2, tradeLevel: 1 }, text: 'Bis zu 2 Händler' },
+      { cost: { gold: 700 }, buildDays: 3, upkeep: 8, effects: { maxWorkers: 4, tradeLevel: 2 }, text: 'Bis zu 4 Händler, bessere Geschäfte' },
+      { cost: { gold: 1300 }, buildDays: 4, upkeep: 14, effects: { maxWorkers: 6, tradeLevel: 3 }, text: 'Bis zu 6 Händler, die besten Geschäfte' },
+    ],
+  },
 };
 
 // Reihenfolge der Gebäude in der Anzeige
-export const BUILDING_ORDER = ['barracks', 'infirmary', 'forge', 'alchemyLab', 'trainingHall', 'mapRoom'];
+export const BUILDING_ORDER = ['barracks', 'infirmary', 'forge', 'alchemyLab', 'tradingPost', 'trainingHall', 'mapRoom'];
 
 export function getBuilding(buildingId) {
   const building = BUILDINGS[buildingId];
