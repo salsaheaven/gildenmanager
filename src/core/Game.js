@@ -744,6 +744,18 @@ export class Game {
 
   // Legt ein Item aus dem Inventar an. Das alte Item kommt zurück ins Inventar.
   equipItem(heroId, itemId) {
+    if (!this.equipItemQuietly(heroId, itemId)) {
+      return false;
+    }
+    this.emit('changed');
+    return true;
+  }
+
+  // Wie equipItem, aber ohne 'changed' zu melden. Für Aktionen, die viele Items auf einmal anlegen
+  // ("Bestes anlegen", "Alle ausrüsten", "Rückgängig"): Sie melden erst am Ende EINMAL 'changed'.
+  // Sonst würde die ganze Oberfläche nach jedem einzelnen Item neu gezeichnet, und das dauert
+  // bei vielen Helden und vollem Inventar sehr lange.
+  equipItemQuietly(heroId, itemId) {
     const hero = this.guild.findHero(heroId);
     const item = this.guild.findItem(itemId);
     if (!hero || !item || !hero.canEquip(item)) {
@@ -756,7 +768,6 @@ export class Game {
       // Was er gerade abgelegt hat, ist für ihn nichts Neues
       markItemSeen(hero, previousItem.getSlot(), previousItem.id);
     }
-    this.emit('changed');
     return true;
   }
 
@@ -820,15 +831,22 @@ export class Game {
   // Teile des eigenen Klassen-Sets haben Vorrang, sobald damit ein Set-Bonus entsteht; getragene Teile des eigenen Sets
   // und gesperrte Items (Schloss) bleiben dran. Die Regeln stehen in systems/BestGear.js.
   // Danach gelten alle Plätze als gesehen (keine "neu"-Markierung mehr).
-  // Gibt zurück, wie viele Items angelegt wurden.
+  // Gibt zurück, wie viele Items angelegt wurden. Meldet am Ende einmal 'changed'.
   equipBestItems(heroId) {
+    const count = this.equipBestItemsQuietly(heroId);
+    this.emit('changed');
+    return count;
+  }
+
+  // Wie equipBestItems, aber ohne 'changed' zu melden (für mehrere Helden auf einmal, siehe equipBestForGroup)
+  equipBestItemsQuietly(heroId) {
     const hero = this.guild.findHero(heroId);
     if (!hero) {
       return 0;
     }
     let count = 0;
     for (const choice of chooseBestItems(this.guild, hero)) {
-      if (this.equipItem(heroId, choice.item.id)) {
+      if (this.equipItemQuietly(heroId, choice.item.id)) {
         count++;
       }
     }
@@ -889,10 +907,11 @@ export class Game {
         if ((current ? current.id : null) === wantedId) {
           continue;
         }
+        // Leise (ohne 'changed'), gemeldet wird einmal am Ende
         if (wantedId === null) {
-          this.unequipItem(hero.id, slot);
+          this.unequipItemQuietly(hero.id, slot);
         } else if (this.guild.findItem(wantedId)) {
-          this.equipItem(hero.id, wantedId);
+          this.equipItemQuietly(hero.id, wantedId);
         }
       }
     }
@@ -914,12 +933,13 @@ export class Game {
 
   // Rüstet mehrere Helden nacheinander mit dem Besten aus dem Inventar aus (z.B. eine Dungeon-Gruppe).
   // Die Reihenfolge zählt: Wer zuerst dran ist, bekommt bei Ringen und gleicher Rüstungsart das Beste.
-  // Gibt zurück, wie viele Items insgesamt angelegt wurden.
+  // Gibt zurück, wie viele Items insgesamt angelegt wurden. Meldet erst am Ende einmal 'changed'.
   equipBestForGroup(heroIds) {
     let count = 0;
     for (const heroId of heroIds) {
-      count += this.equipBestItems(heroId);
+      count += this.equipBestItemsQuietly(heroId);
     }
+    this.emit('changed');
     return count;
   }
 
@@ -1305,6 +1325,15 @@ export class Game {
 
   // Nimmt ein Item ab und legt es ins Inventar
   unequipItem(heroId, slot) {
+    if (!this.unequipItemQuietly(heroId, slot)) {
+      return false;
+    }
+    this.emit('changed');
+    return true;
+  }
+
+  // Wie unequipItem, aber ohne 'changed' zu melden (für "Rückgängig", siehe restoreEquipment)
+  unequipItemQuietly(heroId, slot) {
     const hero = this.guild.findHero(heroId);
     if (!hero) {
       return false;
@@ -1315,7 +1344,6 @@ export class Game {
     }
     this.guild.addItem(item);
     markItemSeen(hero, slot, item.id);
-    this.emit('changed');
     return true;
   }
 

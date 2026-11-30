@@ -26,3 +26,4 @@ Bei Balancing-Änderungen: vorher und nachher messen und beide Zahlen vergleiche
 | Werkzeug | Wozu | Aufruf |
 |---|---|---|
 | `screenshots.cjs` | Nimmt die Bilder für die README neu auf (`docs/screenshots/`, Handy und PC, Englisch; mit `de` als Zusatz auf Deutsch) | erst `npm run dev`, dann `node tools/screenshots.cjs` |
+| `ausruest-messung.mjs` | Wie lange dauert „Alle ausrüsten“ bei vielen Helden und vollem Inventar, und wie oft würde die Oberfläche dabei neu gezeichnet? | `node tools/ausruest-messung.mjs 30 500` (Helden, Items) |

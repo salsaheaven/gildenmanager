@@ -120,8 +120,7 @@ function createEquipBestButton(game, groupName, heroIds) {
   button.addEventListener('click', () => {
     const snapshot = game.getEquipmentSnapshot(heroIds);
     const count = game.equipBestForGroup(heroIds);
-    announceEquipBest(game, count, groupName, snapshot);
-    game.emit('changed');
+    announceEquipBest(game, count, groupName, snapshot); // equipBestForGroup hat schon neu zeichnen lassen
   });
   return button;
 }

@@ -53,3 +53,33 @@ describe('Neue Ausrüstung', () => {
     expect(loaded.getSlotsWithNewGear(hero.id)).toEqual([]);
   });
 });
+
+describe('Alle ausrüsten zeichnet nur einmal neu', () => {
+  it('meldet "changed" nur einmal, auch wenn viele Items angelegt werden', () => {
+    const game = foundedGame();
+    // Für jeden Helden ein Ring, damit sicher mehrere Items angelegt werden
+    for (let i = 0; i < 5; i++) {
+      game.guild.addItem(new Item(game.guild.createItemId(), 'attackRing', 'rare', 'Ring', { attack: 5, magic: 5, defense: 5 }));
+    }
+    let changes = 0;
+    game.on('changed', () => changes++);
+    const count = game.equipAllHeroes();
+    expect(count).toBeGreaterThan(1);
+    expect(changes).toBe(1);
+  });
+
+  it('"Rückgängig" meldet ebenfalls nur einmal', () => {
+    const game = foundedGame();
+    for (let i = 0; i < 5; i++) {
+      game.guild.addItem(new Item(game.guild.createItemId(), 'attackRing', 'rare', 'Ring', { attack: 5, magic: 5, defense: 5 }));
+    }
+    const heroIds = game.guild.heroes.map((hero) => hero.id);
+    const snapshot = game.getEquipmentSnapshot(heroIds);
+    game.equipAllHeroes();
+    let changes = 0;
+    game.on('changed', () => changes++);
+    game.restoreEquipment(snapshot);
+    expect(changes).toBe(1);
+    expect(game.getEquipmentSnapshot(heroIds)).toEqual(snapshot);
+  });
+});
