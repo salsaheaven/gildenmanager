@@ -1,7 +1,7 @@
 # Gildenmanager
 
 Browser-Management-Spiel „Server First“ (intern weiter „Gildenmanager“): Man managt eine MMORPG-Gilde, kämpft aber nicht selbst.
-Man rekrutiert, levelt, skillt und rüstet Helden aus, schickt sie in Dungeons, baut die Gildenhalle aus und craftet.
+Man rekrutiert, levelt, skillt und rüstet Helden aus, schickt sie in Dungeons, baut die Gildenhalle aus und lässt Arbeiter in Schmiede und Alchemielabor herstellen.
 Pixel-Art. Rundenbasiert: 1 Runde = 1 Tag, jeder Held hat eine Aufgabe pro Tag. Kämpfe werden simuliert, als Szene abgespielt und als Bericht angezeigt.
 Es gibt keine Spieluhr: Alles, was Zeit braucht, passiert in `Game.endDay()` (Knopf „Tag beenden“). Die Bild-Schleife in `main.js` treibt nur Animationen an.
 
@@ -44,9 +44,10 @@ src/entities/  Spielobjekte: Guild, Hero, Item, LootBox, CollectionBook (Sammelb
                RivalGuild (eine KI-Gilde: welche Dungeons an welchem Tag),
                GuildHall (Gildenhalle: Stufe jedes Gebäudes, laufende Baustelle, Unterhalt bezahlt?; getEffect liefert die Wirkung), Expedition (für heute geplanter Dungeon-Run, wird bei endDay ausgekämpft),
                StandingGroup (stehende Gruppe: Name, Dungeon, feste Mitglieder, Vorräte; wird jeden Morgen eingeplant),
+               Workshop (Werkstatt von Schmiede bzw. Alchemielabor: Arbeiter, Bestellung, Fortschritt),
                RaidPlan (Raid-Aufstellung in 4 Gruppen, Wochen-Sperre, heute ausgesetzt?)
 src/systems/   Regeln/Abläufe: LootSystem, RecruitmentSystem, ExperienceSystem (EP, Aufhol-Erfahrung, Verletzungen nach einem Run),
-               DayPlan (welcher Held hat heute welche Aufgabe), HeroTaskSystem (Training, Kräuter sammeln, Erkunden, Sold bei endDay Held für Held, unzufrieden ohne Sold),
+               DayPlan (welcher Held hat heute welche Aufgabe), HeroTaskSystem (Training, Erkunden, Sold bei endDay Held für Held, unzufrieden ohne Sold),
                RivalSystem (KI-Gilden kommen voran, Neuigkeiten-Ticker, Server-First, Rangliste; Raid-Rennen an Raid-Tagen),
                BuildingSystem (Bau starten, Bautag bei endDay, Unterhalt: alles oder nichts),
                NewGear (Markierung „neue Ausrüstung“: passende Items, die in der Liste des Platzes noch nicht gesehen wurden),
@@ -59,12 +60,12 @@ src/systems/   Regeln/Abläufe: LootSystem, RecruitmentSystem, ExperienceSystem 
                HeroCounters (welche Konter ein Held kann bzw. ob er ein Kraftpaket ist; für die Symbole der Heldenliste),
                GroupCounter (Helden nach Position, wie viele vollständige Gruppen die freien Helden ergeben, was fehlt; checkGroup prüft eine Gruppe),
                ItemNames (Item-Name aus Vorlage, Seltenheit, Namenszusatz-Nummer oder Boss-Item; beim Laden neu gebaut, damit ein Sprachwechsel greift),
-               CraftingSystem (Zerlegen → Staub, Verbessern +1 bis +10 mit Fehlschlag ab +6),
+               CraftingSystem (Verbessern +1 bis +10 für Gold, Fehlschlag ab +6; kein Material, kein Zerlegen),
                ClassTips („Helfen würde: …“: welche Klassen gegen die größte Ursache einer Niederlage helfen),
                EndEvaluation (Endauswertung nach dem Endboss: Rang nach Tagen, Statistik, Platz im Raid-Rennen),
                BestGear (Regeln für „Bestes anlegen“: gesperrt bleibt, Set-Vorrang ab 2 Teilen), GearValue (für wen ist ein Item ein Upgrade, „veraltet“),
                DayHighlights (welche Runs im Tagesabschluss als Szene laufen: Höhepunkte),
-               ForgeSystem (Schmieden: weißes Item nach Vorlage; Umschmieden: andere Rüstungsart; Set-Teil in anderes Set mit Aschenessenz), AlchemySystem (Brauen: Kräuter → Waren), TraitEffects (Eigenschaften, die nach einem Run wirken: Glückspilz)
+               WorkshopSystem (Arbeiter anheuern/entlassen, Bestellungen, Arbeitstag bei endDay: Schmiede liefert Items je nach Stufe und Bestellung inkl. Meisterstück = Set-Teil nach Wahl, Labor braut Tränke), TraitEffects (Eigenschaften, die nach einem Run wirken: Glückspilz)
 src/systems/combat/  Kampf: CombatSimulator (Rundenablauf; simulateBattle = ein Bosskampf,
                simulateRun = ganzer Dungeon mit Trash, Bossen, Erholung und Rückzug; simulateRaid = Raid-Bosskampf mit 4 Gruppen à 5; simulateRaidRun = Raid-Tag bis zum ersten Wipe),
                BattleTimeline (wann passiert was → Dauer eines Runs, mit Zeitraffer für Trash und ruhige Runden), Battle (Zustand + Zielwahl; Verbündete = nur die eigene Gruppe, groupIndex),
@@ -73,21 +74,22 @@ src/systems/combat/  Kampf: CombatSimulator (Rundenablauf; simulateBattle = ein 
                CauseTracker (woher der Schaden an den Helden kommt, nicht gekonterte Panzer/Wutanfälle), CounterPoints (wie viel ein Held gegen Panzer und Wutanfall ausrichtet), SupplyEffects (Wirkung der mitgenommenen Vorräte im Run), DefeatAnalysis („Woran es lag“: Top 3 Ursachen + Tipp), ChanceEstimator (200 Kämpfe → Siegchance; estimateRunChances = ganzer Dungeon),
                TestGroup (Testgruppe fürs Labor, Klassen frei wählbar; createTestRaid = 4 Gruppen)
 src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberfläche und der Logik nach Bereich, gleiche Namen in beiden Sprachen),
-               en/ (englische Namen und Texte der Inhalte nach id, Liste in en/index.js; die deutschen stehen direkt in den Datendateien), rarities, items (Vorlagen, Rüstungsarten Platte/Leder/Stoff), lootBoxes (Legendär nur in Raid-Kisten: Waffen/Ringe, Raid-Pity, Aschenessenz), balancing, sprites (Pixel-Art als Text),
+               en/ (englische Namen und Texte der Inhalte nach id, Liste in en/index.js; die deutschen stehen direkt in den Datendateien), rarities, items (Vorlagen, Rüstungsarten Platte/Leder/Stoff), lootBoxes (Legendär nur in Raid-Kisten: Waffen/Ringe, Raid-Pity), balancing, sprites (Pixel-Art als Text),
                heroClasses (15 Klassen inkl. Rüstungsart, nützliche Werte, Dauer-Fähigkeit `passive`, Begleiter `pet`, `strength` = Kraftpaket), abilities (inkl. Kampfwerte), heroRarities, traits, heroNames,
                enemies (Bosse + Diener/Trash, Texte der Mechanik-Arten), raidBosses (Raid-Bosse: Phasen, Tank-Stapel, Gruppenschlag), raids (Raid-Regeln: Raid-Tage, Mindestgröße; Raid 1 „Die Aschenhallen“, Raid 2 „Der Nachtthron“ mit dem Endboss und dem „Schleier der Nacht“: ohne Klassen-Set geschwächt), endEvaluation (Ränge nach Spieltagen, Größe der Bestenliste), combatRules, heroOrders (Kampf-Anweisungen: pro Klasse Haltung + Eigenheit, je Ausgewogen + zwei Extreme mit Vor- und Nachteil),
                dungeons (7 Level-Dungeons + 3 Set-Dungeons mit je 2 Bossen: Begegnungen, Stufe, Belohnung), retreatRules,
                scaling (Level-Obergrenze, Wachstum von Items und Gegnern pro Stufe, Rüstungs-Konstante),
                experience (EP pro Begegnung, EP-Kurve, Aufhol-Erfahrung, Dauer von Verletzungen),
-               heroTasks (Aufgaben pro Tag: Dungeon, Kuriert sich aus, Ruht sich aus, Training, Kräuter sammeln, Erkunden; Zahlen in TASK_RULES),
-               buildings (6 Gebäude à 3 Stufen: Kosten, Bauzeit, Unterhalt, Wirkungen),
+               heroTasks (Aufgaben pro Tag: Dungeon, Kuriert sich aus, Ruht sich aus, Training, Erkunden; Zahlen in TASK_RULES),
+               buildings (6 Gebäude à 3 Stufen: Kosten nur Gold, Bauzeit, Unterhalt, Wirkungen inkl. Arbeiterplätze),
                startTeam (feste Starttruppe aus 5 Klassen, Pflicht-Rüstungsarten, Standard-Gildenname),
                groupRules (5 Positionen Tank/Heiler/Nahkampf/Fernkampf/Unterstützer, Reihenfolge der Heldenliste, was eine vollständige Gruppe braucht, Namen der stehenden Gruppen),
                riskLevels (Risiko-Einschätzung in Worten: Grenzen, Wörter, Farben; grobe Stufen bei teilweise erkundeten Dungeons),
                damageTypes (Schadensarten mit Farbe, Obergrenze für Resistenzen),
                defeatCauses (Tipps, Hinweise und Klassen-Tipps für „Woran es lag“),
-               crafting (Material: Staub, Kräuter, Aschenessenz; Ertrag beim Zerlegen, Kosten und Chancen fürs Verbessern, Kosten fürs Schmieden/Umschmieden),
-               alchemy (Brau-Rezepte des Alchemielabors: Stufe, Kräuter-Kosten, welche Ware),
+               crafting (Verbessern: Gold-Kosten und Chancen; seit 2026-11-30 kein Material mehr),
+               workshops (Werkstätten: Anheuern, Lohn, Arbeitstage pro Item/Trank, Seltenheit je Schmiede-Stufe, Bestell-Arten, Meisterstück),
+               alchemy (Tränke der Alchemisten: Stufe, welche Ware),
                talents (pro Klasse 3 Talentreihen à 2, Doppelwahl für seltene Helden, Umskillen-Kosten; keine Konter-Talente),
                counters (wer welche Mechanik kontert: je Konter genau 2 Spezialist-Klassen; 5 Konter: Unterbrechen, Fluch lösen, Abfangen, Panzer brechen, Wutanfall dämpfen;
                         Klassen ohne Konter sind Kraftpakete, siehe „Klassen-Identität“ in KONZEPT.md),
@@ -97,18 +99,18 @@ src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberflä
                sets (15 Klassen-Sets à 3 Teile, Boni bei 2 und 3 Teilen, 3er-Boni mit Encounter-Bonus je Rolle gegen Raid-Mechaniken, Set-Teile als Boss-Beute der 3 Set-Dungeons),
                collectionBook (Sammelbuch-Seiten pro Dungeon mit Titel und Mindest-Seltenheit der Boss-Items bei voller Seite; die Items kommen aus `bossLoot` in lootBoxes)
 src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute · Helden · Dungeons · Beute · Gilde mit Unterreitern (Liste SECTIONS in main.js).
-               Bildschirme: DayPlanScreen (Tagesplan, Startseite, oben TodoBox = „Was gibt es heute zu tun?“), LootBoxScreen (Kisten öffnen, danach Zerlegen direkt im Ergebnis), ShopScreen (Händler + Vorratskammer),
+               Bildschirme: DayPlanScreen (Tagesplan, Startseite, oben TodoBox = „Was gibt es heute zu tun?“), LootBoxScreen (Kisten öffnen, danach Verkaufen direkt im Ergebnis), ShopScreen (Händler + Vorratskammer),
                HeroScreen (+ RoleOverview = Kacheln nach Rolle (Tank, Schaden, Unterstützer, Heiler), darin Nahkampf/Fernkampf, mit Konter-Symbolen bzw. ⚡ Kraftpaket und Gruppen-Zähler; HeroDetailPanel = Plätze direkt unter dem Porträt, darunter Talente, Rest aufklappbar, Blättern ‹ ›; EquipPanel = Ausrüstungsliste für den angetippten Platz,
                auf dem Handy als Fenster von unten, nach Item-Level sortiert, Vergleich pro Wert; „Bestes anlegen“ am Helden), TavernScreen, CombatLabScreen (Kampf-Labor, auch „Test-Raid“ mit 4 Gruppen),
                DungeonScreen („Ein Dungeon = eine Karte“, wenig Text: Dungeon-Zeilen mit Symbolen und einer Zeile pro Gruppe dort (Name, Status, Porträts), Planungs-Karte mit 5 Plätzen + Auswahl von unten, feste Leiste mit Symbolen für Gruppe, Konter ✓/✗ und Einschätzung live;
                + DungeonGuide = Dungeonführer: Niveau, Gegner und Bosse im Detail, Beute mit Sammelbuch-Sternen;
                Gruppenwahl mit Kacheln nach Position, Statuszeile, „Auto-Gruppe“ und „Gruppe ausrüsten“; + RunViewer = Bericht eines beendeten Runs zeigen),
-               GuildHallScreen (Gildenhalle: Karte pro Gebäude, Bauen, Baustelle mit Balken),
+               GuildHallScreen (Gildenhalle: Karte pro Gebäude, Bauen, Baustelle mit Balken; unter Schmiede und Labor das WorkshopPanel),
                RaidScreen (Raid: Raid-Tag, Bosse der Woche, Auto-Raid, 4 Gruppen tauschen, Bosse mit Phasen).
                DayEndOverlay = Tagesabschluss nach „Tag beenden“: Kämpfe (auch der Raid) als Szene (Wahl: Alle / Nur Bosse / Keine), danach Zusammenfassung mit Bilanz oben und Beute; „Bericht von gestern“ zeigt sie noch einmal.
                XpBar = animierter EP-Balken pro Held in der Zusammenfassung (Überlauf beim Level-Up).
                LevelUpBanner = großes „Level Up!“ mit Fanfare (nacheinander bei mehreren Helden, während des Tagesabschlusses zurückgehalten).
-               InventoryOverlay = Inventar als Vollbild-Fenster mit Kategorien (Knopf „Inventar“ in der Reiterleiste), Mehrfachauswahl für Massen-Verkauf/-Zerlegen, Einstellung „Schrott automatisch verkaufen/zerlegen“.
+               InventoryOverlay = Inventar als Vollbild-Fenster mit Kategorien (Knopf „Inventar“ in der Reiterleiste), Mehrfachauswahl für Massen-Verkauf, „Veraltetes verkaufen“, Einstellung „Schrott automatisch verkaufen“.
                CollectionOverlay = Sammelbuch als Vollbild-Fenster (Knopf in der Schatzkammer): Seiten pro Dungeon, Sterne, „???“, Titel-Auswahl.
                CombatReport = Ergebnis, Schadensmesser und Kampfbericht (wiederverwendbar).
                DefeatCausesView = Kasten „Woran es lag“ (Ursachen mit Balken, Hinweise, Tipp) im Tagesabschluss und im Bericht.
@@ -124,10 +126,10 @@ src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute 
                EndDayCheck = Nachfrage bei „Tag beenden“, wenn Helden ohne Aufgabe oder Gruppen unvollständig sind (blockiert nie).
                NextTodoBar = Leiste „Noch X offen · Weiter: …“ unter den Unterreitern (nicht auf dem Tagesplan).
                StandingGroupControls = Anzeige und Knöpfe stehender Gruppen (Ersatz einsetzen, Bestes ausrüsten, Heute aussetzen, Wieder einplanen, Auflösen).
-               LockButton = Knopf „Sperren“ an Items (Ausrüstungsliste, Inventar) und kleines 🔒; gesperrte Items tauscht „Bestes anlegen“ nicht aus, kein Verkaufen/Zerlegen.
+               LockButton = Knopf „Sperren“ an Items (Ausrüstungsliste, Inventar) und kleines 🔒; gesperrte Items tauscht „Bestes anlegen“ nicht aus, kein Verkaufen.
                SetInfo = Set-Zeile an Items und Set-Kasten am Helden (getragene Teile, aktive Boni).
-               CraftingControls = Schmieden (Karte der Schmiede), Brauen (Karte des Alchemielabors), Umschmieden und Set-Umschmieden (Inventar).
-               UpgradeControls = Zerlegen und Verbessern in der Oberfläche (Verbessern-Knopf mit Kosten und Chance, Material-Text, Funken/Riss, Leuchten und „+3“ an verbesserten Items; Inventar + Ausrüstungsliste).
+               WorkshopPanel = Werkstatt unter Schmiede bzw. Alchemielabor: Arbeiter −/+, Lohn, Fortschrittsbalken, Bestellung (Schmiede: zufällig/Vorlage/Klasse/Meisterstück mit Qualität; Labor: Trank, Vorrat).
+               UpgradeControls = Verbessern in der Oberfläche (Knopf mit Gold-Kosten und Chance, Funken/Riss, Leuchten und „+3“ an verbesserten Items; Inventar + Ausrüstungsliste).
                TalentPanel = die 3 Talentreihen eines Helden zum Auswählen (Heldenbildschirm + Kampf-Labor).
                RiskBadge = Einschätzung eines Runs in Worten, je nach Dungeonwissen „Unbekannt“, „Eher leicht/schwer“ oder genau („Riskant · Gefallene: oft“).
                OrdersPanel = Auswahllisten für Anweisungen mit Vorteil (grün) und Nachteil (rot) (Labor, Dungeon, Tagesplan, Heldenbildschirm).

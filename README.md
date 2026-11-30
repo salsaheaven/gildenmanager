@@ -38,7 +38,7 @@ How many days will your guild need to save the world?
 - 🐉 **2 raids with 20 heroes** in four groups: phases, tank swaps, group strikes. In the **Night Throne** the **Veil of Night** weakens every hero who lacks their full class set, so the sets you farmed earlier suddenly matter.
 - 💪 **Raid determination.** Every wipe makes your raid more determined against exactly that boss. Failing forward feels fair.
 - 🏁 **Server-first race.** Four AI guilds with their own personalities, a news ticker and a leaderboard. Beat them to the first kill.
-- ⚗️ **Potions, herbs and the guild hall.** Brew, forge, reforge and upgrade gear up to +10, and expand six buildings. Good preparation turns a hard boss into a doable one.
+- ⚗️ **Potions, workshops and the guild hall.** Hire smiths and alchemists who craft gear and brew potions every day, order a set piece of your choice as a masterwork, upgrade gear up to +10 and expand six buildings. Good preparation turns a hard boss into a doable one.
 - ⚡ **Highlights, not long fights.** At the end of the day only the exciting runs play as a scene: first tries, first kills, defeats, fallen heroes and raids. The rest is a quick result card. Fast-forward whenever you like.
 - 📈 **XP bars everywhere.** Watch every hero's bar fill, overflow and burst into a **Level Up!**
 - 🏆 **Final evaluation.** Beat the final boss and get a rank from **S to D** based on your days, plus a high-score list in your browser.

@@ -20,7 +20,7 @@
 - 15 classes with skills, talents and combat orders – every choice has pros and cons
 - 15 class sets to collect, plus a collection book with titles
 - 10 dungeons with boss mechanics you need to counter, and 2 raids with 20 heroes
-- Guild hall, forging, brewing and gear upgrades up to +10
+- Guild hall with workshops: hire smiths and alchemists, masterwork set pieces, gear upgrades up to +10
 - Four rival guilds race you for the server firsts
 - Pixel art, turn-based: 1 day = 1 round
 - Playable on your phone (portrait) and on desktop
