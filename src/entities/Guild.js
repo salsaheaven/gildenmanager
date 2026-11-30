@@ -15,6 +15,7 @@ import { StandingGroup } from './StandingGroup.js';
 import { RaidPlan } from './RaidPlan.js';
 import { RAIDS } from '../data/raids.js';
 import { GuildHall } from './GuildHall.js';
+import { Workshop } from './Workshop.js';
 import { BALANCING } from '../data/balancing.js';
 
 export class Guild {
@@ -48,6 +49,8 @@ export class Guild {
     this.lastUnlockDay = 0;        // Tag der letzten Freischaltung (höchstens eine pro Tag, siehe systems/Unlocks.js)
     this.nextStandingGroupId = 1;
     this.hall = new GuildHall(); // Gildenhalle: Gebäude und Baustelle (siehe data/buildings.js)
+    // Werkstätten mit angeheuerten Arbeitern (siehe data/workshops.js und systems/WorkshopSystem.js)
+    this.workshops = { forge: new Workshop('forge'), alchemyLab: new Workshop('alchemyLab') };
     this.firstClearDays = {};  // Dungeon-id → Tag, an dem deine Gilde ihn zum ersten Mal geschafft hat (Rangliste)
 
     // KI-Gilden und Server (siehe data/rivalGuilds.js und systems/RivalSystem.js)
@@ -320,6 +323,7 @@ export class Guild {
       lastUnlockDay: this.lastUnlockDay,
       firstClearDays: this.firstClearDays,
       hall: this.hall.toSaveData(),
+      workshops: { forge: this.workshops.forge.toSaveData(), alchemyLab: this.workshops.alchemyLab.toSaveData() },
       rivals: this.rivals.map((rival) => rival.toSaveData()),
       news: this.news,
       serverFirsts: this.serverFirsts,
@@ -363,6 +367,10 @@ export class Guild {
     guild.lastUnlockDay = data.lastUnlockDay;
     guild.firstClearDays = data.firstClearDays;
     guild.hall = GuildHall.fromSaveData(data.hall);
+    guild.workshops = {
+      forge: Workshop.fromSaveData(data.workshops.forge),
+      alchemyLab: Workshop.fromSaveData(data.workshops.alchemyLab),
+    };
     guild.rivals = data.rivals.map((rivalData) => RivalGuild.fromSaveData(rivalData));
     guild.news = data.news;
     guild.serverFirsts = data.serverFirsts;

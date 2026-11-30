@@ -33,6 +33,7 @@ import { getRaid } from '../data/raids.js';
 import { getNextEncounterIndex } from '../systems/RaidRules.js';
 import { getBoss } from '../data/enemies.js';
 import { getBuilding } from '../data/buildings.js';
+import { getConsumable } from '../data/consumables.js';
 import { getLootBoxType } from '../data/lootBoxes.js';
 import { BattleScene } from './BattleScene.js';
 import { createHeroCanvas, createSpriteCanvas, createChestCanvas } from './PixelArt.js';
@@ -494,6 +495,14 @@ export class DayEndOverlay {
         : t('dayEnd.upkeep', { total: upkeep.total });
       lines.appendChild(upkeepLine);
     }
+
+    // Werkstätten: was die Arbeiter heute hergestellt haben (oder dass der Lohn fehlte)
+    for (const text of describeWorkshops(daySummary.workshops)) {
+      const line = document.createElement('div');
+      line.className = 'day-home-line workshop' + (text.unpaid ? ' unpaid' : '');
+      line.textContent = text.text;
+      lines.appendChild(line);
+    }
     return card;
   }
 
@@ -679,6 +688,43 @@ export class DayEndOverlay {
     document.body.classList.remove('overlay-open');
     this.callbacks.onClosed();
   }
+}
+
+// Zeilen für die Werkstätten: [{ text, unpaid }] (leer, wenn dort niemand arbeitet)
+function describeWorkshops(workshops) {
+  const lines = [];
+  if (!workshops) {
+    return lines;
+  }
+  // Bezahlte Löhne beider Werkstätten in einer Zeile (wie Sold und Unterhalt)
+  const paidWages = ['forge', 'alchemyLab'].filter((buildingId) => workshops[buildingId].paid)
+    .reduce((sum, buildingId) => sum + workshops[buildingId].wage, 0);
+  if (paidWages > 0) {
+    lines.push({ text: t('dayEnd.workshopWages', { total: paidWages }), unpaid: false });
+  }
+  for (const buildingId of ['forge', 'alchemyLab']) {
+    const result = workshops[buildingId];
+    if (!result.paid) {
+      lines.push({ text: t('dayEnd.workshopUnpaid', { name: getBuilding(buildingId).name, wage: result.wage }), unpaid: true });
+      continue;
+    }
+    if (result.products.length === 0) {
+      continue;
+    }
+    if (buildingId === 'forge') {
+      const names = result.products.map((item) => item.getDisplayName()).join(', ');
+      lines.push({ text: t('dayEnd.workshopForge', { count: result.products.length, names }), unpaid: false });
+    } else {
+      // Gleiche Tränke zusammenfassen: "2 × Heiltränke"
+      const counts = {};
+      for (const consumableId of result.products) {
+        counts[consumableId] = (counts[consumableId] || 0) + 1;
+      }
+      const potions = Object.keys(counts).map((consumableId) => counts[consumableId] + ' × ' + getConsumable(consumableId).name).join(', ');
+      lines.push({ text: t('dayEnd.workshopLab', { potions }), unpaid: false });
+    }
+  }
+  return lines;
 }
 
 // Eine Zeile für das Ergebnis einer Aufgabe (null bei "Ruht sich aus")

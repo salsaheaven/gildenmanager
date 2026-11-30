@@ -11,6 +11,7 @@
 import { t } from '../core/Language.js';
 import { BUILDING_ORDER, getBuilding } from '../data/buildings.js';
 import { getNextLevel, canAffordCost } from '../systems/BuildingSystem.js';
+import { createWorkshopPanel } from './WorkshopPanel.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
 
@@ -137,8 +138,11 @@ export class GuildHallScreen {
   }
 
   // Schmiede und Labor sind auch Werkstätten: Sobald sie stehen, kommt unter die Karte die Werkstatt mit Arbeitern
-  // (wird in Schritt 2 und 3 des Werkstatt-Umbaus gefüllt)
   addWorkshop(card, buildingId) {
+    if (!this.game.guild.workshops[buildingId] || this.game.guild.hall.getLevel(buildingId) === 0) {
+      return;
+    }
+    card.appendChild(createWorkshopPanel(this.game, buildingId));
   }
 
   // Bau starten: Hammer-Ton und kurze Meldung

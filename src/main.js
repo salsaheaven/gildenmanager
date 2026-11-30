@@ -337,7 +337,13 @@ game.on('dayEnded', (data) => {
   dayIsEnding = false;
   // Ohne Kämpfe und ohne Aufgaben (alle ruhen sich aus) reicht eine kurze Meldung
   const summary = data.summary;
-  const somethingHappened = summary.tasks.some((task) => task.taskId !== 'rest') || summary.news.length > 0 ||
+  // Neue Items aus der Schmiede bekommen wie Beute den "neu"-Punkt im Inventar
+  for (const item of summary.workshops.forge.products) {
+    inventory.revealItem(item);
+  }
+  const workshopsWorked = summary.workshops.forge.products.length > 0 || summary.workshops.alchemyLab.products.length > 0 ||
+    !summary.workshops.forge.paid || !summary.workshops.alchemyLab.paid;
+  const somethingHappened = summary.tasks.some((task) => task.taskId !== 'rest') || summary.news.length > 0 || workshopsWorked ||
     summary.finishedBuilding !== null || summary.wages.paid < summary.wages.total || summary.upkeep.paid < summary.upkeep.total;
   if (data.reports.length === 0 && !data.raidReport && !somethingHappened) {
     releaseToasts();

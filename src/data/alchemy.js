@@ -1,30 +1,28 @@
 // ============================================================
-// ALCHEMIE – Brau-Rezepte im Alchemielabor
-// Kräuter (von der Aufgabe "Kräuter sammeln") werden zu Waren für die Vorratskammer gebraut.
-// Die Logik steht in systems/AlchemySystem.js.
+// ALCHEMIE – welche Tränke die Alchemisten im Alchemielabor brauen können
+// Die Alchemisten arbeiten jeden Tag (siehe data/workshops.js und systems/WorkshopSystem.js).
+// Seit 2026-11-30 ohne Kräuter: Es zählt nur die Arbeitszeit der Alchemisten.
 //
-// id         = interner Name des Rezepts
-// consumableId = welche Ware herauskommt (siehe data/consumables.js)
-// tier       = welche Stufe des Alchemielabors nötig ist (brewTier in data/buildings.js)
-// cost       = Material pro Brauen { herbs, dust } (das Labor macht Kräuter billiger: brewCostFactor)
-//
-// Brauen kostet kein Gold. Zahlen grob gesetzt, gebalanced wird am Ende.
+// id           = interner Name des Rezepts
+// consumableId = welche Ware herauskommt (siehe data/consumables.js), sie landet in der Vorratskammer
+// tier         = welche Stufe des Alchemielabors nötig ist (brewTier in data/buildings.js);
+//                bestimmt auch, wie lange ein Trank dauert (workPerPotionByTier in data/workshops.js)
 // ============================================================
 
 export const BREW_RECIPES = [
   // Stufe 1: Grundware
-  { id: 'brewHealing', consumableId: 'healingPotions', tier: 1, cost: { herbs: 4 } },
-  { id: 'brewMana', consumableId: 'manaPotions', tier: 1, cost: { herbs: 4 } },
-  { id: 'brewBandages', consumableId: 'bandages', tier: 1, cost: { herbs: 3 } },
+  { id: 'brewHealing', consumableId: 'healingPotions', tier: 1 },
+  { id: 'brewMana', consumableId: 'manaPotions', tier: 1 },
+  { id: 'brewBandages', consumableId: 'bandages', tier: 1 },
   // Stufe 2: Schutztränke gegen eine Schadensart
-  { id: 'brewShadowWard', consumableId: 'shadowWard', tier: 2, cost: { herbs: 5, dust: 2 } },
-  { id: 'brewAcidWard', consumableId: 'acidWard', tier: 2, cost: { herbs: 5, dust: 2 } },
-  { id: 'brewFrostWard', consumableId: 'frostWard', tier: 2, cost: { herbs: 5, dust: 2 } },
-  { id: 'brewFireWard', consumableId: 'fireWard', tier: 2, cost: { herbs: 5, dust: 2 } },
-  { id: 'brewLightWard', consumableId: 'lightWard', tier: 2, cost: { herbs: 5, dust: 2 } },
+  { id: 'brewShadowWard', consumableId: 'shadowWard', tier: 2 },
+  { id: 'brewAcidWard', consumableId: 'acidWard', tier: 2 },
+  { id: 'brewFrostWard', consumableId: 'frostWard', tier: 2 },
+  { id: 'brewFireWard', consumableId: 'fireWard', tier: 2 },
+  { id: 'brewLightWard', consumableId: 'lightWard', tier: 2 },
   // Stufe 3: starke Elixiere
-  { id: 'brewFury', consumableId: 'furyElixir', tier: 3, cost: { herbs: 7, dust: 5 } },
-  { id: 'brewStoneskin', consumableId: 'stoneskin', tier: 3, cost: { herbs: 7, dust: 5 } },
+  { id: 'brewFury', consumableId: 'furyElixir', tier: 3 },
+  { id: 'brewStoneskin', consumableId: 'stoneskin', tier: 3 },
 ];
 
 export function getBrewRecipe(recipeId) {

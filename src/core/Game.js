@@ -37,6 +37,7 @@ import { getDayPlan } from '../systems/DayPlan.js';
 import { HERO_TASKS } from '../data/heroTasks.js';
 import { resolveHeroTasks, payWages, getDailyWages } from '../systems/HeroTaskSystem.js';
 import { startConstruction, payUpkeep, advanceConstruction, getDailyUpkeep } from '../systems/BuildingSystem.js';
+import { hireWorker, dismissWorker, setForgeOrder, setBrewRecipe, runWorkshopDay } from '../systems/WorkshopSystem.js';
 import { CONSUMABLES, DAILY_OFFER_COUNT, SUPPLY_SLOTS, getConsumable } from '../data/consumables.js';
 import { suggestSupplies } from '../systems/SupplyAdvice.js';
 import { t } from './Language.js';
@@ -151,6 +152,8 @@ export class Game {
     const wages = payWages(this.guild);
     // Danach der Unterhalt der Gebäude (Helden gehen vor: erst der Sold, dann die Gebäude)
     const upkeep = payUpkeep(this.guild);
+    // Die Arbeiter in Schmiede und Alchemielabor arbeiten (nach Sold und Unterhalt: Ihr Lohn kommt zuletzt)
+    const workshops = runWorkshopDay(this.guild, this.lootSystem, this.random);
     // Ein Bautag vergeht. Fertig ist ein Gebäude ab morgen nutzbar.
     const finishedBuilding = advanceConstruction(this.guild.hall);
 
@@ -159,9 +162,9 @@ export class Game {
     // Neuigkeiten des Abends: deine (schon im Ticker) und die der Rivalen
     const news = this.guild.news.filter((entry) => entry.day === endedDay);
     this.lastDaySummary = {
-      day: endedDay, tasks: taskResults, wages: wages, upkeep: upkeep, finishedBuilding: finishedBuilding,
+      day: endedDay, tasks: taskResults, wages: wages, upkeep: upkeep, finishedBuilding: finishedBuilding, workshops: workshops,
       news: news, rivalNews: rivalNews,
-      goldChange: this.guild.gold - goldBefore, // Gold-Bilanz des Tages (Beute minus Sold und Unterhalt)
+      goldChange: this.guild.gold - goldBefore, // Gold-Bilanz des Tages (Beute minus Sold, Unterhalt und Löhne)
     };
 
     // 5. Der nächste Tag beginnt: neue Bewerber in der Taverne, neues Tagesangebot beim Händler, stehende Gruppen einplanen
@@ -941,6 +944,45 @@ export class Game {
   // Unterhalt aller Gebäude pro Tag
   getDailyUpkeep() {
     return getDailyUpkeep(this.guild.hall);
+  }
+
+  // ---------- Aktionen: Werkstätten (siehe systems/WorkshopSystem.js) ----------
+
+  // Heuert einen Arbeiter für die Schmiede oder das Alchemielabor an. Gibt 'ok', 'full' oder 'noGold' zurück.
+  hireWorker(buildingId) {
+    const result = hireWorker(this.guild, buildingId);
+    if (result === 'ok') {
+      this.emit('changed');
+    }
+    return result;
+  }
+
+  // Entlässt einen Arbeiter. Gibt 'ok' oder 'none' zurück.
+  dismissWorker(buildingId) {
+    const result = dismissWorker(this.guild, buildingId);
+    if (result === 'ok') {
+      this.emit('changed');
+    }
+    return result;
+  }
+
+  // Neue Bestellung für die Schmiede, z.B. { type: 'template', templateId: 'plateHelmet' }.
+  // Gibt 'ok', 'locked', 'invalid' oder 'noGold' (Meisterstück) zurück.
+  setForgeOrder(order) {
+    const result = setForgeOrder(this.guild, order);
+    if (result === 'ok') {
+      this.emit('changed');
+    }
+    return result;
+  }
+
+  // Welchen Trank brauen die Alchemisten? Gibt 'ok' oder 'locked' zurück.
+  setBrewRecipe(recipeId) {
+    const result = setBrewRecipe(this.guild, recipeId);
+    if (result === 'ok') {
+      this.emit('changed');
+    }
+    return result;
   }
 
   // Zeigt die Einschätzung, woran eine Gruppe wohl scheitern würde? (Kartenraum Stufe 3)

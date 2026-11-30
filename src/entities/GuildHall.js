@@ -37,6 +37,18 @@ export class GuildHall {
     return defaultValue;
   }
 
+  // Wirkung eines bestimmten Gebäudes, z.B. getBuildingEffect('forge', 'maxWorkers', 0).
+  // (Nötig, wenn mehrere Gebäude dasselbe Feld haben, z.B. maxWorkers bei Schmiede und Alchemielabor.)
+  // Gibt den Standardwert zurück, wenn das Gebäude nicht steht, das Feld nicht hat oder der Unterhalt fehlt.
+  getBuildingEffect(buildingId, fieldName, defaultValue) {
+    const level = this.getLevel(buildingId);
+    if (!this.upkeepPaid || level === 0) {
+      return defaultValue;
+    }
+    const effects = BUILDINGS[buildingId].levels[level - 1].effects;
+    return fieldName in effects ? effects[fieldName] : defaultValue;
+  }
+
   toSaveData() {
     return {
       levels: this.levels,

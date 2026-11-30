@@ -374,6 +374,36 @@ export const TEXTS_DE = {
   },
 
   // Gildenhalle und Werkstätten (Schmieden, Brauen, Umschmieden)
+  workshop: {
+    title: 'Werkstatt',
+    workers: ({ count, max, wage }) => count + ' / ' + max + ' Arbeiter' + (count > 0 ? ' · Lohn ' + wage + ' Gold/Tag' : ''),
+    dismissInfo: 'Einen Arbeiter entlassen (das Anheuern wird nicht erstattet)',
+    hire: ({ gold }) => '+ Anheuern (' + gold + ' Gold)',
+    hireInfo: ({ wage }) => 'Einmalig, danach ' + wage + ' Gold Lohn pro Tag. Jeder Arbeiter schafft einen Arbeitstag pro Tag.',
+    hired: 'Arbeiter angeheuert! Ab heute Abend wird gearbeitet.',
+    nextItem: ({ done, needed }) => 'Nächstes Item: ' + done + ' / ' + needed + ' Arbeitstage',
+    nextPotion: ({ done, needed }) => 'Nächster Trank: ' + done + ' / ' + needed + ' Arbeitstage',
+    nextMasterwork: ({ done, needed }) => 'Meisterstück: ' + done + ' / ' + needed + ' Arbeitstage',
+    perDay: ({ count }) => '+' + count + ' pro Tag',
+    noWorkers: 'niemand arbeitet',
+    order_random: 'Zufällig für deine Helden',
+    order_template: 'Platz und Rüstungsart wählen',
+    order_class: 'Für eine Klasse',
+    order_masterwork: 'Meisterstück: Set-Teil nach Wahl',
+    fromLevel: ({ level }) => '(ab Stufe ' + level + ')',
+    order: 'Bestellen',
+    ordered: 'Bestellt ✓',
+    orderMasterwork: ({ gold }) => 'Meisterstück bestellen (' + gold + ' Gold)',
+    masterworkInfo: ({ work }) => 'Ein episches Teil eines Klassen-Sets nach Wahl. Braucht ' + work + ' Arbeitstage, danach geht es mit der vorigen Bestellung weiter.',
+    masterworkRunning: 'Ein Meisterstück läuft: Wer jetzt etwas anderes bestellt, verliert das bezahlte Gold und die Arbeit daran.',
+    masterworkOrdered: 'Meisterstück bestellt! Die Schmiede legt los.',
+    orderPlaced: 'Bestellung angenommen',
+    noGold: 'Zu wenig Gold',
+    quality: ({ rarities, level }) => 'Qualität: ' + rarities + ' · Item-Stufe ' + level,
+    qualityMasterwork: ({ level }) => 'Meisterstück: immer Episch · Item-Stufe ' + level,
+    workDays: ({ count }) => count + ' Arbeitstage',
+    inStock: ({ name, count }) => 'In der Vorratskammer: ' + count + ' × ' + name,
+  },
   hall: {
     title: 'Gildenhalle',
     upkeepWarning: 'Der Unterhalt wurde gestern nicht bezahlt. Heute wirkt kein Gebäude.',
@@ -507,6 +537,10 @@ export const TEXTS_DE = {
 
   // Tagesabschluss (DayEndOverlay) und Kampfszene (BattleScene)
   dayEnd: {
+    workshopWages: ({ total }) => 'Löhne der Werkstätten: -' + total + ' Gold',
+    workshopForge: ({ count, names }) => '⚒ Schmiede: ' + count + (count === 1 ? ' Item' : ' Items') + ' hergestellt (' + names + ')',
+    workshopLab: ({ potions }) => '⚗ Alchemielabor: ' + potions,
+    workshopUnpaid: ({ name, wage }) => name + ': Lohn von ' + wage + ' Gold nicht bezahlt, heute wurde nicht gearbeitet',
     veilHint: ({ name, count }) => name + ': ' + count + ' Helden ohne volles Klassen-Set waren geschwächt. Set-Teile gibt es in den Set-Dungeons.',
     modeLabel: 'Szenen:',
     modeHighlights: 'Höhepunkte',

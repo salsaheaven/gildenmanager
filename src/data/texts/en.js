@@ -366,6 +366,36 @@ export const TEXTS_EN = {
   },
 
   // Gildenhalle und Werkstätten (Schmieden, Brauen, Umschmieden)
+  workshop: {
+    title: 'Workshop',
+    workers: ({ count, max, wage }) => count + ' / ' + max + ' workers' + (count > 0 ? ' · wage ' + wage + ' gold/day' : ''),
+    dismissInfo: 'Dismiss a worker (hiring costs are not refunded)',
+    hire: ({ gold }) => '+ Hire (' + gold + ' gold)',
+    hireInfo: ({ wage }) => 'One-time, then ' + wage + ' gold wage per day. Each worker does one work day per day.',
+    hired: 'Worker hired! Work starts tonight.',
+    nextItem: ({ done, needed }) => 'Next item: ' + done + ' / ' + needed + ' work days',
+    nextPotion: ({ done, needed }) => 'Next potion: ' + done + ' / ' + needed + ' work days',
+    nextMasterwork: ({ done, needed }) => 'Masterwork: ' + done + ' / ' + needed + ' work days',
+    perDay: ({ count }) => '+' + count + ' per day',
+    noWorkers: 'nobody is working',
+    order_random: 'Random, for your heroes',
+    order_template: 'Choose slot and armor type',
+    order_class: 'For one class',
+    order_masterwork: 'Masterwork: set piece of your choice',
+    fromLevel: ({ level }) => '(from level ' + level + ')',
+    order: 'Order',
+    ordered: 'Ordered ✓',
+    orderMasterwork: ({ gold }) => 'Order masterwork (' + gold + ' gold)',
+    masterworkInfo: ({ work }) => 'An epic piece of a class set of your choice. Takes ' + work + ' work days, then the previous order continues.',
+    masterworkRunning: 'A masterwork is in progress: ordering something else now loses the paid gold and the work done.',
+    masterworkOrdered: 'Masterwork ordered! The forge gets to work.',
+    orderPlaced: 'Order accepted',
+    noGold: 'Not enough gold',
+    quality: ({ rarities, level }) => 'Quality: ' + rarities + ' · item level ' + level,
+    qualityMasterwork: ({ level }) => 'Masterwork: always epic · item level ' + level,
+    workDays: ({ count }) => count + ' work days',
+    inStock: ({ name, count }) => 'In the storeroom: ' + count + ' × ' + name,
+  },
   hall: {
     title: 'Guild hall',
     upkeepWarning: 'Upkeep was not paid yesterday. No building works today.',
@@ -499,6 +529,10 @@ export const TEXTS_EN = {
 
   // Tagesabschluss (DayEndOverlay) und Kampfszene (BattleScene)
   dayEnd: {
+    workshopWages: ({ total }) => 'Workshop wages: -' + total + ' gold',
+    workshopForge: ({ count, names }) => '⚒ Forge: ' + count + (count === 1 ? ' item' : ' items') + ' made (' + names + ')',
+    workshopLab: ({ potions }) => '⚗ Alchemy lab: ' + potions,
+    workshopUnpaid: ({ name, wage }) => name + ': wage of ' + wage + ' gold not paid, no work today',
     veilHint: ({ name, count }) => name + ': ' + count + ' heroes without their full class set were weakened. Set pieces drop in the set dungeons.',
     modeLabel: 'Scenes:',
     modeHighlights: 'Highlights',
