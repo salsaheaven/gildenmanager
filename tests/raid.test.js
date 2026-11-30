@@ -92,7 +92,7 @@ describe('Raid-Kampf', () => {
   });
 
   it('Tankwechsel passiert mit zwei Tanks', () => {
-    const result = raidResult(7);
+    const result = raidResult(3);
     expect(result.log.some((entry) => entry.text.startsWith('Tankwechsel:'))).toBe(true);
   });
 

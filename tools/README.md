@@ -16,6 +16,8 @@ Faustregel: Unterschiede bis etwa ±4 Prozentpunkte sind Zufall.
 | `resistenzen.mjs` | Was bringen 1–3 Rüstungsteile mit Resistenz gegen die Schadensart eines Dungeons? | `node tools/resistenzen.mjs` |
 | `raid-entschlossenheit.mjs` | Wie schnell kommt ein Raid voran (Wochen-Sperre, bis zum ersten Wipe), ohne und mit Raid-Entschlossenheit? Erster Sieg je Boss, Bosse pro Raid-Tag | `node tools/raid-entschlossenheit.mjs nightThrone 2.5 14 20` (Raid, Set-Teile pro Held, Raid-Tage, Durchläufe) |
 | `kampfdauer.mjs` | Wie lange dauert ein Run in Runden und Minuten (Tempo 1x), mit Zeitraffer und zum Vergleich ohne? | `node tools/kampfdauer.mjs` |
+| `klassen-profil.mjs` | Sind die Kraftpakete in ihrer Rolle die Stärksten? Schaden an der Übungspuppe und Tausch-Test pro Position (eine Klasse nach der anderen in dieselbe Gruppe) | `node tools/klassen-profil.mjs alle 200` (Teil `puppe` oder `tausch`, Position z.B. `support`) |
+| `kraft-gegen-konter.mjs` | Kommt eine Gruppe nur aus Kraftpaketen genauso weit wie Spezialisten oder eine gemischte Gruppe? | `node tools/kraft-gegen-konter.mjs 200` |
 | `heiler-vergleich.mjs` | Wie schlagen sich Priester, Runenwirker und (Nahkampf-)Druide in derselben Gruppe, Dungeon für Dungeon? | `node tools/heiler-vergleich.mjs 300` |
 
 `messhilfen.mjs` enthält die gemeinsamen Bausteine (Testgruppe bauen, auch mit anderer Seltenheit der Ausrüstung, viele Runs messen).

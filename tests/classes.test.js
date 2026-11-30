@@ -36,10 +36,13 @@ describe('Jede Klasse kämpft ohne Fehler', () => {
 
   it('jede Klasse benutzt im Kampf mindestens einen ihrer Skills', () => {
     for (const heroClass of HERO_CLASSES) {
+      // Ein Run mit Trash und dazu ein Bosskampf (der Zeitraffer des Chronomanten wirkt nur im Bosskampf)
       const run = simulateRun({ heroes: groupWith(heroClass.id), dungeonId: 'broodNests', seed: 3, recordLog: true });
+      const bossFight = simulateBattle({ heroes: groupWith(heroClass.id), bossId: 'grimfang', seed: 3, recordLog: true });
+      const logs = run.encounters.map((encounter) => encounter.log).concat([bossFight.log]);
       const used = new Set();
-      for (const encounter of run.encounters) {
-        for (const entry of encounter.log) {
+      for (const log of logs) {
+        for (const entry of log) {
           if (entry.action && entry.action.abilityId) {
             used.add(entry.action.abilityId);
           }
@@ -119,9 +122,9 @@ describe('Besondere Mechaniken', () => {
     expect(ticks[5]).toBeGreaterThan(ticks[0]);
   });
 
-  it('Beschleunigung: ein Held handelt in einer Runde zweimal', () => {
+  it('Zeitraffer: im Bosskampf handeln Helden in einer Runde zweimal', () => {
     const group = createTestGroup(5, 'uncommon', ['warrior', 'priest', 'chronomancer', 'mage', 'rogue']);
-    const result = simulateBattle({ heroes: group, bossId: 'trainingDummy', seed: 1, recordLog: true });
+    const result = simulateBattle({ heroes: group, bossId: 'grimfang', seed: 1, recordLog: true });
     // Pro Runde und Handelndem zählen, wie viele Aktionen es gab
     const actionsPerRound = {};
     for (const entry of result.log) {

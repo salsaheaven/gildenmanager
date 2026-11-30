@@ -12,7 +12,7 @@
 //             'focus' (Diener zuerst, sonst Boss), 'boss', 'allEnemies', 'threeEnemies' (bis zu 3 Gegner),
 //             'strongestMinion' (Diener mit dem meisten Leben), 'self', 'lowestAlly' (verletztester Held),
 //             'bossTarget' (wen der Boss gerade angreift), 'allAllies', 'debuffedAlly' (Held mit Fluch),
-//             'fallenAlly' (ein gefallener Held), 'bestDamageAlly' (stärkster Schadensmacher außer mir),
+//             'fallenAlly' (ein gefallener Held),
 //             'allyWithCooldowns' (Held, dessen Skills am längsten abklingen, außer mir)
 // scaling   = welcher Wert die Stärke bestimmt: 'attack' oder 'magic'
 // power     = Faktor: power 2 bei 15 Magie = etwa 30 Schaden/Heilung
@@ -58,12 +58,12 @@ export const ABILITIES = {
   // ---------- Priester ----------
   streamOfLife: {
     name: 'Strom des Lebens', description: 'Riesige Einzelheilung, kostet viel Mana',
-    type: 'heal', target: 'lowestAlly', scaling: 'magic', power: 3.2,
+    type: 'heal', target: 'lowestAlly', scaling: 'magic', power: 3.8,
     manaCost: 28, cooldown: 2, priority: 1, when: 'allyBadlyHurt', fx: 'holyHeal',
   },
   sparkOfGrace: {
     name: 'Funke der Gnade', description: 'Schnelle, kleinere und günstige Heilung',
-    type: 'heal', target: 'lowestAlly', scaling: 'magic', power: 1.5,
+    type: 'heal', target: 'lowestAlly', scaling: 'magic', power: 1.8,
     manaCost: 9, cooldown: 0, priority: 2, when: 'allyHurt', fx: 'heal',
   },
   silentDevotion: {
@@ -75,12 +75,12 @@ export const ABILITIES = {
   // ---------- Runenwirker ----------
   runeArmor: {
     name: 'Runenpanzer', description: 'Schild, der Schaden vorab abfängt',
-    type: 'shield', target: 'bossTarget', scaling: 'magic', power: 2.6,
+    type: 'shield', target: 'bossTarget', scaling: 'magic', power: 3.2,
     manaCost: 18, cooldown: 2, priority: 1, when: 'targetUnshielded', fx: 'shield',
   },
   glyphCircle: {
     name: 'Glyphenkreis', description: 'Kleine Schilde für die ganze Gruppe',
-    type: 'shield', target: 'allAllies', scaling: 'magic', power: 0.9,
+    type: 'shield', target: 'allAllies', scaling: 'magic', power: 1.15,
     manaCost: 30, cooldown: 4, priority: 0, when: 'groupThreatened', fx: 'shield',
   },
   releasingRune: {
@@ -92,12 +92,12 @@ export const ABILITIES = {
   // ---------- Magier ----------
   emberLance: {
     name: 'Glutlanze', description: 'Hoher Einzelschaden',
-    type: 'damage', target: 'focus', scaling: 'magic', power: 2.0,
+    type: 'damage', target: 'focus', scaling: 'magic', power: 2.7, threat: 0.7,
     manaCost: 10, cooldown: 0, priority: 2, when: 'always', fx: 'fireBolt',
   },
   ashRain: {
     name: 'Aschenregen', description: 'Flächenschaden auf alle Gegner',
-    type: 'damage', target: 'allEnemies', scaling: 'magic', power: 1.1,
+    type: 'damage', target: 'allEnemies', scaling: 'magic', power: 1.3, threat: 0.7,
     manaCost: 22, cooldown: 2, priority: 1, when: 'multipleEnemies', fx: 'fireRain',
   },
   iceWreath: {
@@ -109,7 +109,7 @@ export const ABILITIES = {
   // ---------- Schurke ----------
   shadowStab: {
     name: 'Schattenstich', description: 'Schaden mit hoher Chance auf kritische Treffer',
-    type: 'damage', target: 'focus', scaling: 'attack', power: 1.8, critBonus: 0.3,
+    type: 'damage', target: 'focus', scaling: 'attack', power: 1.5, critBonus: 0.3,
     manaCost: 0, cooldown: 1, priority: 2, when: 'always', fx: 'slash',
   },
   silencingBlow: {
@@ -133,7 +133,7 @@ export const ABILITIES = {
   },
   vowOfRecovery: {
     name: 'Gelübde der Genesung', description: 'Heilt sich selbst stark',
-    type: 'heal', target: 'self', scaling: 'magic', power: 2.5,
+    type: 'heal', target: 'self', scaling: 'magic', power: 3.0,
     manaCost: 14, cooldown: 3, priority: 2, when: 'selfHurt', fx: 'holyHeal',
   },
   oathOfSteadfastness: {
@@ -194,19 +194,19 @@ export const ABILITIES = {
   },
   crescentCut: {
     name: 'Mondsichelschnitt', description: 'Sauberer Schnitt',
-    type: 'damage', target: 'focus', scaling: 'attack', power: 1.4,
+    type: 'damage', target: 'focus', scaling: 'attack', power: 2.3,
     manaCost: 0, cooldown: 1, priority: 2, when: 'always', fx: 'slash',
   },
 
   // ---------- Barbar ----------
   scytheCircle: {
     name: 'Sensenkreis', description: 'Schaden an allen Gegnern',
-    type: 'damage', target: 'allEnemies', scaling: 'attack', power: 0.9,
+    type: 'damage', target: 'allEnemies', scaling: 'attack', power: 1.2,
     manaCost: 0, cooldown: 2, priority: 1, when: 'multipleEnemies', fx: 'slash',
   },
   recklessBlow: {
     name: 'Rücksichtsloser Hieb', description: 'Wuchtiger Einzelschlag',
-    type: 'damage', target: 'focus', scaling: 'attack', power: 1.7,
+    type: 'damage', target: 'focus', scaling: 'attack', power: 2.9,
     manaCost: 0, cooldown: 1, priority: 2, when: 'always', fx: 'shieldBash',
   },
   bloodFrenzy: {
@@ -218,12 +218,12 @@ export const ABILITIES = {
   // ---------- Jäger ----------
   hawkEye: {
     name: 'Falkenauge', description: 'Gezielter Schuss',
-    type: 'damage', target: 'focus', scaling: 'attack', power: 1.5,
+    type: 'damage', target: 'focus', scaling: 'attack', power: 2.8,
     manaCost: 0, cooldown: 1, priority: 3, when: 'always', fx: 'arrow',
   },
   arrowFan: {
     name: 'Pfeilfächer', description: 'Trifft bis zu 3 Gegner',
-    type: 'damage', target: 'threeEnemies', scaling: 'attack', power: 0.9,
+    type: 'damage', target: 'threeEnemies', scaling: 'attack', power: 1.1,
     manaCost: 0, cooldown: 2, priority: 2, when: 'multipleEnemies', fx: 'arrow',
   },
   // Jäger = Unterbrecher aus der Ferne (Spezialist, entschieden 2026-11-30); Abklingzeit wie beim Schurken
@@ -241,17 +241,17 @@ export const ABILITIES = {
   // ---------- Hexenmeister ----------
   corruption: {
     name: 'Verderbnis', description: 'Fluch: Schaden über 12 Runden, wächst jede Runde',
-    type: 'dot', target: 'focus', scaling: 'magic', power: 0.35, duration: 12, growth: 0.25, damageType: 'shadow',
+    type: 'dot', target: 'focus', scaling: 'magic', power: 0.27, duration: 12, growth: 0.25, damageType: 'shadow',
     manaCost: 12, cooldown: 0, priority: 1, when: 'targetWithoutPoison', fx: 'curse',
   },
   soulfire: {
     name: 'Seelenbrand', description: 'Zweiter Fluch: wächst noch schneller',
-    type: 'dot', target: 'focus', scaling: 'magic', power: 0.3, duration: 12, growth: 0.35, damageType: 'fire',
+    type: 'dot', target: 'focus', scaling: 'magic', power: 0.23, duration: 12, growth: 0.35, damageType: 'fire',
     manaCost: 14, cooldown: 0, priority: 2, when: 'targetWithoutPoison', fx: 'curse',
   },
   shadowBolt: {
     name: 'Schattenblitz', description: 'Direkter Schattenschaden',
-    type: 'damage', target: 'focus', scaling: 'magic', power: 1.2, damageType: 'shadow',
+    type: 'damage', target: 'focus', scaling: 'magic', power: 1.0, damageType: 'shadow',
     manaCost: 8, cooldown: 0, priority: 3, when: 'always', fx: 'shadowBolt',
   },
 
@@ -299,12 +299,12 @@ export const ABILITIES = {
   timeLeap: {
     name: 'Zeitsprung', description: 'Beendet alle Abklingzeiten eines Helden',
     type: 'resetCooldowns', target: 'allyWithCooldowns',
-    manaCost: 20, cooldown: 6, priority: 1, when: 'allyOnCooldown', fx: 'manaGlow',
+    manaCost: 20, cooldown: 4, priority: 1, when: 'allyOnCooldown', fx: 'manaGlow',
   },
   haste: {
-    name: 'Beschleunigung', description: 'Der stärkste Schadensmacher handelt 2 Runden lang doppelt',
-    type: 'buff', target: 'bestDamageAlly', effect: 'haste', value: 1, duration: 2,
-    manaCost: 18, cooldown: 5, priority: 2, when: 'always', fx: 'aura',
+    name: 'Zeitraffer', description: 'Im Bosskampf: Die ganze Gruppe handelt 3 Runden lang doppelt',
+    type: 'buff', target: 'allAllies', effect: 'haste', value: 1, duration: 3,
+    manaCost: 30, cooldown: 5, priority: 2, when: 'bossFightBuffMissing', fx: 'aura',
   },
   timeStop: {
     name: 'Zeitstillstand', description: 'Hält den Boss 1 Runde an, wenn er einen Zauber vorbereitet',

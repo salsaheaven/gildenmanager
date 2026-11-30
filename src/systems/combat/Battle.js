@@ -229,28 +229,6 @@ export class Battle {
     return this.heroes.find((hero) => !hero.alive && (!caster || hero.groupIndex === caster.groupIndex)) || null;
   }
 
-  // Der Held mit dem höchsten Angriff bzw. der höchsten Magie unter den Schadensmachern, außer mir selbst
-  // Ein anderer lebender Held mit dieser Rolle ('healer' oder 'tank'), z.B. für "Beschleunigt Heiler"
-  getAllyWithRole(caster, role) {
-    return this.getAlliedHeroes(caster).find((hero) => hero !== caster && getHeroClass(hero.classId).role === role) || null;
-  }
-
-  getBestDamageAlly(caster) {
-    let best = null;
-    let bestValue = 0;
-    for (const hero of this.getAlliedHeroes(caster)) {
-      if (hero === caster || getHeroClass(hero.classId).role !== 'damage') {
-        continue;
-      }
-      const value = Math.max(hero.attack, hero.magic);
-      if (value > bestValue) {
-        best = hero;
-        bestValue = value;
-      }
-    }
-    return best;
-  }
-
   // Der Held, dessen Skills insgesamt am längsten abklingen, außer mir selbst
   getAllyWithCooldowns(caster) {
     let best = null;

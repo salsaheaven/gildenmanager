@@ -72,6 +72,6 @@ export const ABILITIES_EN = {
   chainLightning: { name: 'Chain Lightning', description: 'Jumps to up to 3 enemies' },
   stoneTotem: { name: 'Stone Totem', description: 'Before group damage: everyone takes −20 % damage for 2 rounds' },
   timeLeap: { name: 'Time Leap', description: 'Ends all cooldowns of a hero' },
-  haste: { name: 'Haste', description: 'The strongest damage dealer acts twice for 2 rounds' },
+  haste: { name: 'Time Rush', description: 'In boss fights: the whole group acts twice for 3 rounds' },
   timeStop: { name: 'Time Stop', description: 'Stops the boss for 1 round when it prepares a spell', label: 'Halted' },
 };

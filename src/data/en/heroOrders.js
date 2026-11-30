@@ -122,8 +122,8 @@ export const HERO_ORDERS_EN = {
     stance: { name: 'Stance', options: { balanced: BALANCED,
       sandstorm: { label: 'Sandstorm', pro: '40 % more own damage', contra: 'no Time Leap' },
       keeper: { label: 'Keeper of time', pro: 'Time Leap as soon as someone is waiting', contra: '50 % less own damage' } } },
-    haste: { name: 'Haste', options: { balanced: BALANCED,
-      healer: { label: 'Hastes healer', pro: 'the healer acts twice: more healing', contra: 'no double damage dealer' },
-      tank: { label: 'Hastes tank', pro: 'the tank acts twice: holds aggro more safely', contra: 'no double damage dealer' } } },
+    haste: { name: 'Time Rush', options: { balanced: BALANCED,
+      opener: { label: 'At once', pro: 'Time Rush right at the start of every fight, also against trash', contra: '30 % higher mana cost for all his skills' },
+      emergency: { label: 'When in need', pro: 'only once the group is hurt in a boss fight, then 4 rounds longer', contra: 'less damage early on, Time Rush comes late or not at all'} } },
   },
 };

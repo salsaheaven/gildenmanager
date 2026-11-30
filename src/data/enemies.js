@@ -31,6 +31,8 @@
 //   damageType    = Schadensart (siehe damageTypes.js), ohne Angabe 'physical'
 //   castTime      = 1: wird eine Runde vorher angekündigt ("bereitet vor"), 0: sofort
 //   interruptible = können Schurke und Jäger den Zauber unterbrechen?
+//                   (seit 2026-11-30 so stark, dass eine Gruppe ohne Unterbrecher ihn mit viel Heilung und Schaden
+//                    überstehen kann: teuer, aber nicht aussichtslos; gemessen mit tools/kraft-gegen-konter.mjs)
 //   duration      = Dauer des Fluchs in Runden
 //   minion, count = welche und wie viele Diener
 //   hint          = Tipp für den Spieler, wie man die Mechanik kontert
@@ -82,7 +84,7 @@ export const BOSSES = [
     mechanics: [
       {
         type: 'groupCast', name: 'Schattenwoge', damageType: 'shadow',
-        firstAt: 3, every: 4, power: 2.3, castTime: 1, interruptible: true, fx: 'shadowWave',
+        firstAt: 3, every: 4, power: 0.85, castTime: 1, interruptible: true, fx: 'shadowWave',
         hint: 'Schurke (Stummschlag) oder Jäger (Störpfeil) unterbrechen die Woge.',
       },
       {
@@ -249,7 +251,7 @@ export const BOSSES = [
     mechanics: [
       {
         type: 'groupCast', name: 'Feuersturm', damageType: 'fire',
-        firstAt: 3, every: 5, power: 2.2, castTime: 1, interruptible: true, fx: 'fireRain',
+        firstAt: 3, every: 5, power: 1.45, castTime: 1, interruptible: true, fx: 'fireRain',
         hint: 'Schurke oder Jäger unterbrechen den Feuersturm. Feuerresistenz auf allen hilft.',
       },
       {
@@ -390,7 +392,7 @@ export const BOSSES = [
     mechanics: [
       {
         type: 'groupCast', name: 'Arkane Flut', damageType: 'shadow',
-        firstAt: 3, every: 5, power: 2.0, castTime: 1, interruptible: true, fx: 'shadowWave',
+        firstAt: 3, every: 5, power: 1.35, castTime: 1, interruptible: true, fx: 'shadowWave',
         hint: 'Schurke oder Jäger unterbrechen die Arkane Flut. Schattenresistenz hilft.',
       },
       {

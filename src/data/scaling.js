@@ -27,7 +27,7 @@ export const SCALING = {
   // Per Simulation (tools/zielwerte.mjs) auf die Zielwerte aus KONZEPT.md ("Schwierigkeit") eingestellt:
   // Stufe des Dungeons mit Ausrüstung aus dem vorigen Dungeon ~85 %, eine Stufe darunter ~50 %.
   // Vorsicht: Schon kleine Änderungen verschieben die Siegchancen stark.
-  enemyHealthPerLevel: 0.6,
+  enemyHealthPerLevel: 0.65,
   enemyAttackPerLevel: 0.28,
   enemyDefensePerLevel: 0.1,
 

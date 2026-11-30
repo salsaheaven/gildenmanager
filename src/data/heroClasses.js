@@ -120,7 +120,7 @@ export const HERO_CLASSES = [
     armorType: 'plate',
     usefulStats: ['magic', 'mana', 'defense', 'health'],
     baseStats: { health: 115, mana: 80, attack: 4, magic: 9, defense: 11 },
-    growth: { health: 11, mana: 8, attack: 0, magic: 2, defense: 2 },
+    growth: { health: 13, mana: 8, attack: 0, magic: 2, defense: 2.4 },
     abilities: ['lightbreaker', 'vowOfRecovery', 'oathOfSteadfastness', 'divineShield'],
     basicAttack: { name: 'Hammerschlag', scaling: 'magic', power: 0.8, threat: 6, fx: 'shieldBash' },
   },
@@ -135,7 +135,7 @@ export const HERO_CLASSES = [
     armorType: 'leather',
     usefulStats: ['attack', 'defense', 'health'],
     baseStats: { health: 105, mana: 0, attack: 11, magic: 0, defense: 7 },
-    growth: { health: 10, mana: 0, attack: 2.5, magic: 0, defense: 1.2 },
+    growth: { health: 11.5, mana: 0, attack: 2.5, magic: 0, defense: 1.6 },
     abilities: ['whirlKick', 'palmStrike', 'flowingGuard'],
     basicAttack: { name: 'Faustschlag', scaling: 'attack', power: 1.0, threat: 3, fx: 'shieldBash' },
     passive: {
@@ -196,7 +196,7 @@ export const HERO_CLASSES = [
     baseStats: { health: 110, mana: 0, attack: 13, magic: 0, defense: 4 },
     growth: { health: 11, mana: 0, attack: 3, magic: 0, defense: 0.8 },
     abilities: ['scytheCircle', 'recklessBlow', 'bloodFrenzy'],
-    basicAttack: { name: 'Axthieb', scaling: 'attack', power: 1.0, fx: 'slash' },
+    basicAttack: { name: 'Axthieb', scaling: 'attack', power: 1.3, fx: 'slash' },
     passive: {
       name: 'Wundenzorn',
       description: 'Macht mehr Schaden, je weniger Leben er hat (bis zu doppelt so viel).',

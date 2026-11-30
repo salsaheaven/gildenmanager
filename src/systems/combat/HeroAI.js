@@ -159,6 +159,13 @@ function isConditionMet(battle, hero, condition, ability, abilityId) {
       return groupHitComing || battle.getAverageHeroHpPercent(hero) < healThreshold;
     }
 
+    // Wie groupThreatened, aber nur im Bosskampf und nur, wenn der Buff noch fehlt
+    // (Zeitraffer "Bei Not": nicht schon im Trash verbrauchen)
+    case 'bossFightThreatened': {
+      const buffMissing = battle.getAlliedHeroes(hero).some((ally) => !ally.hasBuff(abilityId));
+      const threatened = isGroupHitComing(battle, hero, casting) || battle.getAverageHeroHpPercent(hero) < healThreshold;
+      return enemiesThere && battle.boss !== null && buffMissing && threatened;
+    }
     // Nur wenn Gruppenschaden angekündigt ist
     case 'groupHitIncoming':
       return isGroupHitComing(battle, hero, casting);

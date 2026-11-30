@@ -168,6 +168,26 @@ function describeCounters(hero) {
   return getHeroCounters(hero).map((counterId) => COUNTERS.find((counter) => counter.id === counterId).name).join(', ');
 }
 
+// Kasten oben, kurz: "2 Gruppen frei"; was für die nächste fehlt, steht in der Info-Blase
+export function createGroupCounter(game) {
+  const result = game.countPossibleGroups();
+  const missingParts = [];
+  for (const positionId in GROUP_RULES.required) {
+    if (result.missing[positionId]) {
+      missingParts.push(result.missing[positionId] + ' ' + getPositionName(positionId));
+    }
+  }
+  if (result.missing.any) {
+    missingParts.push(t('heroes.moreHeroes', { count: result.missing.any }));
+  }
+  const text = t('heroes.groupsFree', { count: result.groups });
+  const chip = createIconChip('iconHero', text + t('heroes.forGroup', { number: result.groups + 1, missing: missingParts.join(', ') }),
+    t('heroes.groupCountInfo'),
+    result.groups > 0 ? 'ok' : 'missing');
+  chip.classList.add('group-count-line');
+  return chip;
+}
+
 // Eine Kachel: Bild, Vorname, Level und kleine Zeichen
 function createHeroTile(game, hero, options) {
   const tile = document.createElement('button');

@@ -146,17 +146,8 @@ function getTargets(battle, caster, abilityId, ability) {
     case 'fallenAlly':
       // Das einzige Ziel, das tot sein darf (Wiederbelebung)
       return [battle.getFallenAlly(caster)].filter((target) => target !== null);
-    case 'bestDamageAlly':
-      targets = [battle.getBestDamageAlly(caster)];
-      break;
     case 'allyWithCooldowns':
       targets = [battle.getAllyWithCooldowns(caster)];
-      break;
-    case 'healerAlly':
-      targets = [battle.getAllyWithRole(caster, 'healer')];
-      break;
-    case 'tankAlly':
-      targets = [battle.getAllyWithRole(caster, 'tank')];
       break;
     default:
       throw new Error('Unbekanntes Skill-Ziel: ' + target);

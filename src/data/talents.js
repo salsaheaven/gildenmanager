@@ -333,7 +333,7 @@ export const TALENTS = {
 
   chronomancer: [
     [
-      { id: 'chrStretch', name: 'Zeitdehnung', description: 'Beschleunigung hält 1 Runde länger',
+      { id: 'chrStretch', name: 'Zeitdehnung', description: 'Zeitraffer hält 1 Runde länger',
         effects: { abilityDuration: { haste: 1 } } },
       { id: 'chrSandgrain', name: 'Sandkorn', description: '−20 % Mana-Kosten',
         effects: { manaCost: -0.2 } },

@@ -85,7 +85,7 @@ export const TALENTS_EN = {
     2: { shaAncestor: { name: 'Ancestral Spirit', description: GROUP_DAMAGE }, shaStoneskin: { name: 'Stoneskin', description: GROUP_PROTECTION } },
   },
   chronomancer: {
-    0: { chrStretch: { name: 'Time Stretch', description: 'Haste lasts 1 round longer' }, chrSandgrain: { name: 'Grain of Sand', description: '−20 % mana costs' } },
+    0: { chrStretch: { name: 'Time Stretch', description: 'Time Rush lasts 1 round longer' }, chrSandgrain: { name: 'Grain of Sand', description: '−20 % mana costs' } },
     1: { chrTimeTrap: { name: 'Time Trap', description: 'Time Stop lasts 1 round longer' }, chrTimeShield: { name: 'Time Shield', description: '+20 % health' } },
     2: { chrTimeless: { name: 'Timeless Group', description: GROUP_DAMAGE }, chrRewind: { name: 'Rewind', description: LAST_STAND } },
   },
