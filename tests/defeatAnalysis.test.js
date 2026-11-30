@@ -95,8 +95,8 @@ describe('Klassen-Tipps ("Helfen würde")', () => {
   it('nennt für Mechaniken mit Konter die Klassen aus der Konter-Tabelle', async () => {
     const { getClassTip, getAreaDamageClassIds } = await import('../src/systems/ClassTips.js');
     expect(getClassTip({ type: 'mechanic', mechanicType: 'groupCast', interruptible: true }))
-      .toBe('Unterbrechen: Schurke (per Talent auch Jäger, Magier)');
-    expect(getClassTip({ type: 'mechanic', mechanicType: 'shell' })).toContain('Panzer brechen: Samurai, Barbar, Mönch');
+      .toBe('Unterbrechen: Schurke, Jäger');
+    expect(getClassTip({ type: 'mechanic', mechanicType: 'shell' })).toContain('Panzer brechen: Samurai, Mönch');
     expect(getClassTip({ type: 'mechanic', mechanicType: 'frenzy' })).toContain('Wutanfall dämpfen');
     expect(getAreaDamageClassIds()).toContain('mage');
     expect(getClassTip({ type: 'minion' })).toContain('Magier');

@@ -20,9 +20,9 @@
 //                   'curse'      (Fluch: Schaden über Zeit auf einen zufälligen Helden)
 //                   'groupStrike' (nur Raid: trifft eine ganze Raid-Gruppe, siehe raidBosses.js)
 //                   'shell'      (Panzer: der Boss nimmt duration Runden lang damageReduction weniger Schaden;
-//                                 Samurai, Barbar und Mönch brechen ihn, siehe data/counters.js)
+//                                 Samurai und Mönch brechen ihn, siehe data/counters.js)
 //                   'frenzy'     (Wutanfall: der Boss macht duration Runden lang damageBonus mehr Schaden;
-//                                 Barde, Chronomant und Hexenmeister dämpfen ihn)
+//                                 Barde und Hexenmeister dämpfen ihn)
 //   breakPoints   = Panzer/Wutanfall: so viele Konter-Punkte braucht es, um ihn zu beenden (siehe COUNTER_POINTS)
 //   name          = Anzeigename
 //   firstAt       = in welcher Runde zum ersten Mal
@@ -30,7 +30,7 @@
 //   power         = Faktor auf den Angriff des Bosses
 //   damageType    = Schadensart (siehe damageTypes.js), ohne Angabe 'physical'
 //   castTime      = 1: wird eine Runde vorher angekündigt ("bereitet vor"), 0: sofort
-//   interruptible = kann ein Schurke den Zauber unterbrechen?
+//   interruptible = können Schurke und Jäger den Zauber unterbrechen?
 //   duration      = Dauer des Fluchs in Runden
 //   minion, count = welche und wie viele Diener
 //   hint          = Tipp für den Spieler, wie man die Mechanik kontert
@@ -83,12 +83,12 @@ export const BOSSES = [
       {
         type: 'groupCast', name: 'Schattenwoge', damageType: 'shadow',
         firstAt: 3, every: 4, power: 2.3, castTime: 1, interruptible: true, fx: 'shadowWave',
-        hint: 'Ein Schurke kann die Woge mit Stummschlag unterbrechen.',
+        hint: 'Schurke (Stummschlag) oder Jäger (Störpfeil) unterbrechen die Woge.',
       },
       {
         type: 'curse', name: 'Fluch der Fäulnis', damageType: 'shadow',
         firstAt: 5, every: 6, power: 0.5, duration: 6, castTime: 0, fx: 'curse',
-        hint: 'Der Runenwirker entfernt Flüche mit der Lösungsrune.',
+        hint: 'Runenwirker oder Schamane lösen den Fluch.',
       },
     ],
   },
@@ -114,7 +114,7 @@ export const BOSSES = [
       {
         type: 'shell', name: 'Chitinpanzer',
         firstAt: 4, every: 8, duration: 4, damageReduction: 0.75, breakPoints: 2, castTime: 0, fx: 'aura',
-        hint: 'Samurai, Barbar oder Mönch brechen den Panzer mit ihren Treffern. Ohne sie dauert der Kampf viel länger (Raserei).',
+        hint: 'Samurai oder Mönch brechen den Panzer mit ihren Treffern. Ohne sie dauert der Kampf viel länger (Raserei).',
       },
     ],
   },
@@ -141,7 +141,7 @@ export const BOSSES = [
       {
         type: 'frenzy', name: 'Frostzorn',
         firstAt: 6, every: 8, duration: 3, damageBonus: 0.8, breakPoints: 2, castTime: 0, fx: 'aura',
-        hint: 'Barde, Chronomant oder Hexenmeister dämpfen den Zorn. Sonst schlägt Hrimgar drei Runden lang viel härter zu.',
+        hint: 'Barde oder Hexenmeister dämpfen den Zorn. Sonst schlägt Hrimgar drei Runden lang viel härter zu.',
       },
     ],
   },
@@ -158,7 +158,7 @@ export const BOSSES = [
       {
         type: 'curse', name: 'Sumpffieber', damageType: 'water',
         firstAt: 2, every: 3, power: 0.45, duration: 8, castTime: 0, fx: 'curse',
-        hint: 'Ständige Flüche: Heilung über Zeit (Druide) oder die Lösungsrune (Runenwirker) halten die Gruppe am Leben.',
+        hint: 'Ständige Flüche: Heilung über Zeit (Druide) oder Fluch-Löser (Runenwirker, Schamane) halten die Gruppe am Leben.',
       },
       {
         type: 'curse', name: 'Fluch der Kröte', damageType: 'shadow',
@@ -206,7 +206,7 @@ export const BOSSES = [
       {
         type: 'shell', name: 'Sonnenschild',
         firstAt: 3, every: 6, duration: 4, damageReduction: 0.75, breakPoints: 2, castTime: 0, fx: 'aura',
-        hint: 'Samurai, Barbar oder Mönch brechen den Schild. Bei der frühen Raserei zählt jede Runde.',
+        hint: 'Samurai oder Mönch brechen den Schild. Bei der frühen Raserei zählt jede Runde.',
       },
       {
         type: 'summon', name: 'Akolythen rufen',
@@ -250,12 +250,12 @@ export const BOSSES = [
       {
         type: 'groupCast', name: 'Feuersturm', damageType: 'fire',
         firstAt: 3, every: 5, power: 2.2, castTime: 1, interruptible: true, fx: 'fireRain',
-        hint: 'Ein Schurke kann den Feuersturm unterbrechen. Feuerresistenz auf allen hilft.',
+        hint: 'Schurke oder Jäger unterbrechen den Feuersturm. Feuerresistenz auf allen hilft.',
       },
       {
         type: 'curse', name: 'Drachenbrand', damageType: 'fire',
         firstAt: 5, every: 6, power: 0.6, duration: 5, castTime: 0, fx: 'curse',
-        hint: 'Der Runenwirker löscht den Drachenbrand mit der Lösungsrune.',
+        hint: 'Runenwirker oder Schamane löschen den Drachenbrand.',
       },
       {
         type: 'summon', name: 'Brut wecken',
@@ -306,7 +306,7 @@ export const BOSSES = [
       {
         type: 'curse', name: 'Dornengift', damageType: 'acid',
         firstAt: 5, every: 6, power: 0.5, duration: 5, castTime: 0, fx: 'curse',
-        hint: 'Der Runenwirker löst das Gift mit der Lösungsrune. Säureresistenz hilft.',
+        hint: 'Runenwirker oder Schamane lösen das Gift. Säureresistenz hilft.',
       },
     ],
   },
@@ -368,7 +368,7 @@ export const BOSSES = [
       {
         type: 'frenzy', name: 'Urzorn',
         firstAt: 4, every: 7, duration: 3, damageBonus: 0.8, breakPoints: 2, castTime: 0, fx: 'aura',
-        hint: 'Barde, Chronomant oder Hexenmeister dämpfen den Urzorn.',
+        hint: 'Barde oder Hexenmeister dämpfen den Urzorn.',
       },
       {
         type: 'summon', name: 'Rudel rufen',
@@ -391,12 +391,12 @@ export const BOSSES = [
       {
         type: 'groupCast', name: 'Arkane Flut', damageType: 'shadow',
         firstAt: 3, every: 5, power: 2.0, castTime: 1, interruptible: true, fx: 'shadowWave',
-        hint: 'Ein Schurke kann die Arkane Flut unterbrechen. Schattenresistenz hilft.',
+        hint: 'Schurke oder Jäger unterbrechen die Arkane Flut. Schattenresistenz hilft.',
       },
       {
         type: 'curse', name: 'Vergessen', damageType: 'shadow',
         firstAt: 5, every: 5, power: 0.6, duration: 5, castTime: 0, fx: 'curse',
-        hint: 'Der Runenwirker löst den Fluch mit der Lösungsrune.',
+        hint: 'Runenwirker oder Schamane lösen den Fluch.',
       },
     ],
   },

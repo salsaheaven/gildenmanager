@@ -72,7 +72,7 @@ function healOnHit(battle, caster, damage) {
     { hits: [target.describeHit(healed, 'heal')] });
 }
 
-// Panzer brechen (Mechanik 'shell'): Treffer von Samurai, Barbar, Mönch (oder mit Konter-Talent) ziehen Punkte ab.
+// Panzer brechen (Mechanik 'shell'): Treffer der Spezialisten (Samurai, Mönch; siehe data/counters.js) ziehen Punkte ab.
 // Sind keine Punkte mehr übrig, ist der Panzer weg (siehe data/counters.js, COUNTER_POINTS).
 function breakShell(battle, caster, target) {
   if (!target.alive) {
@@ -239,31 +239,6 @@ export function useAbility(battle, caster, abilityId, baseAbility) {
       break;
     default:
       throw new Error('Unbekannter Skill-Typ: ' + ability.type);
-  }
-  applyTalentExtras(battle, caster, abilityId, ability, targets);
-}
-
-// Zusätzliche Wirkungen, die ein Talent einem Skill gibt (siehe "Konter verteilen" in KONZEPT.md):
-//   abilityInterrupts = unterbricht einen unterbrechbaren Boss-Zauber
-//   abilityCleanses   = löst Flüche von den Zielen
-//   abilityShield     = gibt den Zielen einen Schild
-function applyTalentExtras(battle, caster, abilityId, ability, targets) {
-  const settings = caster.orderSettings;
-  if (settings.abilityInterrupts[abilityId]) {
-    interruptCasting(battle, caster, ability.name);
-  }
-  if (settings.abilityCleanses[abilityId]) {
-    for (const target of targets) {
-      if (target.hasDebuff && target.hasDebuff()) {
-        target.effects = target.effects.filter((effect) => !effect.isDebuff);
-        battle.addLog(t('combat.cleansed', { caster: caster.name, ability: ability.name, target: target.name }), 'shield',
-          { labels: [{ targetId: target.id, text: t('combat.cleansedLabel') }] });
-      }
-    }
-  }
-  const shieldPower = settings.abilityShield[abilityId] || 0;
-  if (shieldPower > 0) {
-    applyShield(battle, caster, { name: ability.name, scaling: 'magic' }, shieldPower, targets);
   }
 }
 

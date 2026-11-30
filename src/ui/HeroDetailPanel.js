@@ -23,8 +23,8 @@ import { renderOrders } from './OrdersPanel.js';
 import { applyUpgradeGlow } from './UpgradeControls.js';
 import { createHeroSetView } from './SetInfo.js';
 import { createLockBadge } from './LockButton.js';
-import { createIconChip, POSITION_ICONS, COUNTER_ICONS } from './UiIcons.js';
-import { getHeroCounters } from '../systems/HeroCounters.js';
+import { createIconChip, POSITION_ICONS, COUNTER_ICONS, POWER_ICON } from './UiIcons.js';
+import { getHeroCounters, isPowerClass } from '../systems/HeroCounters.js';
 import { getCounter } from '../data/counters.js';
 import { createInfoIcon } from './InfoTip.js';
 import { getPositionId, getPositionName } from '../data/groupRules.js';
@@ -118,13 +118,13 @@ export class HeroDetailPanel {
     // Klasse mit Positions-Symbol; Rolle und Reihe stehen in der Info-Blase
     this.root.querySelector('.detail-hero-class').appendChild(createIconChip(POSITION_ICONS[getPositionId(heroClass)], heroClass.name,
       t('heroes.classInfo', { className: heroClass.name, role: ROLE_NAMES[heroClass.role], row: ROW_NAMES[heroClass.row], position: getPositionName(getPositionId(heroClass)) })));
-    // Sonderfähigkeiten (Konter) mit Namen: grün = kann er, blass = per Talent lernbar (systems/HeroCounters.js)
-    const sourceTexts = { class: t('heroes.counterClass'), talent: t('heroes.counterTalent'), learnable: t('heroes.counterLearnable') };
-    for (const entry of getHeroCounters(hero)) {
-      const chip = createIconChip(COUNTER_ICONS[entry.counterId], getCounter(entry.counterId).name,
-        sourceTexts[entry.source], entry.source === 'learnable' ? '' : 'ok');
-      chip.classList.add('counter-' + entry.source);
-      this.root.querySelector('.detail-hero-counters').appendChild(chip);
+    // Stärke der Klasse mit Namen: Konter eines Spezialisten bzw. ⚡ Kraftpaket (systems/HeroCounters.js)
+    const strengthBox = this.root.querySelector('.detail-hero-counters');
+    for (const counterId of getHeroCounters(hero)) {
+      strengthBox.appendChild(createIconChip(COUNTER_ICONS[counterId], getCounter(counterId).name, t('heroes.counterInfo'), 'ok'));
+    }
+    if (isPowerClass(hero.classId)) {
+      strengthBox.appendChild(createIconChip(POWER_ICON, heroClass.strength, t('heroes.powerClassInfo'), 'ok'));
     }
     this.root.querySelector('.equipment-head h3').appendChild(createInfoIcon(
       t('heroes.slotsInfo')));

@@ -39,12 +39,9 @@ export function getNeededCounterIds(guild, dungeonId) {
   return needed;
 }
 
-// Kann dieser Held den Konter? (fest über seine Klasse oder über ein gewähltes Konter-Talent)
+// Kann dieser Held den Konter? (nur Spezialisten, fest über ihre Klasse; siehe data/counters.js)
 export function heroProvidesCounter(hero, counter) {
-  if (counter.classIds.includes(hero.classId)) {
-    return true;
-  }
-  return counter.talents.some((entry) => entry.classId === hero.classId && hero.talentIds.includes(entry.talentId));
+  return counter.classIds.includes(hero.classId);
 }
 
 // Bessere Helden zuerst: höheres Level, dann höherer Ausrüstungswert

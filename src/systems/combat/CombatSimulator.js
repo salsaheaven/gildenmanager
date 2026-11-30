@@ -327,7 +327,7 @@ export function runEncounter(heroes, encounter, random, recordLog, retreatOption
 
 function takeHeroTurn(battle, hero) {
   warnIfOutOfMana(battle, hero);
-  // Wutanfall des Bosses (Mechanik 'frenzy'): Barde, Chronomant, Hexenmeister (oder mit Konter-Talent)
+  // Wutanfall des Bosses (Mechanik 'frenzy'): Spezialisten (Barde, Hexenmeister; siehe data/counters.js)
   // nutzen ihren Zug, um ihn zu dämpfen
   if (calmFrenzy(battle, hero)) {
     return;

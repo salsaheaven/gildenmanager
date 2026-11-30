@@ -95,7 +95,7 @@ describe('Talente wählen', () => {
     expect(epic.chooseTalent('warShieldMaster')).toBe(true);
     expect(epic.chooseTalent('warBladeMaster')).toBe(true);
     expect(epic.chooseTalent('warUnbending')).toBe(true);
-    expect(epic.chooseTalent('warShellBreaker')).toBe(false);
+    expect(epic.chooseTalent('warVigilance')).toBe(false);
 
     const legendary = heroOf('warrior', 30, 'legendary');
     expect(legendary.getFreeTalentPicks()).toBe(5);

@@ -17,14 +17,8 @@
 //   cheatDeath      = true: einmal pro Kampf überlebt der Held einen tödlichen Treffer mit 1 Leben
 //   groupAura       = { damageDone, damageTaken } wirkt auf die ganze Gruppe (auch auf ihn selbst).
 //                     Dasselbe Talent zählt in einer Gruppe nur einmal (zwei Krieger = nicht doppelt).
-//   abilityInterrupts = { skill-id: true } der Skill unterbricht zusätzlich einen unterbrechbaren Boss-Zauber
-//   abilityCleanses   = { skill-id: true } der Skill löst zusätzlich Flüche von seinen Zielen
-//   abilityShield     = { skill-id: Stärke } der Skill gibt seinen Zielen zusätzlich einen Schild
 //   (abilityDuration darf auch negativ sein: Der Skill hält dann kürzer, mindestens 1 Runde.)
-// Konter-Talente (Unterbrechen, Fluch lösen, großen Schlag abfangen) machen eine zweite Klasse zum Ersatz
-// für den Spezialisten. Sie kosten etwas: Der Skill wird dafür umgebaut und fehlt für seinen alten Zweck
-// (siehe "Konter verteilen" in KONZEPT.md). Sie stehen in Reihe 1, damit es sie schon ab Level 5 gibt
-// (ab der Kapelle braucht man Unterbrechen).
+// Konter gibt es seit 2026-11-30 nur noch über die Klasse (Spezialisten, siehe data/counters.js), nicht über Talente.
 // Zahlen grob gesetzt, gebalanced wird am Ende.
 // ============================================================
 
@@ -50,8 +44,8 @@ export const TALENTS = {
     [
       { id: 'warUnbending', name: 'Unbeugsam', description: '+20 % Leben',
         effects: { statBonus: { health: 0.2 } } },
-      { id: 'warShellBreaker', name: 'Schildbrecher', description: 'Konter: Seine Treffer brechen den Panzer eines Bosses (schwächer als Samurai, Barbar und Mönch)',
-        effects: { counterPoints: { breakShell: 1 } } },
+      { id: 'warVigilance', name: 'Wachsamkeit', description: 'Herausforderungsruf hält 1 Runde länger',
+        effects: { abilityDuration: { challengingShout: 1 } } },
     ],
     [
       { id: 'warLastStand', name: 'Letztes Gefecht', description: 'Einmal pro Kampf überlebt er einen tödlichen Treffer mit 1 Leben',
@@ -65,14 +59,14 @@ export const TALENTS = {
     [
       { id: 'palLightStrike', name: 'Lichtschlag', description: 'Lichtbrecher +25 %',
         effects: { abilityPower: { lightbreaker: 0.25 } } },
-      { id: 'palGuardianShield', name: 'Schutzherr', description: 'Konter: Gottesschild schützt den, den ein großer Schlag treffen soll (statt nur sich selbst)',
-        effects: { abilityTarget: { divineShield: 'bossTarget' }, abilityWhen: { divineShield: 'busterIncoming' } } },
+      { id: 'palHolyBulwark', name: 'Heiliger Wall', description: '+15 % Rüstung',
+        effects: { statBonus: { defense: 0.15 } } },
     ],
     [
       { id: 'palRecovery', name: 'Genesung', description: 'Gelübde der Genesung heilt 30 % mehr',
         effects: { abilityPower: { vowOfRecovery: 0.3 } } },
-      { id: 'palShellBreaker', name: 'Lichthammer', description: 'Konter: Seine Treffer brechen den Panzer eines Bosses (schwächer als Samurai, Barbar und Mönch)',
-        effects: { counterPoints: { breakShell: 1 } } },
+      { id: 'palFaithWall', name: 'Glaubensmauer', description: '−10 % erlittener Schaden',
+        effects: { damageTaken: -0.1 } },
     ],
     [
       { id: 'palDevotionAura', name: 'Aura der Hingabe', description: 'Die ganze Gruppe nimmt −5 % Schaden',
@@ -108,8 +102,8 @@ export const TALENTS = {
     [
       { id: 'priDevout', name: 'Andächtig', description: 'Stille Andacht gibt 50 % mehr Mana',
         effects: { abilityPower: { silentDevotion: 0.5 } } },
-      { id: 'priPurifyingSpark', name: 'Läuternder Funke', description: 'Konter: Funke der Gnade löst Flüche, wird dafür aber nur noch auf Verfluchte gezaubert',
-        effects: { abilityTarget: { sparkOfGrace: 'debuffedAlly' }, abilityWhen: { sparkOfGrace: 'allyDebuffed' }, abilityCleanses: { sparkOfGrace: true } } },
+      { id: 'priPrayerChain', name: 'Gebetskette', description: 'Funke der Gnade heilt 25 % mehr',
+        effects: { abilityPower: { sparkOfGrace: 0.25 } } },
     ],
     [
       { id: 'priStreamOfGrace', name: 'Strom der Gnade', description: 'Strom des Lebens heilt 30 % mehr',
@@ -150,14 +144,14 @@ export const TALENTS = {
     [
       { id: 'druThickMoss', name: 'Dichtes Moos', description: 'Moosmantel heilt 25 % mehr',
         effects: { abilityPower: { mossMantle: 0.25 } } },
-      { id: 'druBarkskin', name: 'Borkenhaut', description: 'Konter: Moosmantel fängt einen großen Schlag mit einem Schild ab, wird dafür nur noch davor gezaubert',
-        effects: { abilityTarget: { mossMantle: 'bossTarget' }, abilityWhen: { mossMantle: 'busterIncoming' }, abilityShield: { mossMantle: 2.0 } } },
+      { id: 'druBark', name: 'Rindenhaut', description: '−10 % erlittener Schaden (er steht vorne)',
+        effects: { damageTaken: -0.1 } },
     ],
     [
       { id: 'druWideGrove', name: 'Weiter Hain', description: 'Hainsegen heilt 25 % mehr',
         effects: { abilityPower: { groveBlessing: 0.25 } } },
-      { id: 'druSoothe', name: 'Besänftigen', description: 'Konter: Dämpft den Wutanfall eines Bosses (kostet seinen Zug, schwächer als Barde, Chronomant und Hexenmeister)',
-        effects: { counterPoints: { calm: 1 } } },
+      { id: 'druSap', name: 'Lebenssaft', description: '+10 % Heilung',
+        effects: { healingDone: 0.1 } },
     ],
     [
       { id: 'druDeepRoots', name: 'Tiefe Wurzeln', description: 'Ruf der Wurzeln holt Gefallene mit doppelt so viel Leben zurück',
@@ -172,8 +166,8 @@ export const TALENTS = {
     [
       { id: 'magEmber', name: 'Glut', description: 'Glutlanze +20 %',
         effects: { abilityPower: { emberLance: 0.2 } } },
-      { id: 'magCounterIce', name: 'Bannendes Eis', description: 'Konter: Eiskranz unterbricht Zauber (lange Abklingzeit), wird dafür nur noch gegen unterbrechbare Zauber eingesetzt',
-        effects: { abilityWhen: { iceWreath: 'bossCastingInterruptible' }, abilityInterrupts: { iceWreath: true } } },
+      { id: 'magFrostRing', name: 'Frostring', description: 'Eiskranz hält 1 Runde länger',
+        effects: { abilityDuration: { iceWreath: 1 } } },
     ],
     [
       { id: 'magAsh', name: 'Asche', description: 'Aschenregen +25 %',
@@ -256,8 +250,8 @@ export const TALENTS = {
     [
       { id: 'hunEagleEye', name: 'Adlerblick', description: 'Falkenauge +25 %',
         effects: { abilityPower: { hawkEye: 0.25 } } },
-      { id: 'hunInterruptNet', name: 'Netzwurf', description: 'Konter: Fangnetz trifft den Boss und unterbricht seinen Zauber, fängt dafür keine Diener mehr',
-        effects: { abilityTarget: { snareNet: 'boss' }, abilityWhen: { snareNet: 'bossCastingInterruptible' }, abilityDuration: { snareNet: -2 }, abilityInterrupts: { snareNet: true } } },
+      { id: 'hunWideNet', name: 'Weites Netz', description: 'Fangnetz hält 2 Runden länger',
+        effects: { abilityDuration: { snareNet: 2 } } },
     ],
     [
       { id: 'hunArrowHail', name: 'Pfeilhagel', description: 'Pfeilfächer +30 %',
@@ -320,14 +314,14 @@ export const TALENTS = {
     [
       { id: 'shaThunder', name: 'Gewitter', description: 'Kettenblitz +30 %',
         effects: { abilityPower: { chainLightning: 0.3 } } },
-      { id: 'shaCleansingTotem', name: 'Reinigender Pfahl', description: 'Konter: Felsenpfahl löst Flüche der ganzen Gruppe, wird dafür bei Flüchen statt vor Gruppenschaden gesetzt',
-        effects: { abilityWhen: { stoneTotem: 'allyDebuffed' }, abilityCleanses: { stoneTotem: true } } },
+      { id: 'shaEarthTotem', name: 'Erdpfahl', description: 'Felsenpfahl hält 1 Runde länger',
+        effects: { abilityDuration: { stoneTotem: 1 } } },
     ],
     [
       { id: 'shaLongRage', name: 'Langer Rausch', description: 'Kampfrausch hält 1 Runde länger',
         effects: { abilityDuration: { bloodlust: 1 } } },
-      { id: 'shaCalmingTotem', name: 'Beruhigende Erde', description: 'Konter: Dämpft den Wutanfall eines Bosses (kostet seinen Zug, schwächer als Barde, Chronomant und Hexenmeister)',
-        effects: { counterPoints: { calm: 1 } } },
+      { id: 'shaSpringWater', name: 'Quellwasser', description: '−20 % Mana-Kosten',
+        effects: { manaCost: -0.2 } },
     ],
     [
       { id: 'shaAncestor', name: 'Ahnengeist', description: 'Die ganze Gruppe macht +5 % Schaden',

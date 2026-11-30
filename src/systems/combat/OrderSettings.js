@@ -20,10 +20,6 @@ export function createEmptyOrderSettings() {
     abilityTarget: {},
     statBonus: {},       // Wert → Anteil, z.B. { health: 0.2 }
     abilityDuration: {}, // Skill-id → zusätzliche Runden (negativ = kürzer, mindestens 1 Runde)
-    abilityInterrupts: {}, // Skill-id → true: der Skill unterbricht zusätzlich einen unterbrechbaren Boss-Zauber
-    abilityCleanses: {},   // Skill-id → true: der Skill löst zusätzlich Flüche von seinen Zielen
-    abilityShield: {},     // Skill-id → Stärke: der Skill gibt seinen Zielen zusätzlich einen Schild (Magie × Stärke)
-    counterPoints: {},     // Konter-id → Punkte durch ein Konter-Talent (Panzer brechen, Wutanfall dämpfen; siehe data/counters.js)
     cheatDeath: false,   // einmal pro Kampf einen tödlichen Treffer überleben
     // Encounter-Boni der 3er-Sets (siehe data/sets.js)
     tankStackReduction: 0,      // Tank-Stapel wirken um diesen Anteil schwächer
@@ -43,7 +39,7 @@ export function combineOrderEffects(effectsList) {
   for (const effects of effectsList) {
     for (const key in effects) {
       const value = effects[key];
-      if (key === 'abilityPower' || key === 'statBonus' || key === 'abilityDuration' || key === 'abilityShield' || key === 'counterPoints') {
+      if (key === 'abilityPower' || key === 'statBonus' || key === 'abilityDuration') {
         // Zahlen pro Skill bzw. Wert zusammenzählen
         for (const name in value) {
           settings[key][name] = (settings[key][name] || 0) + value[name];
@@ -53,7 +49,7 @@ export function combineOrderEffects(effectsList) {
       } else if (key === 'groupAura') {
         // Auren kommen mit ihrer Talent-id über Hero.getOrderSettings in groupAuras (siehe unten)
         continue;
-      } else if (key === 'abilityWhen' || key === 'abilityTarget' || key === 'abilityInterrupts' || key === 'abilityCleanses') {
+      } else if (key === 'abilityWhen' || key === 'abilityTarget') {
         Object.assign(settings[key], value);
       } else if (key === 'targetPriority') {
         settings.targetPriority = value;

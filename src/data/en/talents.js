@@ -6,19 +6,17 @@
 const LAST_STAND = 'Once per fight survives a deadly hit with 1 health';
 const GROUP_DAMAGE = 'The whole group deals +5 % damage';
 const GROUP_PROTECTION = 'The whole group takes −5 % damage';
-const SHELL_BREAKER = 'Counter: his hits break a boss\'s shell (weaker than samurai, barbarian and monk)';
-const CALM_FRENZY = 'Counter: calms a boss\'s frenzy (costs his turn, weaker than bard, chronomancer and warlock)';
 
 export const TALENTS_EN = {
   warrior: {
     0: { warShieldMaster: { name: 'Shield Master', description: 'Iron Watch lasts 1 round longer' }, warBladeMaster: { name: 'Blade Master', description: '+15 % damage' } },
-    1: { warUnbending: { name: 'Unbending', description: '+20 % health' }, warShellBreaker: { name: 'Shield Breaker', description: SHELL_BREAKER } },
+    1: { warUnbending: { name: 'Unbending', description: '+20 % health' }, warVigilance: { name: 'Vigilance', description: 'Challenging Shout lasts 1 round longer' } },
     2: { warLastStand: { name: 'Last Stand', description: LAST_STAND }, warWarlord: { name: 'Warlord', description: GROUP_DAMAGE } },
   },
   paladin: {
     0: { palLightStrike: { name: 'Light Strike', description: 'Lightbreaker +25 %' },
-      palGuardianShield: { name: 'Guardian', description: 'Counter: Divine Shield protects whoever a big blow is about to hit (instead of only himself)' } },
-    1: { palRecovery: { name: 'Recovery', description: 'Vow of Recovery heals 30 % more' }, palShellBreaker: { name: 'Light Hammer', description: SHELL_BREAKER } },
+      palHolyBulwark: { name: 'Holy Bulwark', description: '+15 % armor' } },
+    1: { palRecovery: { name: 'Recovery', description: 'Vow of Recovery heals 30 % more' }, palFaithWall: { name: 'Wall of Faith', description: '−10 % damage taken' } },
     2: { palDevotionAura: { name: 'Devotion Aura', description: GROUP_PROTECTION }, palMartyr: { name: 'Martyr', description: LAST_STAND } },
   },
   monk: {
@@ -28,7 +26,7 @@ export const TALENTS_EN = {
   },
   priest: {
     0: { priDevout: { name: 'Devout', description: 'Silent Devotion gives 50 % more mana' },
-      priPurifyingSpark: { name: 'Purifying Spark', description: 'Counter: Spark of Grace cleanses curses, but is then only cast on the cursed' } },
+      priPrayerChain: { name: 'Prayer Chain', description: 'Spark of Grace heals 25 % more' } },
     1: { priStreamOfGrace: { name: 'Stream of Grace', description: 'Stream of Life heals 30 % more' }, priZealous: { name: 'Zealous', description: '+10 % healing' } },
     2: { priHolyGlow: { name: 'Holy Glow', description: GROUP_PROTECTION }, priInspiration: { name: 'Divine Inspiration', description: '−25 % mana costs' } },
   },
@@ -39,13 +37,13 @@ export const TALENTS_EN = {
   },
   druid: {
     0: { druThickMoss: { name: 'Thick Moss', description: 'Moss Mantle heals 25 % more' },
-      druBarkskin: { name: 'Barkskin', description: 'Counter: Moss Mantle absorbs a big blow with a shield, but is then only cast right before it' } },
-    1: { druWideGrove: { name: 'Wide Grove', description: 'Grove Blessing heals 25 % more' }, druSoothe: { name: 'Soothe', description: CALM_FRENZY } },
+      druBark: { name: 'Barkskin', description: '−10 % damage taken (he stands in front)' } },
+    1: { druWideGrove: { name: 'Wide Grove', description: 'Grove Blessing heals 25 % more' }, druSap: { name: 'Lifesap', description: '+10 % healing' } },
     2: { druDeepRoots: { name: 'Deep Roots', description: 'Call of the Roots brings the fallen back with twice as much health' }, druForestHeart: { name: 'Heart of the Forest', description: GROUP_PROTECTION } },
   },
   mage: {
     0: { magEmber: { name: 'Ember', description: 'Ember Lance +20 %' },
-      magCounterIce: { name: 'Binding Ice', description: 'Counter: Ice Wreath interrupts spells (long cooldown), but is then only used against interruptible spells' } },
+      magFrostRing: { name: 'Frost Ring', description: 'Ice Wreath lasts 1 round longer' } },
     1: { magAsh: { name: 'Ash', description: 'Ash Rain +25 %' }, magManaFlow: { name: 'Mana Flow', description: '+30 % mana' } },
     2: { magFirestorm: { name: 'Firestorm', description: '+15 % damage, but +20 % aggro' }, magArchmage: { name: 'Archmage', description: '+15 % magic' } },
   },
@@ -66,7 +64,7 @@ export const TALENTS_EN = {
   },
   hunter: {
     0: { hunEagleEye: { name: 'Eagle Eye', description: 'Hawk Eye +25 %' },
-      hunInterruptNet: { name: 'Net Throw', description: 'Counter: Snare Net hits the boss and interrupts its spell, but no longer catches minions' } },
+      hunWideNet: { name: 'Wide Net', description: 'Snare Net lasts 2 rounds longer' } },
     1: { hunArrowHail: { name: 'Arrow Hail', description: 'Arrow Fan +30 %' }, hunMarksman: { name: 'Marksman', description: '+10 % attack' } },
     2: { hunPackLeader: { name: 'Hunting Fever', description: '+15 % damage' }, hunCamouflage: { name: 'Camouflage', description: '−50 % aggro, +10 % dodge' } },
   },
@@ -82,8 +80,8 @@ export const TALENTS_EN = {
   },
   shaman: {
     0: { shaThunder: { name: 'Thunderstorm', description: 'Chain Lightning +30 %' },
-      shaCleansingTotem: { name: 'Cleansing Totem', description: 'Counter: Stone Totem cleanses the whole group\'s curses, but is then set against curses instead of before group damage' } },
-    1: { shaLongRage: { name: 'Long Rage', description: 'Bloodlust lasts 1 round longer' }, shaCalmingTotem: { name: 'Calming Earth', description: CALM_FRENZY } },
+      shaEarthTotem: { name: 'Earth Totem', description: 'Stone Totem lasts 1 round longer' } },
+    1: { shaLongRage: { name: 'Long Rage', description: 'Bloodlust lasts 1 round longer' }, shaSpringWater: { name: 'Spring Water', description: '−20 % mana cost' } },
     2: { shaAncestor: { name: 'Ancestral Spirit', description: GROUP_DAMAGE }, shaStoneskin: { name: 'Stoneskin', description: GROUP_PROTECTION } },
   },
   chronomancer: {

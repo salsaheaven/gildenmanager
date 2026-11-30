@@ -16,7 +16,6 @@ import { getRarity, getRarityRank } from '../data/rarities.js';
 import { getItemTemplate, SLOT_NAMES, getArmorTypeName } from '../data/items.js';
 import { getSuitableClasses, getHeroClass } from '../data/heroClasses.js';
 import { getCounterIds, getCounter } from '../data/counters.js';
-import { findTalent } from '../data/talents.js';
 import { getEnemyLevelFactors } from '../data/scaling.js';
 import { Item } from '../entities/Item.js';
 import { createSpriteCanvas, createChestCanvas, createItemCanvas } from './PixelArt.js';
@@ -157,7 +156,7 @@ function createBossCard(boss, level, index, known) {
     }
     item.querySelector('.mechanic-what').textContent = '– ' + what.join(' · ');
     item.querySelector('.mechanic-tip').textContent = t('guide.tip', { text: mechanic.hint });
-    // Wer kann kontern? z.B. "Unterbrechen: Schurke · per Talent: Jäger (Netzwurf), Magier (Bannendes Eis)"
+    // Wer kann kontern? z.B. "Unterbrechen: Schurke, Jäger"
     for (const counterId of getCounterIds(mechanic)) {
       item.appendChild(createCounterLine(getCounter(counterId)));
     }
@@ -231,12 +230,11 @@ function createBossItemRow(entry, bestRarity, pageMinRarity = null) {
   return row;
 }
 
-// Zeile "Unterbrechen: Schurke · per Talent: Jäger (Netzwurf), Magier (Bannendes Eis)"
+// Zeile "Unterbrechen: Schurke, Jäger"
 function createCounterLine(counter) {
   const line = document.createElement('div');
   line.className = 'mechanic-counter';
-  const fixed = counter.classIds.map((classId) => getHeroClass(classId).name).join(', ');
-  const byTalent = counter.talents.map((entry) => getHeroClass(entry.classId).name + ' (' + findTalent(entry.talentId).name + ')').join(', ');
-  line.textContent = t('guide.counterLine', { name: counter.name, fixed, talents: byTalent });
+  const classes = counter.classIds.map((classId) => getHeroClass(classId).name).join(', ');
+  line.textContent = t('guide.counterLine', { name: counter.name, classes });
   return line;
 }

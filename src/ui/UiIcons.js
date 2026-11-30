@@ -30,6 +30,9 @@ export const COUNTER_ICONS = {
   calm: 'iconNote',
 };
 
+// Symbol für ein Kraftpaket (Klasse ohne Konter, dafür in ihrer Rolle die Stärkste)
+export const POWER_ICON = 'iconBolt';
+
 export function createIconChip(spriteName, text = '', info = null, state = '') {
   const chip = document.createElement('span');
   chip.className = 'icon-chip' + (state ? ' ' + state : '');

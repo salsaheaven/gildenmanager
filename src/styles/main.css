@@ -1203,16 +1203,12 @@ h3 {
   color: var(--text-dim);
 }
 
-/* Sonderfähigkeiten am Helden: blass = per Talent lernbar */
+/* Stärke am Helden: Konter (Spezialist) bzw. Kraftpaket */
 .detail-hero-counters {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin: 4px 0;
-}
-
-.detail-hero-counters .counter-learnable {
-  opacity: 0.45;
 }
 
 .detail-level {
@@ -4718,17 +4714,12 @@ body.locked-talents .talent-lock-hint {
   margin-bottom: 3px;
 }
 
-/* Sonderfähigkeiten (Konter) unten auf der Kachel: hell = kann er, blass = per Talent lernbar */
+/* Stärke unten auf der Kachel: Konter-Symbole (Spezialist) bzw. Blitz (Kraftpaket) */
 .hero-tile-counters {
   display: flex;
   gap: 2px;
   min-height: 16px;
   margin-top: 3px;
-}
-
-.hero-tile-counters .counter-learnable {
-  opacity: 0.3;
-  filter: grayscale(1);
 }
 
 .counter-legend {

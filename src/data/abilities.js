@@ -226,6 +226,12 @@ export const ABILITIES = {
     type: 'damage', target: 'threeEnemies', scaling: 'attack', power: 0.9,
     manaCost: 0, cooldown: 2, priority: 2, when: 'multipleEnemies', fx: 'arrow',
   },
+  // Jäger = Unterbrecher aus der Ferne (Spezialist, entschieden 2026-11-30); Abklingzeit wie beim Schurken
+  interruptShot: {
+    name: 'Störpfeil', description: 'Unterbricht einen Boss-Zauber aus der Ferne',
+    type: 'interrupt', target: 'boss', scaling: 'attack', power: 0.5,
+    manaCost: 0, cooldown: 3, priority: 0, when: 'bossCastingInterruptible', fx: 'arrow',
+  },
   snareNet: {
     name: 'Fangnetz', description: 'Hält den stärksten Diener 3 Runden fest',
     type: 'stun', target: 'strongestMinion', duration: 3, label: 'Gefangen',
@@ -276,6 +282,12 @@ export const ABILITIES = {
     name: 'Kettenblitz', description: 'Springt auf bis zu 3 Gegner',
     type: 'damage', target: 'threeEnemies', scaling: 'magic', power: 1.0, damageType: 'water',
     manaCost: 12, cooldown: 1, priority: 2, when: 'always', fx: 'lightning',
+  },
+  // Schamane = Fluch-Löser (Spezialist, entschieden 2026-11-30); etwas langsamer als die Lösungsrune
+  cleansingWater: {
+    name: 'Reinigendes Wasser', description: 'Entfernt einen Fluch oder Debuff',
+    type: 'cleanse', target: 'debuffedAlly',
+    manaCost: 10, cooldown: 3, priority: 0, when: 'allyDebuffed', fx: 'cleanse',
   },
   stoneTotem: {
     name: 'Felsenpfahl', description: 'Vor Gruppenschaden: alle nehmen 2 Runden lang −20 % Schaden',

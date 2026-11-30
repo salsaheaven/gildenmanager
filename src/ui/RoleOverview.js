@@ -5,9 +5,9 @@
 //     (gezählt werden nur freie Helden: nicht verletzt, heute noch nicht eingeplant)
 //   - darunter ein Block pro Rolle, darin eine Zeile pro Reihe mit kleinen Kacheln: Bild, Level und Zeichen
 //     (neu = neue Ausrüstung, ★ = Talent frei, ✚ = verletzt, ☹ = unzufrieden; eingeplante Helden sind blasser)
-//   - unten auf jeder Kachel die Sonderfähigkeiten (Konter) als kleine Symbole:
-//     hell = kann er (Klasse oder gelerntes Talent), blass = könnte er per Talent lernen (systems/HeroCounters.js)
-//   - ganz unten eine kleine Legende der Konter-Symbole
+//   - unten auf jeder Kachel die Stärke als kleine Symbole: die Konter eines Spezialisten oder ⚡ für ein Kraftpaket
+//     (systems/HeroCounters.js, data/counters.js)
+//   - ganz unten eine kleine Legende der Symbole
 // Innerhalb einer Zeile stehen gleiche Klassen nebeneinander, die höchsten Level zuerst.
 // Tippt man eine Kachel an, wird onSelect(heroId) aufgerufen.
 // renderRoleTiles zeichnet nur die Blöcke mit den Kacheln (ohne Zähler), z.B. für die Gruppenwahl beim Dungeon.
@@ -18,9 +18,9 @@ import { t } from '../core/Language.js';
 import { GROUP_RULES, HERO_LIST_ROLES, HERO_LIST_ROWS, getPositionId, getPositionName } from '../data/groupRules.js';
 import { HERO_CLASSES, ROLE_NAMES } from '../data/heroClasses.js';
 import { COUNTERS } from '../data/counters.js';
-import { getHeroCounters } from '../systems/HeroCounters.js';
+import { getHeroCounters, isPowerClass } from '../systems/HeroCounters.js';
 import { createHeroCanvas, createSpriteCanvas } from './PixelArt.js';
-import { createIconChip, POSITION_ICONS, COUNTER_ICONS } from './UiIcons.js';
+import { createIconChip, POSITION_ICONS, COUNTER_ICONS, POWER_ICON } from './UiIcons.js';
 import { attachInfo } from './InfoTip.js';
 import { Sound } from './Sound.js';
 
@@ -127,63 +127,45 @@ export function renderRoleTiles(container, game, options) {
   }
 }
 
-// Kleine Legende: welches Symbol welcher Konter ist (Erklärung in der Info-Blase)
+// Kleine Legende: welches Symbol welcher Konter ist, dazu ⚡ = Kraftpaket (Erklärung in der Info-Blase)
 function createCounterLegend() {
   const legend = document.createElement('div');
   legend.className = 'counter-legend';
   legend.insertAdjacentHTML('beforeend', '<span class="counter-legend-title"></span>');
   legend.querySelector('.counter-legend-title').textContent = t('heroes.counterLegend') + ':';
-  for (const counter of COUNTERS) {
-    const entry = document.createElement('span');
-    entry.className = 'counter-legend-entry';
-    entry.appendChild(createSpriteCanvas(COUNTER_ICONS[counter.id], 2));
-    entry.insertAdjacentHTML('beforeend', '<span></span>');
-    entry.querySelector('span').textContent = counter.name;
-    legend.appendChild(entry);
+  const entries = COUNTERS.map((counter) => ({ sprite: COUNTER_ICONS[counter.id], name: counter.name }));
+  entries.push({ sprite: POWER_ICON, name: t('heroes.powerClass') });
+  for (const entry of entries) {
+    const element = document.createElement('span');
+    element.className = 'counter-legend-entry';
+    element.appendChild(createSpriteCanvas(entry.sprite, 2));
+    element.insertAdjacentHTML('beforeend', '<span></span>');
+    element.querySelector('span').textContent = entry.name;
+    legend.appendChild(element);
   }
   attachInfo(legend, t('heroes.counterLegendInfo'));
   return legend;
 }
 
-// Symbole der Sonderfähigkeiten eines Helden (unten auf der Kachel)
+// Symbole unten auf der Kachel: die Konter eines Spezialisten bzw. ⚡ bei einem Kraftpaket
 function createCounterIcons(hero) {
   const box = document.createElement('span');
   box.className = 'hero-tile-counters';
-  for (const entry of getHeroCounters(hero)) {
-    const icon = createSpriteCanvas(COUNTER_ICONS[entry.counterId], 2);
-    icon.classList.add('counter-icon', 'counter-' + entry.source);
-    box.appendChild(icon);
+  for (const counterId of getHeroCounters(hero)) {
+    box.appendChild(createSpriteCanvas(COUNTER_ICONS[counterId], 2));
+  }
+  if (isPowerClass(hero.classId)) {
+    box.appendChild(createSpriteCanvas(POWER_ICON, 2));
   }
   return box;
 }
 
-// Text für den Tooltip der Kachel: "Unterbrechen (kann die Klasse fest), Fluch lösen (per Talent lernbar …)"
+// Text für den Tooltip der Kachel: "Fluch lösen, Abfangen" bzw. "Kraftpaket: Stärkste Heilung"
 function describeCounters(hero) {
-  const sourceTexts = { class: t('heroes.counterClass'), talent: t('heroes.counterTalent'), learnable: t('heroes.counterLearnable') };
-  return getHeroCounters(hero).map((entry) => {
-    const counter = COUNTERS.find((other) => other.id === entry.counterId);
-    return counter.name + ' (' + sourceTexts[entry.source] + ')';
-  }).join(', ');
-}
-
-// Kasten oben, kurz: "2 Gruppen frei"; was für die nächste fehlt, steht in der Info-Blase
-export function createGroupCounter(game) {
-  const result = game.countPossibleGroups();
-  const missingParts = [];
-  for (const positionId in GROUP_RULES.required) {
-    if (result.missing[positionId]) {
-      missingParts.push(result.missing[positionId] + ' ' + getPositionName(positionId));
-    }
+  if (isPowerClass(hero.classId)) {
+    return t('heroes.powerClass') + ': ' + hero.getClass().strength;
   }
-  if (result.missing.any) {
-    missingParts.push(t('heroes.moreHeroes', { count: result.missing.any }));
-  }
-  const text = t('heroes.groupsFree', { count: result.groups });
-  const chip = createIconChip('iconHero', text + t('heroes.forGroup', { number: result.groups + 1, missing: missingParts.join(', ') }),
-    t('heroes.groupCountInfo'),
-    result.groups > 0 ? 'ok' : 'missing');
-  chip.classList.add('group-count-line');
-  return chip;
+  return getHeroCounters(hero).map((counterId) => COUNTERS.find((counter) => counter.id === counterId).name).join(', ');
 }
 
 // Eine Kachel: Bild, Vorname, Level und kleine Zeichen

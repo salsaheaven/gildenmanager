@@ -110,7 +110,7 @@ export const RAID_BOSSES = [
       {
         type: 'groupCast', name: 'Flammenmeer', damageType: 'fire',
         firstAt: 3, every: 4, power: 1.6, castTime: 1, interruptible: true, fx: 'fireRain',
-        hint: 'Trifft den ganzen Raid: Unterbrechen (Schurke, Jäger/Magier mit Konter-Talent). Feuerresistenz hilft.',
+        hint: 'Trifft den ganzen Raid: Unterbrechen (Schurke, Jäger). Feuerresistenz hilft.',
       },
       {
         type: 'groupStrike', name: 'Feuersäule', damageType: 'fire',
@@ -223,7 +223,7 @@ export const RAID_BOSSES = [
       {
         type: 'shell', name: 'Eispanzer',
         firstAt: 5, every: 8, duration: 4, damageReduction: 0.75, breakPoints: 2, castTime: 0, fx: 'aura',
-        hint: 'Samurai, Barbar oder Mönch brechen den Panzer.',
+        hint: 'Samurai oder Mönch brechen den Panzer.',
       },
     ],
   },
@@ -243,7 +243,7 @@ export const RAID_BOSSES = [
       {
         type: 'groupCast', name: 'Sturmflut', damageType: 'water',
         firstAt: 3, every: 4, power: 1.6, castTime: 1, interruptible: true, fx: 'acidWave',
-        hint: 'Trifft den ganzen Raid: unterbrechen (Schurke, Jäger/Magier mit Konter-Talent). Wasserresistenz hilft.',
+        hint: 'Trifft den ganzen Raid: unterbrechen (Schurke, Jäger). Wasserresistenz hilft.',
       },
       {
         type: 'curse', name: 'Blitzmal', damageType: 'water',
@@ -298,7 +298,7 @@ export const RAID_BOSSES = [
       {
         type: 'frenzy', name: 'Knochenwut',
         firstAt: 3, every: 8, duration: 3, damageBonus: 0.8, breakPoints: 2, castTime: 0, fx: 'aura',
-        hint: 'Barde, Chronomant oder Hexenmeister dämpfen die Wut.',
+        hint: 'Barde oder Hexenmeister dämpfen die Wut.',
       },
     ],
   },

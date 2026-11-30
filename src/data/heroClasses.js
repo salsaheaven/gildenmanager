@@ -22,6 +22,9 @@
 //                 rageFromMissingHealth = Bonus-Schaden je fehlendem Leben (1.0 = bei fast 0 Leben doppelter Schaden)
 //                 healOnHit             = Anteil seines Schadens, der den Verbündeten mit dem wenigsten Leben heilt
 //                                         (Nahkampf-Heiler Druide: Er heilt, indem er zuschlägt)
+// strength      = nur bei Kraftpaketen (Klassen ohne Konter, entschieden 2026-11-30): worin die Klasse die Stärkste ist.
+//                 Wird als ⚡-Symbol in der Heldenliste und mit diesem Text in den Details angezeigt.
+//                 Spezialisten haben stattdessen einen Konter (siehe data/counters.js).
 // pet           = freiwillig: Begleiter, der in jedem Kampf mitkämpft (nur Jäger).
 //                 Seine Werte sind ein Anteil der Werte seines Helden (healthFactor, attackFactor).
 //                 Er stellt sich einem Diener oder Trash-Gegner entgegen, der dann nur noch ihn angreift.
@@ -46,6 +49,7 @@ export const HERO_CLASSES = [
   {
     id: 'priest',
     name: 'Priester',
+    strength: 'Stärkste Heilung',
     role: 'healer',
     row: 'back',
     color: '#8fa8ff',
@@ -76,6 +80,7 @@ export const HERO_CLASSES = [
   {
     id: 'mage',
     name: 'Magier',
+    strength: 'Höchster Schaden, auch gegen viele Gegner',
     role: 'damage',
     row: 'back',
     color: '#4b5bd6',
@@ -106,6 +111,7 @@ export const HERO_CLASSES = [
   {
     id: 'paladin',
     name: 'Paladin',
+    strength: 'Zähester Tank',
     role: 'tank',
     row: 'front',
     color: '#e0b84a',
@@ -143,6 +149,7 @@ export const HERO_CLASSES = [
     // Nachteil: Mechaniken auf die vordere Reihe treffen ihn mit.
     id: 'druid',
     name: 'Druide',
+    strength: 'Heilt im Nahkampf, holt Gefallene zurück',
     role: 'healer',
     row: 'front',
     color: '#5a9a3a',
@@ -178,6 +185,7 @@ export const HERO_CLASSES = [
   {
     id: 'barbarian',
     name: 'Barbar',
+    strength: 'Höchster Nahkampf-Schaden',
     role: 'damage',
     row: 'front',
     color: '#8a5a2a',
@@ -207,7 +215,7 @@ export const HERO_CLASSES = [
     usefulStats: ['attack', 'defense', 'health'],
     baseStats: { health: 75, mana: 0, attack: 12, magic: 0, defense: 4 },
     growth: { health: 7, mana: 0, attack: 2.6, magic: 0, defense: 0.8 },
-    abilities: ['hawkEye', 'arrowFan', 'snareNet'],
+    abilities: ['hawkEye', 'arrowFan', 'snareNet', 'interruptShot'],
     basicAttack: { name: 'Pfeilschuss', scaling: 'attack', power: 1.0, fx: 'arrow' },
     passive: {
       name: 'Begleiter',
@@ -264,12 +272,13 @@ export const HERO_CLASSES = [
     usefulStats: ['magic', 'mana', 'defense', 'health'],
     baseStats: { health: 85, mana: 90, attack: 4, magic: 11, defense: 7 },
     growth: { health: 8, mana: 9, attack: 0, magic: 2.2, defense: 1.2 },
-    abilities: ['bloodlust', 'chainLightning', 'stoneTotem'],
+    abilities: ['bloodlust', 'chainLightning', 'stoneTotem', 'cleansingWater'],
     basicAttack: { name: 'Blitzschlag', scaling: 'magic', power: 0.6, fx: 'lightning' },
   },
   {
     id: 'chronomancer',
     name: 'Chronomant',
+    strength: 'Stärkster Verstärker der Gruppe',
     role: 'support',
     row: 'back',
     color: '#c8a838',

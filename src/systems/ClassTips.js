@@ -1,6 +1,6 @@
 // ============================================================
 // CLASSTIPS – "Helfen würde: …": welche Klassen gegen die größte Ursache einer Niederlage helfen
-// Für Mechaniken mit Konter kommen die Klassen aus data/counters.js (fest und per Talent),
+// Für Mechaniken mit Konter kommen die Klassen aus data/counters.js (Spezialisten),
 // sonst aus CLASS_TIPS in data/defeatCauses.js. "Flächenschaden" ermittelt die Datei selbst aus den Skills.
 // Rechnet nur, ändert nichts.
 // ============================================================
@@ -24,7 +24,7 @@ function classNames(classIds) {
 }
 
 // Tipp für eine Ursache (aus DefeatAnalysis: { type, mechanicType, interruptible }), z.B.
-// "Unterbrechen: Schurke (per Talent auch Jäger, Magier)" oder "Flächenschaden gegen die Diener: Magier, Barbar".
+// "Unterbrechen: Schurke, Jäger" oder "Flächenschaden gegen die Diener: Magier, Barbar".
 // Gibt null zurück, wenn es keinen passenden Tipp gibt.
 export function getClassTip(cause) {
   if (cause.type === 'mechanic' && cause.mechanicType) {
@@ -32,10 +32,7 @@ export function getClassTip(cause) {
     if (counterIds.length > 0) {
       return counterIds.map((counterId) => {
         const counter = COUNTERS.find((entry) => entry.id === counterId);
-        const talentText = counter.talents.length > 0
-          ? t('logic.alsoByTalent', { names: classNames(counter.talents.map((entry) => entry.classId)) })
-          : '';
-        return counter.name + ': ' + classNames(counter.classIds) + talentText;
+        return counter.name + ': ' + classNames(counter.classIds);
       }).join(' · ');
     }
   }

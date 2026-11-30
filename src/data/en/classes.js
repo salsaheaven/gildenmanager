@@ -4,17 +4,17 @@
 
 export const HERO_CLASSES_EN = {
   warrior: { name: 'Warrior', basicAttack: { name: 'Strike' } },
-  priest: { name: 'Priest', basicAttack: { name: 'Staff Blow' } },
+  priest: { name: 'Priest', strength: 'Strongest healing', basicAttack: { name: 'Staff Blow' } },
   runeweaver: { name: 'Runeweaver', basicAttack: { name: 'Rune Burst' } },
-  mage: { name: 'Mage', basicAttack: { name: 'Spark Toss' } },
+  mage: { name: 'Mage', strength: 'Highest damage, also against many enemies', basicAttack: { name: 'Spark Toss' } },
   rogue: { name: 'Rogue', basicAttack: { name: 'Dagger Slash' } },
-  paladin: { name: 'Paladin', basicAttack: { name: 'Hammer Blow' } },
+  paladin: { name: 'Paladin', strength: 'Toughest tank', basicAttack: { name: 'Hammer Blow' } },
   monk: { name: 'Monk', basicAttack: { name: 'Fist Strike' },
     passive: { name: 'Dodge', description: 'Dodges 30 % of normal attacks. He can\'t dodge big blows and spells.' } },
-  druid: { name: 'Druid', basicAttack: { name: 'Thorn Strike' },
+  druid: { name: 'Druid', strength: 'Heals in melee, brings the fallen back', basicAttack: { name: 'Thorn Strike' },
     passive: { name: 'Life Strike', description: 'Fights in front. His basic attacks heal the ally with the lowest health (30 % of the damage).' } },
   samurai: { name: 'Samurai', basicAttack: { name: 'Blade Slash' } },
-  barbarian: { name: 'Barbarian', basicAttack: { name: 'Axe Swing' },
+  barbarian: { name: 'Barbarian', strength: 'Highest melee damage', basicAttack: { name: 'Axe Swing' },
     passive: { name: 'Wound Rage', description: 'Deals more damage the less health he has (up to twice as much).' } },
   hunter: { name: 'Hunter', basicAttack: { name: 'Arrow Shot' },
     passive: { name: 'Companion', description: 'A wolf fights along. It faces a minion or trash enemy, who then only attacks the wolf.' },
@@ -22,7 +22,7 @@ export const HERO_CLASSES_EN = {
   warlock: { name: 'Warlock', basicAttack: { name: 'Shadow Spark' } },
   bard: { name: 'Bard', basicAttack: { name: 'Discord' } },
   shaman: { name: 'Shaman', basicAttack: { name: 'Lightning Strike' } },
-  chronomancer: { name: 'Chronomancer', basicAttack: { name: 'Sand Burst' } },
+  chronomancer: { name: 'Chronomancer', strength: 'Strongest group booster', basicAttack: { name: 'Sand Burst' } },
 };
 
 export const ABILITIES_EN = {
@@ -35,6 +35,7 @@ export const ABILITIES_EN = {
   runeArmor: { name: 'Rune Armor', description: 'Shield that absorbs damage in advance' },
   glyphCircle: { name: 'Glyph Circle', description: 'Small shields for the whole group' },
   releasingRune: { name: 'Releasing Rune', description: 'Removes a curse or debuff' },
+  cleansingWater: { name: 'Cleansing Water', description: 'Removes a curse or debuff' },
   emberLance: { name: 'Ember Lance', description: 'High single-target damage' },
   ashRain: { name: 'Ash Rain', description: 'Area damage on all enemies' },
   iceWreath: { name: 'Ice Wreath', description: 'Freezes all enemies for 1 round' },
@@ -59,6 +60,7 @@ export const ABILITIES_EN = {
   bloodFrenzy: { name: 'Blood Frenzy', description: 'For 3 rounds, 40 % of his damage heals him' },
   hawkEye: { name: 'Hawk Eye', description: 'An aimed shot' },
   arrowFan: { name: 'Arrow Fan', description: 'Hits up to 3 enemies' },
+  interruptShot: { name: 'Disrupting Arrow', description: 'Interrupts a boss spell from range' },
   snareNet: { name: 'Snare Net', description: 'Holds the strongest minion for 3 rounds', label: 'Caught' },
   corruption: { name: 'Corruption', description: 'Curse: damage over 12 rounds, grows every round' },
   soulfire: { name: 'Soulfire', description: 'Second curse: grows even faster' },

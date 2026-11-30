@@ -53,7 +53,7 @@ export function createDefeatCausesView(analysis) {
     tip.textContent = t('parts.tip', { text: analysis.tip });
     box.appendChild(tip);
   }
-  // Konkrete Klassen, die helfen würden (z.B. "Panzer brechen: Samurai, Barbar, Mönch")
+  // Konkrete Klassen, die helfen würden (z.B. "Panzer brechen: Samurai, Mönch")
   if (analysis.classTip) {
     const classTip = document.createElement('div');
     classTip.className = 'defeat-class-tip';
