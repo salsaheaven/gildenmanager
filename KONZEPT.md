@@ -241,6 +241,11 @@ Auslöser: 90-Tage-Bot aus Team-Welle 1: 2,7k Gold an Tag 30, 93k an Tag 90, nie
 - **Messung** (`tools/bot-durchlauf.mjs 90 6 level 0.5`, ein Bot mit 5 Helden, ohne Raid): ohne Ausgaben Tag 30 2,2k → 2,2k Gold, Tag 90 21,4k → 11,0k. Neuer Modus `ausgeben` (Gildenhalle ausbauen, 2 Heiltränke pro Run, Nicht-Upgrades zerlegen): Bestand bleibt bei 200–500 Gold, Tag 30 ≈ 270, Gebäude-Stufen an Tag 90 13,3 → 9,0 von 18, **nie unbezahlter Sold**. Gold ist damit eine echte Wahl zwischen Tränken, Gebäuden, Anheuern und Training.
 - **Offen:** Messung mit mehreren Gruppen und Raid (mehr Einnahmen, aber auch mehr Sold und Tränke); ob Gold an Tag 30 für den echten Spieler zu knapp ist (Bot ohne Ausgaben liegt bei 2,2k, mit Ausgaben bei ≈ 270).
 
+## Heldenliste und Ausrüsten (2026-11-30)
+- **„Alle ausrüsten“ war bei vielen Helden sehr langsam:** Jedes einzelne angelegte Item meldete `changed`, und alle Bildschirme zeichneten sich neu. „Bestes anlegen“, „Gruppe ausrüsten“, „Alle ausrüsten“ und „Rückgängig“ legen jetzt leise an und melden am Ende einmal. Messung (`tools/ausruest-messung.mjs 30 500`): 151× Neuzeichnen, 3,2 s schon ohne echte Oberfläche → 1×, 46 ms.
+- **Heldenliste nach Rolle, darin nach Reihe:** Tank → Schaden → Unterstützer → Heiler, jeweils mit Zeilen „Nahkampf“ (vorne) und „Fernkampf“ (hinten); leere Zeilen fallen weg. Gleiche Klassen stehen nebeneinander, höchstes Level zuerst (`HERO_LIST_ROLES`/`HERO_LIST_ROWS` in `data/groupRules.js`). Die Gruppen-Logik (Pflicht-Positionen Tank + Heiler) bleibt unverändert bei den 5 Positionen.
+- **Sonderfähigkeiten als Symbole** auf jeder Kachel (auch in der Heldenauswahl beim Dungeon): hell = kann er (Klasse oder gelerntes Konter-Talent), blass = könnte er per Talent lernen. Legende unter der Liste, mit Namen in den Helden-Details (`systems/HeroCounters.js`).
+
 ## Sprachen (entschieden 2026-11-09)
 - Deutsch und Englisch. Beim ersten Start gilt die Browser-Sprache (Deutsch bei „de…“, sonst Englisch), umschaltbar mit DE/EN oben in der Leiste und auf dem Gründungs-Bildschirm.
 - Übersetzt werden Oberfläche, Erklärtexte, Kampfprotokoll, Ticker und Eigennamen von Bossen, Dungeons und Items; Heldennamen bleiben, wie sie sind.

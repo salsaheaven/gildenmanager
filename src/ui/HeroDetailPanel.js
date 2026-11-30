@@ -23,7 +23,9 @@ import { renderOrders } from './OrdersPanel.js';
 import { applyUpgradeGlow } from './UpgradeControls.js';
 import { createHeroSetView } from './SetInfo.js';
 import { createLockBadge } from './LockButton.js';
-import { createIconChip, POSITION_ICONS } from './UiIcons.js';
+import { createIconChip, POSITION_ICONS, COUNTER_ICONS } from './UiIcons.js';
+import { getHeroCounters } from '../systems/HeroCounters.js';
+import { getCounter } from '../data/counters.js';
 import { createInfoIcon } from './InfoTip.js';
 import { getPositionId, getPositionName } from '../data/groupRules.js';
 import { WAGE_RULES } from '../data/heroRarities.js';
@@ -63,6 +65,7 @@ export class HeroDetailPanel {
           <div class="detail-hero-name"></div>
           <div class="detail-hero-rarity">${rarity.name}</div>
           <div class="detail-hero-class"></div>
+          <div class="detail-hero-counters"></div>
           <div class="detail-level">
             <span>Level ${hero.level}</span>
             <div class="bar" title="Erfahrung gibt es für gewonnene Begegnungen in Dungeons"><div class="bar-fill xp-fill" style="width: ${Math.round(hero.getXpProgress() * 100)}%"></div></div>
@@ -115,6 +118,14 @@ export class HeroDetailPanel {
     // Klasse mit Positions-Symbol; Rolle und Reihe stehen in der Info-Blase
     this.root.querySelector('.detail-hero-class').appendChild(createIconChip(POSITION_ICONS[getPositionId(heroClass)], heroClass.name,
       t('heroes.classInfo', { className: heroClass.name, role: ROLE_NAMES[heroClass.role], row: ROW_NAMES[heroClass.row], position: getPositionName(getPositionId(heroClass)) })));
+    // Sonderfähigkeiten (Konter) mit Namen: grün = kann er, blass = per Talent lernbar (systems/HeroCounters.js)
+    const sourceTexts = { class: t('heroes.counterClass'), talent: t('heroes.counterTalent'), learnable: t('heroes.counterLearnable') };
+    for (const entry of getHeroCounters(hero)) {
+      const chip = createIconChip(COUNTER_ICONS[entry.counterId], getCounter(entry.counterId).name,
+        sourceTexts[entry.source], entry.source === 'learnable' ? '' : 'ok');
+      chip.classList.add('counter-' + entry.source);
+      this.root.querySelector('.detail-hero-counters').appendChild(chip);
+    }
     this.root.querySelector('.equipment-head h3').appendChild(createInfoIcon(
       t('heroes.slotsInfo')));
     if (hero.isInjured()) {

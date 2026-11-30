@@ -15,6 +15,15 @@ export const POSITIONS = [
   { id: 'support', name: 'Unterstützer' },
 ];
 
+// Heldenliste im Heldenbildschirm (entschieden 2026-11-30): erst nach Rolle in dieser Reihenfolge,
+// innerhalb einer Rolle nach Reihe: Nahkampf (vorne) vor Fernkampf (hinten).
+// Die Namen kommen aus ROLE_NAMES (data/heroClasses.js) bzw. für die Reihen aus POSITIONS (melee, ranged).
+export const HERO_LIST_ROLES = ['tank', 'damage', 'support', 'healer'];
+export const HERO_LIST_ROWS = [
+  { row: 'front', positionId: 'melee' },
+  { row: 'back', positionId: 'ranged' },
+];
+
 // Eine vollständige Gruppe (entschieden 2026-10-30):
 //   size     = so viele Helden insgesamt
 //   required = so viele müssen diese Position haben; die übrigen Plätze darf jede Position füllen

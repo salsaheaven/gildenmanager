@@ -1203,6 +1203,18 @@ h3 {
   color: var(--text-dim);
 }
 
+/* Sonderfähigkeiten am Helden: blass = per Talent lernbar */
+.detail-hero-counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0;
+}
+
+.detail-hero-counters .counter-learnable {
+  opacity: 0.45;
+}
+
 .detail-level {
   display: flex;
   align-items: center;
@@ -4690,6 +4702,49 @@ body.locked-talents .talent-lock-hint {
 
 .hero-tile-marks .new-gear-badge {
   margin: 0;
+}
+
+/* Heldenliste: Zeile pro Reihe (Nahkampf/Fernkampf) innerhalb einer Rolle */
+.role-subrow {
+  margin: 0 0 6px 6px;
+}
+
+.role-subrow-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+}
+
+/* Sonderfähigkeiten (Konter) unten auf der Kachel: hell = kann er, blass = per Talent lernbar */
+.hero-tile-counters {
+  display: flex;
+  gap: 2px;
+  min-height: 16px;
+  margin-top: 3px;
+}
+
+.hero-tile-counters .counter-learnable {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.counter-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.counter-legend-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
 /* Blättern über den Details */

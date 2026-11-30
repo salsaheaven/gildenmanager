@@ -1,19 +1,68 @@
 // ============================================================
-// ROLEOVERVIEW – Heldenübersicht nach Position (Tank, Heiler, Nahkampf, Fernkampf, Unterstützer)
+// ROLEOVERVIEW – Heldenübersicht nach Rolle (Tank, Schaden, Unterstützer, Heiler),
+// innerhalb jeder Rolle nach Nahkampf (vorne) und Fernkampf (hinten)
 //   - oben der Gruppen-Zähler: "2 Gruppen möglich · Für Gruppe 3 fehlen: 1 Heiler, 2 weitere Helden"
 //     (gezählt werden nur freie Helden: nicht verletzt, heute noch nicht eingeplant)
-//   - darunter eine Zeile pro Position mit kleinen Kacheln: Bild, Level und Zeichen
+//   - darunter ein Block pro Rolle, darin eine Zeile pro Reihe mit kleinen Kacheln: Bild, Level und Zeichen
 //     (neu = neue Ausrüstung, ★ = Talent frei, ✚ = verletzt, ☹ = unzufrieden; eingeplante Helden sind blasser)
+//   - unten auf jeder Kachel die Sonderfähigkeiten (Konter) als kleine Symbole:
+//     hell = kann er (Klasse oder gelerntes Talent), blass = könnte er per Talent lernen (systems/HeroCounters.js)
+//   - ganz unten eine kleine Legende der Konter-Symbole
+// Innerhalb einer Zeile stehen gleiche Klassen nebeneinander, die höchsten Level zuerst.
 // Tippt man eine Kachel an, wird onSelect(heroId) aufgerufen.
-// renderRoleTiles zeichnet nur die Zeilen mit den Kacheln (ohne Zähler), z.B. für die Gruppenwahl beim Dungeon.
-// Die Positionen und die Gruppenregel stehen in data/groupRules.js.
+// renderRoleTiles zeichnet nur die Blöcke mit den Kacheln (ohne Zähler), z.B. für die Gruppenwahl beim Dungeon.
+// Reihenfolge der Rollen und Reihen: HERO_LIST_ROLES / HERO_LIST_ROWS in data/groupRules.js.
 // ============================================================
 
 import { t } from '../core/Language.js';
-import { POSITIONS, GROUP_RULES, getPositionName } from '../data/groupRules.js';
+import { GROUP_RULES, HERO_LIST_ROLES, HERO_LIST_ROWS, getPositionId, getPositionName } from '../data/groupRules.js';
+import { HERO_CLASSES, ROLE_NAMES } from '../data/heroClasses.js';
+import { COUNTERS } from '../data/counters.js';
+import { getHeroCounters } from '../systems/HeroCounters.js';
 import { createHeroCanvas, createSpriteCanvas } from './PixelArt.js';
-import { createIconChip, POSITION_ICONS } from './UiIcons.js';
+import { createIconChip, POSITION_ICONS, COUNTER_ICONS } from './UiIcons.js';
+import { attachInfo } from './InfoTip.js';
 import { Sound } from './Sound.js';
+
+// Symbol pro Rolle im Kopf eines Blocks (Schaden hat kein eigenes Positions-Symbol, er nimmt das Schwert)
+const ROLE_ICONS = { tank: 'iconShield', damage: 'iconSword', support: 'iconStar', healer: 'iconHeal' };
+
+// Alle Helden in der Reihenfolge der Liste: [{ role, rows: [{ row, positionId, heroes }] }]
+// Rollen und Reihen ohne Helden sind trotzdem dabei (heroes = leer).
+export function getHeroListGroups(heroes) {
+  const groups = [];
+  for (const role of HERO_LIST_ROLES) {
+    const rows = [];
+    for (const listRow of HERO_LIST_ROWS) {
+      const rowHeroes = heroes.filter((hero) => hero.getClass().role === role && hero.getClass().row === listRow.row);
+      rowHeroes.sort(compareInRow);
+      rows.push({ row: listRow.row, positionId: listRow.positionId, heroes: rowHeroes });
+    }
+    groups.push({ role: role, rows: rows });
+  }
+  return groups;
+}
+
+// Alle Helden als eine Liste in der Reihenfolge der Übersicht (für das Blättern ‹ › im Heldenbildschirm)
+export function getHeroesInListOrder(heroes) {
+  const ordered = [];
+  for (const group of getHeroListGroups(heroes)) {
+    for (const row of group.rows) {
+      ordered.push(...row.heroes);
+    }
+  }
+  return ordered;
+}
+
+// Sortierung innerhalb einer Zeile: Klassen in der Reihenfolge von HERO_CLASSES, dann höchstes Level zuerst
+function compareInRow(a, b) {
+  const classA = HERO_CLASSES.findIndex((heroClass) => heroClass.id === a.classId);
+  const classB = HERO_CLASSES.findIndex((heroClass) => heroClass.id === b.classId);
+  if (classA !== classB) {
+    return classA - classB;
+  }
+  return b.level - a.level;
+}
 
 // container = wohin die Übersicht gezeichnet wird, selectedHeroId = hervorgehobener Held
 export function renderRoleOverview(container, game, selectedHeroId, onSelect) {
@@ -24,35 +73,97 @@ export function renderRoleOverview(container, game, selectedHeroId, onSelect) {
     isDisabled: () => false,
     onSelect: onSelect,
   });
+  container.appendChild(createCounterLegend());
 }
 
-// Zeilen pro Position mit Kacheln, angehängt an container.
-// options = { isSelected(hero), isDisabled(hero), onSelect(heroId), onlyPosition (freiwillig: nur diese Position zeigen) }
+// Ein Block pro Rolle, darin eine Zeile pro Reihe (Nahkampf, Fernkampf) mit Kacheln, angehängt an container.
+// options = { isSelected(hero), isDisabled(hero), onSelect(heroId),
+//             onlyPosition (freiwillig: nur Helden dieser Position zeigen, z.B. 'healer' oder 'melee') }
+// Leere Reihen werden weggelassen; eine Rolle ganz ohne Helden zeigt "niemand".
 export function renderRoleTiles(container, game, options) {
-  const byPosition = game.getHeroesByPosition();
-  for (const position of POSITIONS) {
-    if (options.onlyPosition && options.onlyPosition !== position.id) {
+  for (const group of getHeroListGroups(game.guild.heroes)) {
+    // Nur eine Position zeigen: Helden anderer Positionen fallen heraus
+    const rows = group.rows.map((row) => ({
+      ...row,
+      heroes: options.onlyPosition
+        ? row.heroes.filter((hero) => getPositionId(hero.getClass()) === options.onlyPosition) : row.heroes,
+    }));
+    const roleHeroes = rows.flatMap((row) => row.heroes);
+    if (options.onlyPosition && roleHeroes.length === 0) {
       continue;
     }
-    const heroes = byPosition[position.id];
-    const row = document.createElement('div');
-    row.className = 'role-row';
-    row.innerHTML = '<div class="role-row-head"></div><div class="role-tiles"></div>';
-    const freeCount = heroes.filter((hero) => !hero.isInjured() && !game.guild.isHeroBusy(hero.id)).length;
-    const head = row.querySelector('.role-row-head');
-    head.appendChild(createSpriteCanvas(POSITION_ICONS[position.id], 2));
+
+    const block = document.createElement('div');
+    block.className = 'role-row role-' + group.role;
+    block.innerHTML = '<div class="role-row-head"></div>';
+    const freeCount = roleHeroes.filter((hero) => !hero.isInjured() && !game.guild.isHeroBusy(hero.id)).length;
+    const head = block.querySelector('.role-row-head');
+    head.appendChild(createSpriteCanvas(ROLE_ICONS[group.role], 2));
     head.insertAdjacentHTML('beforeend', '<span></span>');
-    head.querySelector('span').textContent = position.name + ' ' + heroes.length +
-      (freeCount < heroes.length ? t('heroes.free', { count: freeCount }) : '');
-    const tiles = row.querySelector('.role-tiles');
-    for (const hero of heroes) {
-      tiles.appendChild(createHeroTile(game, hero, options));
+    head.querySelector('span').textContent = ROLE_NAMES[group.role] + ' ' + roleHeroes.length +
+      (freeCount < roleHeroes.length ? t('heroes.free', { count: freeCount }) : '');
+
+    for (const row of rows) {
+      if (row.heroes.length === 0) {
+        continue;
+      }
+      const line = document.createElement('div');
+      line.className = 'role-subrow';
+      line.innerHTML = '<div class="role-subrow-head"></div><div class="role-tiles"></div>';
+      const subHead = line.querySelector('.role-subrow-head');
+      subHead.appendChild(createSpriteCanvas(POSITION_ICONS[row.positionId], 1));
+      subHead.insertAdjacentHTML('beforeend', '<span></span>');
+      subHead.querySelector('span').textContent = getPositionName(row.positionId);
+      const tiles = line.querySelector('.role-tiles');
+      for (const hero of row.heroes) {
+        tiles.appendChild(createHeroTile(game, hero, options));
+      }
+      block.appendChild(line);
     }
-    if (heroes.length === 0) {
-      tiles.innerHTML = '<span class="hint">' + t('heroes.nobody') + '</span>';
+    if (roleHeroes.length === 0) {
+      block.insertAdjacentHTML('beforeend', '<span class="hint">' + t('heroes.nobody') + '</span>');
     }
-    container.appendChild(row);
+    container.appendChild(block);
   }
+}
+
+// Kleine Legende: welches Symbol welcher Konter ist (Erklärung in der Info-Blase)
+function createCounterLegend() {
+  const legend = document.createElement('div');
+  legend.className = 'counter-legend';
+  legend.insertAdjacentHTML('beforeend', '<span class="counter-legend-title"></span>');
+  legend.querySelector('.counter-legend-title').textContent = t('heroes.counterLegend') + ':';
+  for (const counter of COUNTERS) {
+    const entry = document.createElement('span');
+    entry.className = 'counter-legend-entry';
+    entry.appendChild(createSpriteCanvas(COUNTER_ICONS[counter.id], 2));
+    entry.insertAdjacentHTML('beforeend', '<span></span>');
+    entry.querySelector('span').textContent = counter.name;
+    legend.appendChild(entry);
+  }
+  attachInfo(legend, t('heroes.counterLegendInfo'));
+  return legend;
+}
+
+// Symbole der Sonderfähigkeiten eines Helden (unten auf der Kachel)
+function createCounterIcons(hero) {
+  const box = document.createElement('span');
+  box.className = 'hero-tile-counters';
+  for (const entry of getHeroCounters(hero)) {
+    const icon = createSpriteCanvas(COUNTER_ICONS[entry.counterId], 2);
+    icon.classList.add('counter-icon', 'counter-' + entry.source);
+    box.appendChild(icon);
+  }
+  return box;
+}
+
+// Text für den Tooltip der Kachel: "Unterbrechen (kann die Klasse fest), Fluch lösen (per Talent lernbar …)"
+function describeCounters(hero) {
+  const sourceTexts = { class: t('heroes.counterClass'), talent: t('heroes.counterTalent'), learnable: t('heroes.counterLearnable') };
+  return getHeroCounters(hero).map((entry) => {
+    const counter = COUNTERS.find((other) => other.id === entry.counterId);
+    return counter.name + ' (' + sourceTexts[entry.source] + ')';
+  }).join(', ');
 }
 
 // Kasten oben, kurz: "2 Gruppen frei"; was für die nächste fehlt, steht in der Info-Blase
@@ -86,10 +197,15 @@ function createHeroTile(game, hero, options) {
   tile.classList.toggle('injured', hero.isInjured());
   tile.title = hero.name + ' · ' + hero.getClass().name + ' · ' + t('common.lv') + ' ' + hero.level +
     (game.guild.isHeroBusy(hero.id) ? t('heroes.inDungeonToday') : '') + (hero.isInjured() ? t('heroes.injuredShort') : '');
+  const counterText = describeCounters(hero);
+  if (counterText) {
+    tile.title += '\n' + counterText;
+  }
   tile.appendChild(createHeroCanvas(hero, 3));
   tile.insertAdjacentHTML('beforeend', '<span class="hero-tile-name"></span><span class="hero-tile-level"></span><span class="hero-tile-marks"></span>');
   tile.querySelector('.hero-tile-name').textContent = hero.name.split(' ')[0];
   tile.querySelector('.hero-tile-level').textContent = 'Lv ' + hero.level;
+  tile.appendChild(createCounterIcons(hero));
 
   const marks = tile.querySelector('.hero-tile-marks');
   if (game.getSlotsWithNewGear(hero.id).length > 0) {

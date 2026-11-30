@@ -7,10 +7,9 @@
 // ============================================================
 
 import { t } from '../core/Language.js';
-import { POSITIONS } from '../data/groupRules.js';
 import { HeroDetailPanel } from './HeroDetailPanel.js';
 import { EquipPanel } from './EquipPanel.js';
-import { renderRoleOverview } from './RoleOverview.js';
+import { renderRoleOverview, getHeroesInListOrder } from './RoleOverview.js';
 import { Sound } from './Sound.js';
 
 export class HeroScreen {
@@ -87,14 +86,9 @@ export class HeroScreen {
     this.root.querySelector('.hero-nav-next').addEventListener('click', () => this.step(1));
   }
 
-  // Alle Helden in der Reihenfolge der Übersicht (erst alle Tanks, dann alle Heiler …)
+  // Alle Helden in der Reihenfolge der Übersicht (erst alle Tanks, dann Schaden, Unterstützer, Heiler)
   getOrderedHeroes() {
-    const byPosition = this.game.getHeroesByPosition();
-    const ordered = [];
-    for (const position of POSITIONS) {
-      ordered.push(...byPosition[position.id]);
-    }
-    return ordered;
+    return getHeroesInListOrder(this.game.guild.heroes);
   }
 
   // Zum vorigen (-1) oder nächsten (+1) Helden blättern, am Ende geht es vorne weiter.
