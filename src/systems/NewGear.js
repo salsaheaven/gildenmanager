@@ -26,7 +26,7 @@ export function getSlotsWithNewGear(guild, hero) {
 }
 
 // Der Spieler hat die Liste dieses Platzes gesehen: Alles, was jetzt passt, ist nicht mehr neu.
-// (Ersetzt die alte Liste, so bleiben keine ids von verkauften oder zerlegten Items übrig.)
+// (Ersetzt die alte Liste, so bleiben keine ids von verkauften Items übrig.)
 export function markSlotSeen(guild, hero, slot) {
   hero.seenItemIds[slot] = getMatchingItems(guild, hero, slot).map((item) => item.id);
 }

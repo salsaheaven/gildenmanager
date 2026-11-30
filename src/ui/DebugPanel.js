@@ -61,14 +61,6 @@ export class DebugPanel {
         game.guild.addBox('chestGrimfang', 1);
       }
     });
-    // Zum Ausprobieren des Verbesserns: genug Material für einige Stufen
-    this.addButton('+200 Staub', () => {
-      game.guild.addMaterials({ dust: 200 });
-    });
-    // Zum Ausprobieren des Brauens
-    this.addButton('+50 Kräuter', () => {
-      game.guild.addMaterials({ herbs: 50 });
-    });
     // Zum Ausprobieren der Gildenhalle: die laufende Baustelle sofort fertig (wie nach den restlichen Bautagen)
     this.addButton('Baustelle sofort fertig', () => {
       const construction = game.guild.hall.construction;
@@ -121,14 +113,12 @@ export class DebugPanel {
       }
       game.updateUnlocks();
     });
-    // Zum Ausprobieren der Raid-Beute: je eine Raid-Kiste pro Boss, eine Set-Kiste (Platte) und Aschenessenz
+    // Zum Ausprobieren der Raid-Beute: je eine Raid-Kiste pro Boss, eine Set-Kiste (Platte)
     this.addButton('Raid-Beute-Test: Raid-Kisten + Set-Kiste', () => {
       for (const chestId of ['raidChestColossus', 'raidChestMorgul', 'raidChestPyra', 'raidChestAshKing']) {
         game.guild.addBox(chestId, SCALING.maxLevel);
       }
       game.guild.addBox('chestFerron', SCALING.maxLevel);
-      game.guild.addMaterials({ ashEssence: 10, dust: 100 });
-      game.guild.hall.levels.forge = 3; // Set-Umschmieden braucht Schmiede Stufe 3
     });
     // Zum Ausprobieren der Endauswertung (trägt den Lauf auch in die Bestenliste ein)
     this.addButton('Endauswertung testen', () => {

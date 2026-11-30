@@ -2,8 +2,8 @@
 // GEARVALUE – Was ist ein Item für die eigenen Helden wert?
 // - findBestUpgrade: Für welchen Helden wäre das Item das größte Upgrade? (für das Band "▲ Upgrade für …" beim Kistenöffnen)
 // - isOutdated: Ein Item im Inventar ist "veraltet", wenn es für keinen Helden ein Upgrade ist, nicht gesperrt ist
-//   und kein Boss-Item oder Set-Teil ist (die zählen im Sammelbuch und lassen sich umschmieden).
-// - getOutdatedItems: alle veralteten Items im Inventar (für den Knopf "Veraltetes zerlegen")
+//   und kein Boss-Item oder Set-Teil ist (die zählen im Sammelbuch bzw. für Set-Boni).
+// - getOutdatedItems: alle veralteten Items im Inventar (für den Knopf "Veraltetes verkaufen")
 // "Upgrade" heißt: mehr nützliche Werte als das Teil, das der Held gerade im Platz trägt (Hero.getUpgradeValue).
 // ============================================================
 

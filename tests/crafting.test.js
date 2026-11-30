@@ -1,42 +1,31 @@
-// Tests für Zerlegen und Verbessern (M2).
+// Tests fürs Verbessern (nur noch Gold, seit 2026-11-30 kein Material und kein Zerlegen mehr) und den Schrott-Verkauf.
 
 import { describe, it, expect } from 'vitest';
-import { SALVAGE_YIELD, UPGRADE_RULES } from '../src/data/crafting.js';
-import { RARITIES } from '../src/data/rarities.js';
+import { UPGRADE_RULES } from '../src/data/crafting.js';
 import { Item } from '../src/entities/Item.js';
 import { Hero } from '../src/entities/Hero.js';
 import { Game } from '../src/core/Game.js';
-import { getUpgradeCost, getSalvageYield } from '../src/systems/CraftingSystem.js';
+import { getUpgradeCost } from '../src/systems/CraftingSystem.js';
 
 const LOOKS = { skin: '#f1c39b', hair: '#6b3f17' };
 
-// Ein Spiel mit einem Item im Inventar und viel Material und Gold
+// Ein Spiel mit einem Item im Inventar und viel Gold
 function gameWithItem(rarityId = 'rare') {
   const game = new Game(9);
   game.guild.gold = 100000;
-  game.guild.materials = { dust: 10000, herbs: 0, ashEssence: 0 };
   const item = new Item(game.guild.createItemId(), 'sword', rarityId, 'Testklinge', { attack: 50, health: 20 });
   game.guild.addItem(item);
   return { game, item };
 }
 
 describe('Crafting-Daten', () => {
-  it('jede Seltenheit gibt Staub, seltenere mehr; nur noch Staub als Ertrag', () => {
-    for (const rarity of RARITIES) {
-      expect(SALVAGE_YIELD[rarity.id], rarity.id).toBeDefined();
-      expect(SALVAGE_YIELD[rarity.id].dust).toBeGreaterThan(0);
-      expect(Object.keys(SALVAGE_YIELD[rarity.id])).toEqual(['dust']);
-    }
-    expect(SALVAGE_YIELD.rare.dust).toBeGreaterThan(SALVAGE_YIELD.uncommon.dust);
-  });
-
-  it('Kosten steigen, ab +6 mit Extra-Staub und unsicher', () => {
+  it('Kosten steigen, ab +6 mit Extra-Gold und unsicher; kein Material mehr', () => {
     const item = new Item(1, 'sword', 'rare', 'X', { attack: 10 });
     const first = getUpgradeCost(item);
-    expect(first).toMatchObject({ targetLevel: 1, dust: UPGRADE_RULES.dustPerLevel, chance: 1 });
+    expect(first).toEqual({ targetLevel: 1, gold: UPGRADE_RULES.goldPerLevel, chance: 1 });
     item.upgradeLevel = 5;
     const sixth = getUpgradeCost(item);
-    expect(sixth.dust).toBe(UPGRADE_RULES.dustPerLevel * 6 + UPGRADE_RULES.extraDustPerLevel);
+    expect(sixth.gold).toBe(UPGRADE_RULES.goldPerLevel * 6 + UPGRADE_RULES.extraGoldPerLevel);
     expect(sixth.chance).toBeLessThan(1);
     item.upgradeLevel = UPGRADE_RULES.maxLevel;
     expect(getUpgradeCost(item)).toBeNull();
@@ -64,44 +53,19 @@ describe('Verbesserte Werte', () => {
   });
 });
 
-describe('Zerlegen', () => {
-  it('gibt Material nach Seltenheit, das Item ist weg; eine Verbesserung bringt nichts zurück', () => {
-    const { game, item } = gameWithItem('epic');
-    item.upgradeLevel = 4;
-    const dustBefore = game.guild.materials.dust;
-    const yieldOf = game.salvageItem(item.id);
-    expect(yieldOf).toEqual(SALVAGE_YIELD.epic);
-    expect(game.guild.materials.dust).toBe(dustBefore + SALVAGE_YIELD.epic.dust);
-    expect(game.guild.findItem(item.id)).toBeFalsy();
-    expect(game.salvageItem(item.id)).toBeNull();
-    expect(getSalvageYield(item)).toEqual(SALVAGE_YIELD.epic);
-  });
-
-  it('alle Items einer Seltenheit auf einmal', () => {
-    const game = new Game(10);
-    for (let i = 0; i < 3; i++) {
-      game.guild.addItem(new Item(game.guild.createItemId(), 'sword', 'poor', 'Schrott', { attack: 1 }));
-    }
-    game.guild.addItem(new Item(game.guild.createItemId(), 'sword', 'rare', 'Gut', { attack: 9 }));
-    const total = game.salvageAllOfRarity('poor');
-    expect(total.dust).toBe(3 * SALVAGE_YIELD.poor.dust);
-    expect(game.guild.inventory).toHaveLength(1);
-  });
-});
-
 describe('Verbessern', () => {
-  it('bis +5 klappt immer, kostet Material und Gold', () => {
+  it('bis +5 klappt immer, kostet Gold', () => {
     const { game, item } = gameWithItem();
     const goldBefore = game.guild.gold;
     for (let level = 1; level <= 5; level++) {
       expect(game.upgradeItem(item.id)).toBe('success');
     }
     expect(item.upgradeLevel).toBe(5);
-    const goldSpent = UPGRADE_RULES.goldPerLevel * (1 + 2 + 3 + 4 + 5);
+    const goldSpent = UPGRADE_RULES.goldPerLevel * (1 + 2 + 3 + 4 + 5); // bis +5 kein Extra-Gold
     expect(game.guild.gold).toBe(goldBefore - goldSpent);
   });
 
-  it('ab +6 kann es fehlschlagen: Material weg, Stufe bleibt; nie über +10', () => {
+  it('ab +6 kann es fehlschlagen: Gold weg, Stufe bleibt; nie über +10', () => {
     const { game, item } = gameWithItem();
     item.upgradeLevel = 5;
     let failures = 0;
@@ -120,7 +84,7 @@ describe('Verbessern', () => {
     expect(game.upgradeItem(item.id)).toBe('maxLevel');
   });
 
-  it('ohne Material oder Gold geht es nicht; angelegte Items lassen sich auch verbessern', () => {
+  it('ohne Gold geht es nicht; angelegte Items lassen sich auch verbessern', () => {
     const game = new Game(11);
     game.guild.gold = 1000;
     const candidate = game.guild.candidates[0];
@@ -128,8 +92,9 @@ describe('Verbessern', () => {
     const hero = game.guild.heroes[0];
     const item = new Item(game.guild.createItemId(), 'attackRing', 'rare', 'Ring', { attack: 5 });
     hero.equip(item);
+    game.guild.gold = UPGRADE_RULES.goldPerLevel - 1;
     expect(game.upgradeItem(item.id)).toBe('notEnough');
-    game.guild.materials.dust = 3;
+    game.guild.gold = UPGRADE_RULES.goldPerLevel;
     expect(game.upgradeItem(item.id)).toBe('success');
     expect(hero.equipment[item.getSlot()].upgradeLevel).toBe(1);
     expect(game.upgradeItem(9999)).toBe('notFound');
@@ -137,7 +102,7 @@ describe('Verbessern', () => {
 });
 
 describe('Schrott und Massen-Verkauf', () => {
-  it('verkauft und zerlegt mehrere Items auf einmal, gesperrte bleiben', async () => {
+  it('verkauft mehrere Items auf einmal, gesperrte bleiben', async () => {
     const { Game } = await import('../src/core/Game.js');
     const { Item } = await import('../src/entities/Item.js');
     const game = new Game(2);
@@ -150,16 +115,15 @@ describe('Schrott und Massen-Verkauf', () => {
     const sold = game.sellItems([1, 3]);
     expect(sold.count).toBe(1);
     expect(game.guild.gold).toBe(gold + a.getSellValue());
-    const salvaged = game.salvageItems([2]);
-    expect(salvaged.count).toBe(1);
-    expect(game.guild.materials.dust).toBeGreaterThan(0);
     expect(game.guild.findItem(3)).toBe(c);
   });
 
-  it('automatische Verwertung: Weiß und Grau aus Kisten werden gleich zerlegt', async () => {
+  it('automatischer Verkauf: Weiß und Grau aus Kisten werden gleich verkauft', async () => {
     const { Game } = await import('../src/core/Game.js');
     const game = new Game(4);
-    game.setAutoJunk('salvage');
+    game.setAutoJunk('sell');
+    game.setAutoJunk('salvage'); // gibt es nicht mehr: bleibt beim Verkaufen
+    expect(game.guild.autoJunk).toBe('sell');
     let junk = 0;
     for (let i = 0; i < 10; i++) {
       game.guild.addBox('wood');

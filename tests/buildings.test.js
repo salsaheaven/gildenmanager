@@ -16,12 +16,11 @@ import { getUpgradeCost } from '../src/systems/CraftingSystem.js';
 
 const START_TEAM = ['paladin', 'rogue', 'mage', 'bard', 'druid'];
 
-// Eine gegründete Gilde mit viel Gold und Material
+// Eine gegründete Gilde mit viel Gold
 function richGame(seed = 31) {
   const game = new Game(seed);
   game.foundGuild('', START_TEAM);
   game.guild.gold = 100000;
-  game.guild.materials = { dust: 10000, herbs: 0, ashEssence: 0 };
   return game;
 }
 
@@ -44,7 +43,7 @@ describe('Gebäude-Daten', () => {
       expect(building.levels).toHaveLength(3);
       for (const level of building.levels) {
         expect(level.cost.gold).toBeGreaterThan(0);
-        expect(level.cost.dust).toBeGreaterThanOrEqual(0);
+        expect(Object.keys(level.cost)).toEqual(['gold']); // nur noch Gold, kein Material
         expect(level.buildDays).toBeGreaterThan(0);
         expect(level.upkeep).toBeGreaterThan(0);
         expect(Object.keys(level.effects).length).toBeGreaterThan(0);
@@ -55,7 +54,7 @@ describe('Gebäude-Daten', () => {
 });
 
 describe('Bauen', () => {
-  it('kostet Gold und Material, dauert Tage, nur eine Baustelle; fertig steht im Tagesabschluss', () => {
+  it('kostet Gold, dauert Tage, nur eine Baustelle; fertig steht im Tagesabschluss', () => {
     const game = richGame();
     const level1 = BUILDINGS.barracks.levels[0];
     const goldBefore = game.guild.gold;
@@ -74,10 +73,10 @@ describe('Bauen', () => {
     expect(game.guild.hall.construction).toBeNull();
   });
 
-  it('ohne Gold oder Material geht es nicht, nach Stufe 3 ist Schluss; wird gespeichert', () => {
+  it('ohne Gold geht es nicht, nach Stufe 3 ist Schluss; wird gespeichert', () => {
     const poor = new Game(32);
     poor.foundGuild('', START_TEAM);
-    poor.guild.materials = { dust: 0, herbs: 0, ashEssence: 0 };
+    poor.guild.gold = BUILDINGS.forge.levels[0].cost.gold - 1;
     expect(poor.buildBuilding('forge')).toBe('notEnough');
 
     const game = richGame(33);

@@ -2,12 +2,12 @@
 // INVENTORYOVERLAY – das Inventar als Vollbild-Fenster
 // Wird über den Knopf "Inventar" in der Reiterleiste geöffnet, von jedem Bildschirm aus.
 // Oben: Kategorien (Alle, Waffe, Nebenhand, Kopf …). Darunter alle Items als Raster.
-// Klick auf ein Item zeigt Details mit Verkaufen, Zerlegen und Verbessern.
-// Oben steht der Materialbestand (Arkanstaub, Kräuter, Aschenessenz), unten "Schrott verkaufen" und "Schrott zerlegen"
-// (Schrott = Weiß und Grau, ohne Boss-Items und gesperrte Items), dazu "Veraltetes zerlegen":
+// Klick auf ein Item zeigt Details mit Verkaufen und Verbessern.
+// Unten "Schrott verkaufen" (Schrott = Weiß und Grau, ohne Boss-Items und gesperrte Items) und "Veraltetes verkaufen":
 // Veraltet = für keinen Helden ein Upgrade (siehe systems/GearValue.js), solche Items tragen ein Schild "veraltet".
-// "Mehrere auswählen": Items antippen (✓), dann alle markierten verkaufen oder zerlegen (Massen-Verkauf).
-// "Automatisch": Schrott aus neuen Kisten gleich verkaufen oder zerlegen (Einstellung wird gespeichert).
+// "Mehrere auswählen": Items antippen (✓), dann alle markierten verkaufen (Massen-Verkauf).
+// "Automatisch": Schrott aus neuen Kisten gleich verkaufen (Einstellung wird gespeichert).
+// (Material und Zerlegen gibt es seit 2026-11-30 nicht mehr, alles läuft über Gold.)
 // Schließen mit dem X oder der Escape-Taste.
 // ============================================================
 
@@ -19,12 +19,10 @@ import { createItemCanvas } from './PixelArt.js';
 import { describeItemKind, describeSuitableClasses } from './format.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
-import { describeMaterials, createUpgradeButton, applyUpgradeGlow, createMaterialChips } from './UpgradeControls.js';
+import { createUpgradeButton, applyUpgradeGlow } from './UpgradeControls.js';
 import { isOutdated, getOutdatedItems } from '../systems/GearValue.js';
-import { createReforgeControls, createSetReforgeControls } from './CraftingControls.js';
 import { createSetLine } from './SetInfo.js';
 import { createLockButton, createLockBadge } from './LockButton.js';
-import { getSalvageYield } from '../systems/CraftingSystem.js';
 
 export class InventoryOverlay {
   // onNewItemsChanged = Funktion, die bei neuen/gesehenen Items aufgerufen wird
@@ -37,7 +35,7 @@ export class InventoryOverlay {
     this.selectedItemId = null;
     this.hiddenItemIds = new Set(); // Items, die gerade noch in der Kiste "stecken"
     this.newItemIds = new Set();    // frisch gefundene Items bekommen einen Punkt
-    this.selectMode = false;        // Mehrfachauswahl an? (Massen-Verkauf und -Zerlegen)
+    this.selectMode = false;        // Mehrfachauswahl an? (Massen-Verkauf)
     this.selectedIds = new Set();   // in der Mehrfachauswahl markierte Items
 
     this.root = document.createElement('div');
@@ -46,7 +44,6 @@ export class InventoryOverlay {
     this.root.innerHTML = `
       <div class="inventory-header">
         <h2>${t('loot.inventory')} <span class="inventory-count"></span></h2>
-        <span class="inventory-materials" title="${t('loot.materialsInfo')}"></span>
         <button class="close-button" title="${t('loot.closeEsc')}">✕</button>
       </div>
       <div class="inventory-categories"></div>
@@ -59,8 +56,7 @@ export class InventoryOverlay {
           <div class="item-details"></div>
           <div class="junk-buttons">
             <button class="sell-junk-button"></button>
-            <button class="salvage-junk-button"></button>
-            <button class="salvage-outdated-button" title="${t('loot.outdatedInfo')}"></button>
+            <button class="sell-outdated-button" title="${t('loot.outdatedInfo')}"></button>
           </div>
           <div class="auto-junk">
             <div class="hint">${t('loot.autoJunkLabel')}</div>
@@ -81,20 +77,12 @@ export class InventoryOverlay {
       }
     });
 
-    this.root.querySelector('.salvage-junk-button').addEventListener('click', () => {
-      const result = this.game.salvageItems(this.game.getJunkItems().map((item) => item.id));
-      if (result.count > 0) {
-        Sound.salvage();
-        showToast(t('loot.junkSalvaged', { count: result.count, materials: describeMaterials(result.materials) }));
-      }
-    });
-
-    this.root.querySelector('.salvage-outdated-button').addEventListener('click', () => {
+    this.root.querySelector('.sell-outdated-button').addEventListener('click', () => {
       const ids = getOutdatedItems(this.game.guild).filter((item) => !this.hiddenItemIds.has(item.id)).map((item) => item.id);
-      const result = this.game.salvageItems(ids);
+      const result = this.game.sellItems(ids);
       if (result.count > 0) {
-        Sound.salvage();
-        showToast(t('loot.outdatedSalvaged', { count: result.count, materials: describeMaterials(result.materials) }), '#c9b8ff');
+        Sound.coin();
+        showToast(t('loot.outdatedSold', { count: result.count, gold: result.gold }), '#ffd23f');
       }
     });
 
@@ -199,9 +187,6 @@ export class InventoryOverlay {
 
     const items = this.getVisibleItems();
     this.root.querySelector('.inventory-count').textContent = '(' + items.length + ')';
-    const materialsElement = this.root.querySelector('.inventory-materials');
-    materialsElement.innerHTML = '';
-    materialsElement.appendChild(createMaterialChips(this.game.guild.materials));
     this.renderCategories(items);
 
     const shownItems = this.getItemsInCategory(items, this.category);
@@ -227,9 +212,9 @@ export class InventoryOverlay {
     this.renderAutoJunk();
   }
 
-  // ---------- Mehrfachauswahl (Massen-Verkauf und -Zerlegen) ----------
+  // ---------- Mehrfachauswahl (Massen-Verkauf) ----------
 
-  // Statt der Details: Anzahl, Knöpfe zum Markieren, Verkaufen und Zerlegen
+  // Statt der Details: Anzahl, Knöpfe zum Markieren und Verkaufen
   renderSelection(shownItems) {
     // Nicht mehr vorhandene Items fallen aus der Auswahl
     for (const itemId of this.selectedIds) {
@@ -239,13 +224,8 @@ export class InventoryOverlay {
     }
     const selected = [...this.selectedIds].map((itemId) => this.game.guild.findItem(itemId));
     let gold = 0;
-    const materials = {};
     for (const item of selected) {
       gold += item.getSellValue();
-      const yieldOfItem = getSalvageYield(item);
-      for (const materialId in yieldOfItem) {
-        materials[materialId] = (materials[materialId] || 0) + yieldOfItem[materialId];
-      }
     }
     const details = this.root.querySelector('.item-details');
     details.innerHTML = `
@@ -258,12 +238,9 @@ export class InventoryOverlay {
       </div>
       <div class="detail-actions">
         <button class="mass-sell-button">${t('loot.sellFor', { gold })}</button>
-        <button class="mass-salvage-button salvage-button"></button>
       </div>
     `;
-    details.querySelector('.mass-salvage-button').textContent = t('loot.salvageFor', { materials: describeMaterials(materials) || '✧ 0' });
     details.querySelector('.mass-sell-button').disabled = selected.length === 0;
-    details.querySelector('.mass-salvage-button').disabled = selected.length === 0;
     const selectable = (item) => !item.locked;
     details.querySelector('.select-all-button').addEventListener('click', () => {
       Sound.click();
@@ -288,21 +265,15 @@ export class InventoryOverlay {
       Sound.coin();
       showToast(t('loot.itemsSold', { count: result.count, gold: result.gold }), '#ffd23f');
     });
-    details.querySelector('.mass-salvage-button').addEventListener('click', () => {
-      const result = this.game.salvageItems([...this.selectedIds]);
-      this.selectedIds.clear();
-      Sound.salvage();
-      showToast(t('loot.itemsSalvaged', { count: result.count, materials: describeMaterials(result.materials) }), '#c9b8ff');
-    });
   }
 
-  // Einstellung "automatisch verkaufen/zerlegen" für Schrott aus neuen Kisten
+  // Einstellung "automatisch verkaufen" für Schrott aus neuen Kisten
   renderAutoJunk() {
     const container = this.root.querySelector('.auto-junk-buttons');
     container.innerHTML = '';
-    for (const option of [{ id: 'off', label: t('loot.off') }, { id: 'sell', label: t('loot.sell') }, { id: 'salvage', label: t('loot.salvage') }]) {
+    for (const option of [{ id: 'off', label: t('loot.off') }, { id: 'sell', label: t('loot.sell') }]) {
       const button = document.createElement('button');
-      button.className = 'filter-button' + (option.id === 'salvage' ? ' auto-junk-salvage' : '');
+      button.className = 'filter-button';
       button.textContent = option.label;
       button.classList.toggle('active', this.game.guild.autoJunk === option.id);
       button.addEventListener('click', () => {
@@ -412,7 +383,6 @@ export class InventoryOverlay {
       <ul class="detail-stats"></ul>
       <div class="detail-actions">
         <button class="sell-button">${t('loot.sellFor', { gold: item.getSellValue() })}</button>
-        <button class="salvage-button"></button>
       </div>
       <p class="hint detail-upgrade-hint"></p>
     `;
@@ -421,22 +391,11 @@ export class InventoryOverlay {
     if (setLine) {
       details.querySelector('.detail-for').after(setLine);
     }
-    details.querySelector('.salvage-button').textContent = t('loot.salvageFor', { materials: describeMaterials(getSalvageYield(item)) });
     details.querySelector('.detail-actions').appendChild(createUpgradeButton(this.game, item, details));
     details.querySelector('.detail-actions').appendChild(createLockButton(this.game, item));
-    // Gesperrte Items kann man nicht verkaufen oder zerlegen
+    // Gesperrte Items kann man nicht verkaufen
     if (item.locked) {
       details.querySelector('.sell-button').disabled = true;
-      details.querySelector('.salvage-button').disabled = true;
-    }
-    const reforgeControls = createReforgeControls(this.game, item);
-    if (reforgeControls) {
-      details.querySelector('.detail-upgrade-hint').after(reforgeControls);
-    }
-    // Set-Teile: in ein anderes Set umschmieden (Raid-Zutat)
-    const setReforgeControls = createSetReforgeControls(this.game, item);
-    if (setReforgeControls) {
-      details.querySelector('.detail-upgrade-hint').after(setReforgeControls);
     }
     details.querySelector('.detail-upgrade-hint').textContent = item.locked
       ? t('loot.lockedHint')
@@ -467,15 +426,9 @@ export class InventoryOverlay {
       this.render();
     });
 
-    details.querySelector('.salvage-button').addEventListener('click', () => {
-      this.selectedItemId = null;
-      const materials = this.game.salvageItem(item.id);
-      Sound.salvage();
-      showToast(t('loot.itemSalvaged', { name: item.getDisplayName(), materials: describeMaterials(materials) }), rarity.color);
-    });
   }
 
-  // Allen grauen Schrott auf einmal verkaufen (Gold) oder zerlegen (Staub)
+  // Allen Schrott bzw. alles Veraltete auf einmal verkaufen
   renderJunkButtons(items) {
     const junk = items.filter((item) => this.game.isJunk(item));
     const sellButton = this.root.querySelector('.sell-junk-button');
@@ -483,28 +436,11 @@ export class InventoryOverlay {
     sellButton.textContent = t('loot.sellJunk', { count: junk.length, gold: goldValue });
     sellButton.disabled = junk.length === 0;
 
-    const salvageButton = this.root.querySelector('.salvage-junk-button');
-    const total = {};
-    for (const item of junk) {
-      const materials = getSalvageYield(item);
-      for (const materialId in materials) {
-        total[materialId] = (total[materialId] || 0) + materials[materialId];
-      }
-    }
-    salvageButton.textContent = t('loot.salvageJunk', { count: junk.length, materials: describeMaterials(total) || '✧ 0' });
-    salvageButton.disabled = junk.length === 0;
-
-    // Veraltetes zerlegen: alles, was für keinen Helden ein Upgrade ist
-    const outdated = items.filter((item) => isOutdated(this.game.guild, item));
-    const outdatedTotal = {};
-    for (const item of outdated) {
-      const materials = getSalvageYield(item);
-      for (const materialId in materials) {
-        outdatedTotal[materialId] = (outdatedTotal[materialId] || 0) + materials[materialId];
-      }
-    }
-    const outdatedButton = this.root.querySelector('.salvage-outdated-button');
-    outdatedButton.textContent = t('loot.salvageOutdated', { count: outdated.length, materials: describeMaterials(outdatedTotal) || '✧ 0' });
+    // Veraltetes verkaufen: alles, was für keinen Helden ein Upgrade ist (gesperrte nicht)
+    const outdated = items.filter((item) => isOutdated(this.game.guild, item) && !item.locked);
+    const outdatedGold = outdated.reduce((sum, item) => sum + item.getSellValue(), 0);
+    const outdatedButton = this.root.querySelector('.sell-outdated-button');
+    outdatedButton.textContent = t('loot.sellOutdated', { count: outdated.length, gold: outdatedGold });
     outdatedButton.disabled = outdated.length === 0;
   }
 }

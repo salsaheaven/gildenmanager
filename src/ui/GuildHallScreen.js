@@ -1,9 +1,9 @@
 // ============================================================
 // GUILDHALLSCREEN – die Gildenhalle: Gebäude bauen und ausbauen
-//   - oben: Unterhalt pro Tag, Materialbestand und die laufende Baustelle mit Fortschrittsbalken
+//   - oben: Unterhalt pro Tag und die laufende Baustelle mit Fortschrittsbalken
 //   - darunter eine Karte pro Gebäude: Stufe (3 Kästchen), Wirkung jetzt und auf der nächsten Stufe,
 //     Kosten, Bauzeit, Unterhalt und der Knopf "Bauen"
-//   - an der Schmiede und am Alchemielabor (sobald gebaut): Schmieden bzw. Brauen (siehe CraftingControls.js)
+//   - an der Schmiede und am Alchemielabor (sobald gebaut): die Werkstatt mit Arbeitern (siehe WorkshopPanel.js)
 // Es gibt nur eine Baustelle gleichzeitig. Fertig wird ein Bau bei "Tag beenden".
 // Die Zahlen stehen in data/buildings.js, die Regeln in systems/BuildingSystem.js.
 // ============================================================
@@ -11,9 +11,6 @@
 import { t } from '../core/Language.js';
 import { BUILDING_ORDER, getBuilding } from '../data/buildings.js';
 import { getNextLevel, canAffordCost } from '../systems/BuildingSystem.js';
-import { describeMaterials } from './UpgradeControls.js';
-import { getSalvageYield } from '../systems/CraftingSystem.js';
-import { createForgePanel, createBrewPanel } from './CraftingControls.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
 
@@ -21,14 +18,12 @@ export class GuildHallScreen {
   constructor(rootElement, game) {
     this.root = rootElement;
     this.game = game;
-    this.forgeTemplateId = null; // zuletzt gewählte Vorlage beim Schmieden
 
     this.root.innerHTML = `
       <div class="hall-screen">
         <section class="panel hall-header">
           <h2>${t('hall.title')}</h2>
           <div class="hall-info"></div>
-          <div class="hall-dust-hint" hidden></div>
           <div class="hall-warning" hidden>${t('hall.upkeepWarning')}</div>
           <div class="hall-construction"></div>
         </section>
@@ -44,11 +39,10 @@ export class GuildHallScreen {
     const guild = this.game.guild;
     const hall = guild.hall;
 
-    // Kopf: Unterhalt und Material
+    // Kopf: Unterhalt
     const upkeep = this.game.getDailyUpkeep();
-    this.root.querySelector('.hall-info').textContent = t('hall.header', { upkeep, materials: describeMaterials(guild.materials, true) });
+    this.root.querySelector('.hall-info').textContent = t('hall.header', { upkeep });
     this.root.querySelector('.hall-warning').hidden = hall.upkeepPaid;
-    this.renderDustHint();
     this.renderConstruction();
 
     const list = this.root.querySelector('.hall-list');
@@ -58,43 +52,6 @@ export class GuildHallScreen {
       this.addWorkshop(card, buildingId);
       list.appendChild(card);
     }
-  }
-
-  // Fehlt Staub für das nächste Gebäude? Dann erklären, woher er kommt, und Schrott gleich hier zerlegen lassen.
-  renderDustHint() {
-    const guild = this.game.guild;
-    const hint = this.root.querySelector('.hall-dust-hint');
-    const dustMissing = BUILDING_ORDER.some((buildingId) => {
-      const nextLevel = getNextLevel(guild.hall, buildingId);
-      return nextLevel && (nextLevel.cost.dust || 0) > guild.materials.dust;
-    });
-    hint.hidden = !dustMissing;
-    if (!dustMissing) {
-      return;
-    }
-    hint.innerHTML = '<span></span>';
-    hint.querySelector('span').textContent = t('hall.dustHint');
-    const junk = this.game.getJunkItems();
-    if (junk.length === 0) {
-      hint.querySelector('span').textContent += t('hall.dustHintNoJunk');
-      return;
-    }
-    const total = {};
-    for (const item of junk) {
-      const materials = getSalvageYield(item);
-      for (const materialId in materials) {
-        total[materialId] = (total[materialId] || 0) + materials[materialId];
-      }
-    }
-    const button = document.createElement('button');
-    button.className = 'hall-salvage-button';
-    button.textContent = t('loot.salvageJunk', { count: junk.length, materials: describeMaterials(total) });
-    button.addEventListener('click', () => {
-      const result = this.game.salvageItems(junk.map((item) => item.id));
-      Sound.click();
-      showToast(t('loot.junkSalvaged', { count: result.count, materials: describeMaterials(result.materials) }), '#c084fc');
-    });
-    hint.appendChild(button);
   }
 
   // Die laufende Baustelle mit Balken, z.B. "Baustelle: Kaserne Stufe 2 · noch 2 Tage"
@@ -160,8 +117,7 @@ export class GuildHallScreen {
     // Kosten, Bauzeit und Unterhalt der nächsten Stufe
     const costLine = document.createElement('div');
     costLine.className = 'hall-cost';
-    const materialText = describeMaterials(nextLevel.cost);
-    costLine.textContent = t('hall.cost', { gold: nextLevel.cost.gold, materials: materialText, days: formatDays(nextLevel.buildDays), upkeep: nextLevel.upkeep });
+    costLine.textContent = t('hall.cost', { gold: nextLevel.cost.gold, days: formatDays(nextLevel.buildDays), upkeep: nextLevel.upkeep });
     action.appendChild(costLine);
 
     const button = document.createElement('button');
@@ -180,18 +136,9 @@ export class GuildHallScreen {
     return card;
   }
 
-  // Schmiede und Labor sind auch Werkstätten: Sobald sie stehen und der Unterhalt bezahlt ist,
-  // kommt unter die Karte der Bereich zum Schmieden bzw. Brauen
+  // Schmiede und Labor sind auch Werkstätten: Sobald sie stehen, kommt unter die Karte die Werkstatt mit Arbeitern
+  // (wird in Schritt 2 und 3 des Werkstatt-Umbaus gefüllt)
   addWorkshop(card, buildingId) {
-    const hall = this.game.guild.hall;
-    if (buildingId === 'forge' && hall.getEffect('forging', false)) {
-      card.appendChild(createForgePanel(this.game, this.forgeTemplateId, (templateId) => {
-        this.forgeTemplateId = templateId;
-      }));
-    }
-    if (buildingId === 'alchemyLab' && hall.getEffect('brewTier', 0) > 0) {
-      card.appendChild(createBrewPanel(this.game));
-    }
   }
 
   // Bau starten: Hammer-Ton und kurze Meldung

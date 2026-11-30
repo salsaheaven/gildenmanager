@@ -23,14 +23,11 @@ function gameWithHeroes(count, seed = 11) {
 }
 
 describe('Aufgaben-Daten', () => {
-  it('jede Seltenheit hat Sold, Sammel-Mengen sind gültig, Grenze 20', () => {
+  it('jede Seltenheit hat Sold, Grenze 20, „Kräuter sammeln“ gibt es nicht mehr', () => {
     for (const rarityId in HERO_RARITIES) {
       expect(HERO_RARITIES[rarityId].dailyWage).toBeGreaterThan(0);
     }
-    for (const yieldRule of [TASK_RULES.herbYield]) {
-      expect(yieldRule.min).toBeGreaterThan(0);
-      expect(yieldRule.max).toBeGreaterThanOrEqual(yieldRule.min);
-    }
+    expect(HERO_TASKS.herbs).toBeUndefined();
     expect(BALANCING.maxHeroes).toBe(20);
   });
 });
@@ -64,21 +61,6 @@ describe('Aufgaben verteilen', () => {
     game.endDay();
     expect(game.lastDaySummary.tasks[0].skipped).toBe('noGold');
     expect(game.lastDaySummary.tasks[0].xp).toBe(0);
-  });
-
-  it('Kräuter sammeln: jeden Tag etwas im Materiallager', () => {
-    const { game, heroes } = gameWithHeroes(2);
-    game.setHeroTask(heroes[0].id, 'herbs');
-    game.setHeroTask(heroes[1].id, 'herbs');
-    let herbs = 0;
-    for (let day = 0; day < 5; day++) {
-      game.endDay();
-      for (const task of game.lastDaySummary.tasks) {
-        herbs += task.gathered.herbs || 0;
-      }
-    }
-    expect(herbs).toBeGreaterThanOrEqual(10 * TASK_RULES.herbYield.min);
-    expect(game.guild.materials.herbs).toBe(herbs);
   });
 
   it('Verletzte und Helden im Dungeon erledigen keine Aufgabe', () => {

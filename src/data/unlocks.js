@@ -37,8 +37,8 @@ export const UNLOCKS = [
     text: 'Vier andere Gilden kämpfen um dieselben Dungeons. Ticker und Rangliste stehen im Tagesplan.',
   },
   {
-    id: 'crafting', name: 'Zerlegen und Verbessern', screenId: 'inventory', condition: { clears: 1, day: 5 },
-    text: 'Im Inventar kannst du Items zerlegen und mit dem Material andere verbessern (+1 bis +10).',
+    id: 'crafting', name: 'Verbessern', screenId: 'inventory', condition: { clears: 1, day: 5 },
+    text: 'Im Inventar kannst du Items für Gold verbessern (+1 bis +10). Ab +6 kann es schiefgehen.',
   },
   {
     id: 'collection', name: 'Sammelbuch', screenId: 'collection', condition: { bossItems: 1 },
@@ -50,7 +50,7 @@ export const UNLOCKS = [
   },
   {
     id: 'guildHall', name: 'Gildenhalle', screenId: 'hall', condition: { clears: 3, day: 8 },
-    text: 'Baue die Gildenhalle aus: Kaserne, Lazarett, Schmiede und mehr. Neue Aufgabe: Kräuter sammeln (fürs Alchemielabor).',
+    text: 'Baue die Gildenhalle aus: Kaserne, Lazarett, Schmiede und mehr. In Schmiede und Alchemielabor arbeiten angeheuerte Arbeiter jeden Tag für dich.',
   },
 ];
 

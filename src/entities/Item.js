@@ -26,7 +26,7 @@ export class Item {
     this.bossItemId = null; // Boss-Items: feste Kennung aus lootBoxes.js (für das Sammelbuch), sonst null
     this.setId = null;      // Set-Teile: zu welchem Klassen-Set es gehört (data/sets.js), sonst null
     this.suffixIndex = null; // Namenszusatz ("des Bären") als Nummer in ITEM_SUFFIXES, sonst null (siehe systems/ItemNames.js)
-    this.locked = false;    // gesperrt (Schloss): wird von "Bestes anlegen" nicht ausgetauscht, nicht verkauft, nicht zerlegt
+    this.locked = false;    // gesperrt (Schloss): wird von "Bestes anlegen" nicht ausgetauscht, nicht verkauft
     // Nur direkt nach dem Öffnen einer Kiste, wird nicht gespeichert (siehe Game.openBox):
     this.collectionStatus = null; // 'new' / 'improved' / null: was das Item im Sammelbuch bewirkt hat
     this.completedPage = null;    // Sammelbuch-Seite, die durch dieses Item gerade voll wurde

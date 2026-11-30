@@ -4,18 +4,16 @@
 // den Stand der Gilde (welche Stufe, was gerade gebaut wird) hält entities/GuildHall.js.
 //
 // Jedes Gebäude hat 3 Stufen. Pro Stufe:
-//   cost      = Baukosten { gold, dust } (Material siehe data/crafting.js)
+//   cost      = Baukosten { gold } (seit 2026-11-30 nur Gold: vorher Gold + Staub, 1 Staub ≈ 1,5 Gold)
 //   buildDays = so viele Tage dauert der Bau (fertig bei "Tag beenden")
 //   upkeep    = Unterhalt in Gold pro Tag, solange das Gebäude steht (gilt für diese Stufe, nicht zusätzlich)
 //   effects   = Wirkungen auf dieser Stufe (ersetzen die der Stufe davor). Mögliche Felder:
 //     extraHeroSlots      = so viele Helden mehr in der Gilde (Kaserne)
 //     injuryAvoidChance   = Chance, dass ein Gefallener gar nicht verletzt wird (Lazarett)
 //     upgradeChanceBonus  = mehr Erfolgschance beim Verbessern ab +6 (Schmiede, 0.05 = +5 Prozentpunkte)
-//     forging, reforging  = schaltet Schmieden / Umschmieden frei (Schmiede, siehe systems/ForgeSystem.js)
-//     setReforging        = schaltet das Umschmieden von Set-Teilen in ein anderes Set frei (Schmiede Stufe 3, mit Aschenessenz)
-//     forgeCostFactor     = Anteil der Schmiede-Kosten (0.75 = 25 % billiger)
-//     brewTier            = welche Rezepte das Labor brauen kann (Alchemielabor, siehe data/alchemy.js)
-//     brewCostFactor      = Anteil der Kräuter beim Brauen (0.85 = 15 % weniger, siehe data/alchemy.js)
+//     workshopLevel       = Stufe der Schmiede-Werkstatt: was die Arbeiter herstellen können (siehe data/workshops.js)
+//     maxWorkers          = so viele Arbeiter kann die Werkstatt (Schmiede oder Alchemielabor) höchstens beschäftigen
+//     brewTier            = welche Tränke die Alchemisten brauen können (Alchemielabor, siehe data/workshops.js)
 //     trainingXpBonus     = mehr EP beim Training (Trainingshalle, 0.25 = +25 %)
 //     trainingCostFactor  = Anteil der Trainingskosten (0.8 = 20 % billiger)
 //     scoutingRunDays     = für wie viele Kampftage eine Erkundung hält (Kartenraum; ohne Kartenraum 1)
@@ -32,54 +30,55 @@ export const BUILDINGS = {
     name: 'Kaserne',
     description: 'Schlafplätze für mehr Helden',
     levels: [
-      { cost: { gold: 200, dust: 10 }, buildDays: 2, upkeep: 4, effects: { extraHeroSlots: 5 }, text: '+5 Heldenplätze' },
-      { cost: { gold: 450, dust: 45 }, buildDays: 3, upkeep: 8, effects: { extraHeroSlots: 10 }, text: '+10 Heldenplätze' },
-      { cost: { gold: 900, dust: 100 }, buildDays: 4, upkeep: 14, effects: { extraHeroSlots: 15 }, text: '+15 Heldenplätze' },
+      { cost: { gold: 220 }, buildDays: 2, upkeep: 4, effects: { extraHeroSlots: 5 }, text: '+5 Heldenplätze' },
+      { cost: { gold: 520 }, buildDays: 3, upkeep: 8, effects: { extraHeroSlots: 10 }, text: '+10 Heldenplätze' },
+      { cost: { gold: 1050 }, buildDays: 4, upkeep: 14, effects: { extraHeroSlots: 15 }, text: '+15 Heldenplätze' },
     ],
   },
   infirmary: {
     name: 'Lazarett',
     description: 'Heiler kümmern sich um Gefallene, damit sie nicht ausfallen',
     levels: [
-      { cost: { gold: 150, dust: 10 }, buildDays: 1, upkeep: 3, effects: { injuryAvoidChance: 0.25 }, text: '25 % der Gefallenen sind gleich wieder fit' },
-      { cost: { gold: 400, dust: 40 }, buildDays: 2, upkeep: 6, effects: { injuryAvoidChance: 0.5 }, text: '50 % der Gefallenen sind gleich wieder fit' },
-      { cost: { gold: 800, dust: 90 }, buildDays: 3, upkeep: 10, effects: { injuryAvoidChance: 0.75 }, text: '75 % der Gefallenen sind gleich wieder fit' },
+      { cost: { gold: 170 }, buildDays: 1, upkeep: 3, effects: { injuryAvoidChance: 0.25 }, text: '25 % der Gefallenen sind gleich wieder fit' },
+      { cost: { gold: 460 }, buildDays: 2, upkeep: 6, effects: { injuryAvoidChance: 0.5 }, text: '50 % der Gefallenen sind gleich wieder fit' },
+      { cost: { gold: 940 }, buildDays: 3, upkeep: 10, effects: { injuryAvoidChance: 0.75 }, text: '75 % der Gefallenen sind gleich wieder fit' },
     ],
   },
   forge: {
     name: 'Schmiede',
-    description: 'Ausrüstung herstellen und sicherer verbessern',
+    description: 'Arbeiter stellen Ausrüstung her, Verbessern wird sicherer',
     levels: [
-      { cost: { gold: 250, dust: 20 }, buildDays: 2, upkeep: 4, effects: { forging: true, upgradeChanceBonus: 0.05 }, text: 'Schmieden, +5 % Chance beim Verbessern' },
-      { cost: { gold: 550, dust: 65 }, buildDays: 3, upkeep: 8, effects: { forging: true, reforging: true, upgradeChanceBonus: 0.1 }, text: 'Umschmieden, +10 % Chance' },
-      { cost: { gold: 1000, dust: 140 }, buildDays: 4, upkeep: 14, effects: { forging: true, reforging: true, setReforging: true, forgeCostFactor: 0.75, upgradeChanceBonus: 0.15 }, text: 'Set-Teile umschmieden, Schmieden 25 % billiger, +15 % Chance' },
+      { cost: { gold: 280 }, buildDays: 2, upkeep: 4, effects: { workshopLevel: 1, maxWorkers: 2, upgradeChanceBonus: 0.05 }, text: 'Bis zu 2 Arbeiter: zufällige Ausrüstung für deine Helden, +5 % Chance beim Verbessern' },
+      { cost: { gold: 650 }, buildDays: 3, upkeep: 8, effects: { workshopLevel: 2, maxWorkers: 4, upgradeChanceBonus: 0.1 }, text: 'Bis zu 4 Arbeiter, bessere Items, Platz und Rüstungsart wählbar, +10 % Chance' },
+      { cost: { gold: 1210 }, buildDays: 4, upkeep: 14, effects: { workshopLevel: 3, maxWorkers: 6, upgradeChanceBonus: 0.15 }, text: 'Bis zu 6 Arbeiter, noch bessere Items, für eine Klasse, Meisterstück: Set-Teil nach Wahl, +15 % Chance' },
     ],
   },
   alchemyLab: {
     name: 'Alchemielabor',
-    description: 'Braut Tränke aus gesammelten Kräutern',
+    description: 'Alchemisten brauen jeden Tag Tränke für die Vorratskammer',
     levels: [
-      { cost: { gold: 150, dust: 5 }, buildDays: 1, upkeep: 3, effects: { brewTier: 1, brewCostFactor: 1 }, text: 'Heil-, Manatränke und Verbandszeug brauen' },
-      { cost: { gold: 400, dust: 30 }, buildDays: 2, upkeep: 6, effects: { brewTier: 2, brewCostFactor: 0.85 }, text: 'Auch Schutztränke, 15 % weniger Kräuter' },
-      { cost: { gold: 800, dust: 70 }, buildDays: 3, upkeep: 10, effects: { brewTier: 3, brewCostFactor: 0.7 }, text: 'Auch Wutelixier und Steinhaut, 30 % weniger Kräuter' },
+      { cost: { gold: 160 }, buildDays: 1, upkeep: 3, effects: { brewTier: 1, maxWorkers: 2 }, text: 'Bis zu 2 Alchemisten: Heil-, Manatränke und Verbandszeug' },
+      { cost: { gold: 450 }, buildDays: 2, upkeep: 6, effects: { brewTier: 2, maxWorkers: 4 }, text: 'Bis zu 4 Alchemisten, auch Schutztränke' },
+      { cost: { gold: 900 }, buildDays: 3, upkeep: 10, effects: { brewTier: 3, maxWorkers: 6 }, text: 'Bis zu 6 Alchemisten, auch Wutelixier und Steinhaut' },
     ],
   },
+
   trainingHall: {
     name: 'Trainingshalle',
     description: 'Besseres Training für Helden, die nicht kämpfen',
     levels: [
-      { cost: { gold: 200, dust: 10 }, buildDays: 2, upkeep: 4, effects: { trainingXpBonus: 0.25, trainingCostFactor: 0.8 }, text: 'Training +25 % EP, 20 % billiger' },
-      { cost: { gold: 450, dust: 40 }, buildDays: 3, upkeep: 8, effects: { trainingXpBonus: 0.5, trainingCostFactor: 0.6 }, text: 'Training +50 % EP, 40 % billiger' },
-      { cost: { gold: 850, dust: 90 }, buildDays: 4, upkeep: 12, effects: { trainingXpBonus: 0.75, trainingCostFactor: 0.4 }, text: 'Training +75 % EP, 60 % billiger' },
+      { cost: { gold: 220 }, buildDays: 2, upkeep: 4, effects: { trainingXpBonus: 0.25, trainingCostFactor: 0.8 }, text: 'Training +25 % EP, 20 % billiger' },
+      { cost: { gold: 510 }, buildDays: 3, upkeep: 8, effects: { trainingXpBonus: 0.5, trainingCostFactor: 0.6 }, text: 'Training +50 % EP, 40 % billiger' },
+      { cost: { gold: 990 }, buildDays: 4, upkeep: 12, effects: { trainingXpBonus: 0.75, trainingCostFactor: 0.4 }, text: 'Training +75 % EP, 60 % billiger' },
     ],
   },
   mapRoom: {
     name: 'Kartenraum',
     description: 'Karten und Berichte machen Erkundungen wertvoller',
     levels: [
-      { cost: { gold: 150, dust: 10 }, buildDays: 1, upkeep: 3, effects: { scoutingRunDays: 2 }, text: 'Eine Erkundung hält 2 Kampftage' },
-      { cost: { gold: 400, dust: 40 }, buildDays: 2, upkeep: 6, effects: { scoutingRunDays: 3 }, text: 'Eine Erkundung hält 3 Kampftage' },
-      { cost: { gold: 800, dust: 90 }, buildDays: 3, upkeep: 10, effects: { scoutingRunDays: 3, defeatForecast: true }, text: 'Zeigt vorab, woran die Gruppe wohl scheitern würde' },
+      { cost: { gold: 170 }, buildDays: 1, upkeep: 3, effects: { scoutingRunDays: 2 }, text: 'Eine Erkundung hält 2 Kampftage' },
+      { cost: { gold: 460 }, buildDays: 2, upkeep: 6, effects: { scoutingRunDays: 3 }, text: 'Eine Erkundung hält 3 Kampftage' },
+      { cost: { gold: 940 }, buildDays: 3, upkeep: 10, effects: { scoutingRunDays: 3, defeatForecast: true }, text: 'Zeigt vorab, woran die Gruppe wohl scheitern würde' },
     ],
   },
 };

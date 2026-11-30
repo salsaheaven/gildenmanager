@@ -1,16 +1,14 @@
 // ============================================================
-// UPGRADECONTROLS – Zerlegen und Verbessern in der Oberfläche
+// UPGRADECONTROLS – Verbessern in der Oberfläche
 // Benutzt im Inventar (InventoryOverlay) und in der Ausrüstungsliste des Helden (EquipPanel).
-//   - describeMaterials: Material als kurzer Text, z.B. "✧ 12 · ◆ 3"
-//   - createMaterialChips: Materialbestand mit Symbol, Zahl UND Namen, z.B. "✧ 12 Arkanstaub" (oben im Inventar)
-//   - createUpgradeButton: Knopf "Verbessern auf +4 (✧ 12 · 40 Gold)" mit Chance ab +6
+//   - createUpgradeButton: Knopf "Verbessern auf +4 (60 Gold)" mit Chance ab +6
 //   - playUpgradeEffect: Funken (geklappt) oder Riss (fehlgeschlagen) über einem Bereich
 //   - applyUpgradeGlow: verbesserte Items leuchten stärker und zeigen "+3"
 // Die Regeln stehen in systems/CraftingSystem.js, die Zahlen in data/crafting.js.
 // ============================================================
 
 import { t } from '../core/Language.js';
-import { MATERIALS, UPGRADE_RULES } from '../data/crafting.js';
+import { UPGRADE_RULES } from '../data/crafting.js';
 import { getUpgradeCost, canAffordUpgrade } from '../systems/CraftingSystem.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
@@ -18,38 +16,9 @@ import { showToast } from './Toast.js';
 // Wie lange Funken oder Riss zu sehen sind (Millisekunden, passend zur Animation in main.css)
 const EFFECT_DURATION = 900;
 
-// Material als kurzer Text. Leere Sorten werden weggelassen, z.B. "✧ 6 · ❀ 2" oder "✧ 2".
-// showZero = true zeigt auch "❀ 0" (für den Bestand oben im Inventar)
-export function describeMaterials(materials, showZero = false) {
-  const parts = [];
-  for (const materialId in MATERIALS) {
-    const amount = materials[materialId] || 0;
-    if (amount > 0 || showZero) {
-      parts.push(MATERIALS[materialId].icon + ' ' + amount);
-    }
-  }
-  return parts.join(' · ');
-}
-
-// Materialbestand als kleine Kästchen mit Symbol, Zahl und Namen (z.B. "✧ 12 Arkanstaub"),
-// damit man nicht raten muss, was die Symbole bedeuten. Gibt ein Element zurück.
-export function createMaterialChips(materials) {
-  const container = document.createElement('span');
-  container.className = 'material-chips';
-  for (const materialId in MATERIALS) {
-    const material = MATERIALS[materialId];
-    const chip = document.createElement('span');
-    chip.className = 'material-chip';
-    chip.style.setProperty('--material', material.color);
-    chip.textContent = material.icon + ' ' + (materials[materialId] || 0) + ' ' + material.name;
-    container.appendChild(chip);
-  }
-  return container;
-}
-
-// Text für den Knopf, z.B. "Verbessern auf +7 (✧ 31 · 70 Gold · 65 %)"
+// Text für den Knopf, z.B. "Verbessern auf +7 (121 Gold · 65 %)"
 function describeUpgradeCost(cost) {
-  const parts = [describeMaterials(cost), cost.gold + ' ' + t('common.gold')];
+  const parts = [cost.gold + ' ' + t('common.gold')];
   if (cost.chance < 1) {
     parts.push(Math.round(cost.chance * 100) + ' %');
   }

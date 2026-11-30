@@ -20,7 +20,6 @@
 // isRaidChest = nur Raid-Kisten (eine pro Raid-Boss, siehe data/raids.js):
 //               - Legendär (Orange) gibt es NUR hier, und zwar als Waffe oder Ring (legendarySlots)
 //               - Pity: Nach BALANCING.raidLegendaryPityAfter Raid-Kisten ohne Legendär ist die nächste garantiert legendär
-//               - raidIngredients = { min, max }: so viele Raid-Zutaten (Aschenessenz) liegen dazu (zum Umschmieden von Set-Teilen)
 // In allen anderen Kisten ist die Chance auf Legendär 0 (entschieden 2026-11-06: Orange nur noch im Raid).
 // W3 "Seltenheit wieder wertvoll": Späte Kisten (Tempel, Drachenhort, Set-Dungeons) haben ein Item weniger, und Lila
 // ist dort deutlich seltener (Zufalls-Items höchstens ~14 %, in Set-Dungeon-Kisten 8 %). Set-Teile bleiben immer Lila
@@ -234,7 +233,6 @@ export const LOOT_BOXES = [
     shakeTime: 2.8,
     chances: { uncommon: 10, rare: 35, epic: 50, legendary: 5 },
     legendarySlots: ['weapon', 'ring'],
-    raidIngredients: { min: 1, max: 2 },
     bossLoot: [
       { id: 'colossusCore', templateId: 'plateArmor', name: 'Kolosskern-Harnisch', minRarity: 'epic' },
       { id: 'runestoneBand', templateId: 'magicRing', name: 'Runenstein-Reif', minRarity: 'epic' },
@@ -252,7 +250,6 @@ export const LOOT_BOXES = [
     shakeTime: 2.8,
     chances: { uncommon: 10, rare: 35, epic: 50, legendary: 5 },
     legendarySlots: ['weapon', 'ring'],
-    raidIngredients: { min: 1, max: 2 },
     bossLoot: [
       { id: 'plagueFang', templateId: 'fistWeapon', name: 'Seuchenfänge', minRarity: 'epic' },
       { id: 'blightHood', templateId: 'leatherHelmet', name: 'Faulgeruch-Haube', minRarity: 'epic' },
@@ -270,7 +267,6 @@ export const LOOT_BOXES = [
     shakeTime: 2.9,
     chances: { uncommon: 10, rare: 35, epic: 50, legendary: 5 },
     legendarySlots: ['weapon', 'ring'],
-    raidIngredients: { min: 1, max: 2 },
     bossLoot: [
       { id: 'flametongueStaff', templateId: 'staff', name: 'Stab der Flammenzunge', minRarity: 'epic' },
       { id: 'cinderRobe', templateId: 'clothArmor', name: 'Aschenrobe', minRarity: 'epic' },
@@ -288,7 +284,6 @@ export const LOOT_BOXES = [
     shakeTime: 3.2,
     chances: { uncommon: 5, rare: 30, epic: 55, legendary: 10 },
     legendarySlots: ['weapon', 'ring'],
-    raidIngredients: { min: 2, max: 3 },
     bossLoot: [
       { id: 'ashCrown', templateId: 'plateHelmet', name: 'Krone des Aschenkönigs', minRarity: 'epic' },
       { id: 'kingslayerAxe', templateId: 'axe', name: 'Königsfäller', minRarity: 'epic' },
@@ -308,7 +303,6 @@ export const LOOT_BOXES = [
     shakeTime: 2.9,
     chances: { uncommon: 5, rare: 35, epic: 54, legendary: 6 },
     legendarySlots: ['weapon', 'ring'],
-    raidIngredients: { min: 1, max: 2 },
     bossLoot: [
       { id: 'glacierWard', templateId: 'shield', name: 'Gletscherwall', minRarity: 'epic' },
       { id: 'frostboundBoots', templateId: 'leatherBoots', name: 'Frostgebundene Stiefel', minRarity: 'epic' },
@@ -326,7 +320,6 @@ export const LOOT_BOXES = [
     shakeTime: 2.9,
     chances: { uncommon: 5, rare: 35, epic: 54, legendary: 6 },
     legendarySlots: ['weapon', 'ring'],
-    raidIngredients: { min: 1, max: 2 },
     bossLoot: [
       { id: 'stormcallerLute', templateId: 'lute', name: 'Laute des Sturmrufers', minRarity: 'epic' },
       { id: 'tidecrestHood', templateId: 'clothHelmet', name: 'Gezeitenkrone', minRarity: 'epic' },
@@ -344,7 +337,6 @@ export const LOOT_BOXES = [
     shakeTime: 3.0,
     chances: { uncommon: 5, rare: 35, epic: 54, legendary: 6 },
     legendarySlots: ['weapon', 'ring'],
-    raidIngredients: { min: 1, max: 2 },
     bossLoot: [
       { id: 'bonewingBow', templateId: 'bow', name: 'Knochenschwingen-Bogen', minRarity: 'epic' },
       { id: 'ossuaryPlate', templateId: 'plateBoots', name: 'Beinhaus-Schritte', minRarity: 'epic' },
@@ -362,7 +354,6 @@ export const LOOT_BOXES = [
     shakeTime: 3.0,
     chances: { uncommon: 5, rare: 35, epic: 54, legendary: 6 },
     legendarySlots: ['weapon', 'ring'],
-    raidIngredients: { min: 1, max: 2 },
     bossLoot: [
       { id: 'umbralKatana', templateId: 'katana', name: 'Klinge der Finsternis', minRarity: 'epic' },
       { id: 'duskVest', templateId: 'leatherArmor', name: 'Dämmerweste', minRarity: 'epic' },
@@ -380,7 +371,6 @@ export const LOOT_BOXES = [
     shakeTime: 3.6,
     chances: { uncommon: 0, rare: 25, epic: 60, legendary: 15 },
     legendarySlots: ['weapon', 'ring'],
-    raidIngredients: { min: 2, max: 3 },
     bossLoot: [
       { id: 'worldbreaker', templateId: 'mace', name: 'Weltenbrecher', minRarity: 'epic' },
       { id: 'voidheartRing', templateId: 'magicRing', name: 'Herz der Leere', minRarity: 'epic' },

@@ -45,13 +45,6 @@ export const HERO_TASKS = {
     color: '#5aa9ff',
     choosable: true,
   },
-  herbs: {
-    name: 'Kräuter sammeln',
-    description: 'Sammelt Kräuter, aus denen das Alchemielabor Tränke braut',
-    color: '#9be15d',
-    choosable: true,
-    unlock: 'guildHall',
-  },
   scouting: {
     name: 'Erkunden',
     description: 'Erkundet einen Dungeon: deckt den nächsten Boss auf und bereitet die nächsten Runs dort vor',
@@ -66,9 +59,6 @@ export const TASK_RULES = {
   // Fehlt das Gold, fällt das Training aus (der Held ruht sich aus).
   trainingCost: 15,
   trainingXpShareOfBoss: 0.33,
-
-  // Kräuter sammeln: zufällig zwischen min und max Stück pro Tag
-  herbYield: { min: 1, max: 3 },
 
   // Erkunden: Jede Erkundung deckt einen weiteren Teil des Dungeons auf (einen Boss samt den Gegnern davor,
   // siehe systems/DungeonKnowledge.js) und bereitet den nächsten Kampftag dort vor

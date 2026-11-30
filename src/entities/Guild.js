@@ -37,7 +37,6 @@ export class Guild {
     this.dungeonAttempts = {}; // Dungeon-id → wie oft versucht (egal wie es ausging)
     this.reports = [];         // Berichte über abgeschlossene Runs (neueste zuerst)
     this.collection = new CollectionBook(); // Sammelbuch: welche Boss-Items schon gefunden wurden
-    this.materials = { dust: 0, herbs: 0, ashEssence: 0 }; // Materiallager: Staub, Kräuter, Aschenessenz (siehe data/crafting.js)
     this.supplies = {};        // Vorratskammer: Verbrauchsgut-id → Anzahl (siehe data/consumables.js)
     this.dailyOffer = [];      // heutiges Tagesangebot des Händlers (Liste von Verbrauchsgut-ids)
     this.scoutedDungeons = {}; // vorbereitete Dungeons: Dungeon-id → wie viele Kampftage die Erkundung noch hält
@@ -62,7 +61,7 @@ export class Guild {
 
     // Pity-Zähler: Items seit dem letzten epischen oder legendären Item
     this.itemsSinceEpic = 0;
-    // Automatische Verwertung von Schrott (Weiß und Grau) aus neuen Kisten: 'off', 'sell' oder 'salvage'
+    // Automatischer Verkauf von Schrott (Weiß und Grau) aus neuen Kisten: 'off' oder 'sell'
     this.autoJunk = 'off';
     // Raid-Pity: Raid-Kisten seit dem letzten legendären Item (siehe BALANCING.raidLegendaryPityAfter)
     this.raidChestsSinceLegendary = 0;
@@ -265,34 +264,6 @@ export class Guild {
     return null;
   }
 
-  // Legt Material ins Lager, z.B. addMaterials({ dust: 3, herbs: 1 }). Fehlende Sorten zählen als 0.
-  addMaterials(materials) {
-    for (const materialId in this.materials) {
-      this.materials[materialId] += materials[materialId] || 0;
-    }
-  }
-
-  // Ist genug Material da? cost = z.B. { dust: 14 } (Gold zählt hier nicht)
-  hasMaterials(cost) {
-    for (const materialId in this.materials) {
-      if (this.materials[materialId] < (cost[materialId] || 0)) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  // Nimmt Material aus dem Lager. Gibt false zurück (und nimmt nichts), wenn es nicht reicht.
-  spendMaterials(cost) {
-    if (!this.hasMaterials(cost)) {
-      return false;
-    }
-    for (const materialId in this.materials) {
-      this.materials[materialId] -= cost[materialId] || 0;
-    }
-    return true;
-  }
-
   // ---------- Vorratskammer ----------
 
   countSupply(consumableId) {
@@ -337,7 +308,6 @@ export class Guild {
       dungeonAttempts: this.dungeonAttempts,
       reports: this.reports,
       collection: this.collection.toSaveData(),
-      materials: this.materials,
       supplies: this.supplies,
       dailyOffer: this.dailyOffer,
       scoutedDungeons: this.scoutedDungeons,
@@ -381,7 +351,6 @@ export class Guild {
     guild.dungeonAttempts = data.dungeonAttempts || {};
     guild.reports = data.reports || [];
     guild.collection = CollectionBook.fromSaveData(data.collection);
-    guild.materials = data.materials;
     guild.supplies = data.supplies;
     guild.dailyOffer = data.dailyOffer;
     guild.scoutedDungeons = data.scoutedDungeons;

@@ -7,7 +7,7 @@
 //      Antippen klappt die Zeile auf: Vorräte tauschen, Anweisungen, Ersatz/Aussetzen/Auflösen, "Zum Dungeon".
 //      An Raid-Tagen (sobald der Raid offen ist) steht oben die Raid-Zeile.
 //      Darunter: "Gruppe einplanen" (nur wenn eine Gruppe möglich ist), "Bericht von gestern", "Tag beenden" (PC).
-//   3. Helden ohne Kampf: freie Helden bekommen eine Aufgabe (Ausruhen, Training, Kräuter, Erkunden …).
+//   3. Helden ohne Kampf: freie Helden bekommen eine Aufgabe (Ausruhen, Training, Erkunden …).
 //      Verletzte stehen zusammen in einer Zeile ("3 verletzt: A, B – morgen fit"), Verband nur, wenn welcher da ist.
 //   4. Neues vom Server (Ticker und Rangliste), zugeklappt.
 // Die volle Gruppen-Planung bleibt auf dem Dungeon-Bildschirm.
@@ -507,7 +507,7 @@ export class DayPlanScreen {
 
     const select = document.createElement('select');
     for (const taskId in HERO_TASKS) {
-      // Nicht wählbar, oder noch nicht freigeschaltet (z.B. Kräuter sammeln erst mit der Gildenhalle)
+      // Nicht wählbar, oder noch nicht freigeschaltet (z.B. Erkunden erst nach dem ersten Dungeon)
       const unlock = HERO_TASKS[taskId].unlock;
       if (!HERO_TASKS[taskId].choosable || (unlock && !this.game.isFeatureUnlocked(unlock) && hero.task.taskId !== taskId)) {
         continue;

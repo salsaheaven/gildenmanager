@@ -151,12 +151,6 @@ export const Sound = {
     }
   },
 
-  // Zerlegen: kurzes Knirschen nach unten
-  salvage() {
-    playTone(260, 0, 0.05, 'sawtooth', 0.04);
-    playTone(180, 0.05, 0.08, 'sawtooth', 0.04);
-  },
-
   // Verbessern geklappt: zwei Hammerschläge auf den Amboss, dann ein heller Klang.
   // level = neue Stufe (je höher, desto höher der Schlussklang)
   upgradeSuccess(level) {

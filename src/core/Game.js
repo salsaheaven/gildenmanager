@@ -18,8 +18,7 @@
 //   'gameWon'              → der Endboss ist zum ersten Mal besiegt (Daten: die Endauswertung)
 // ============================================================
 
-import { getSalvageYield, upgradeItem } from '../systems/CraftingSystem.js';
-import { forgeItem, reforgeItem, reforgeSetItem } from '../systems/ForgeSystem.js';
+import { upgradeItem } from '../systems/CraftingSystem.js';
 import { getSlotsWithNewGear, markSlotSeen, markItemSeen } from '../systems/NewGear.js';
 import { countPossibleGroups, groupHeroesByPosition, checkGroup } from '../systems/GroupCounter.js';
 import { getPositionId, GROUP_NAMES } from '../data/groupRules.js';
@@ -32,7 +31,6 @@ import { UNLOCKS } from '../data/unlocks.js';
 import { chooseBestItems } from '../systems/BestGear.js';
 import { getItemName } from '../systems/ItemNames.js';
 import { getKnownCount, getKnowledgeTotal, getKnowledgeLevel, isEncounterKnown, getKnownDamageTypes, getHiddenMechanicNames, revealDefeatedBosses } from '../systems/DungeonKnowledge.js';
-import { brew } from '../systems/AlchemySystem.js';
 import { START_TEAM_RULES, START_TEAM_CLASSES } from '../data/startTeam.js';
 import { advanceRivals, recordPlayerClear, recordPlayerRaidKill, getLeaderboard } from '../systems/RivalSystem.js';
 import { getDayPlan } from '../systems/DayPlan.js';
@@ -143,7 +141,7 @@ export class Game {
       }
     }
 
-    // 3. Aufgaben der anderen Helden (Training, Kräuter, Erkunden), danach der Sold für alle
+    // 3. Aufgaben der anderen Helden (Training, Erkunden), danach der Sold für alle
     const taskResults = resolveHeroTasks(this.guild, taskEntries, this.random);
     for (const taskResult of taskResults) {
       if (taskResult.levelsGained > 0) {
@@ -300,17 +298,17 @@ export class Game {
       item.collectionStatus = entry.status;
       item.completedPage = entry.completedPage;
     }
-    // Automatische Verwertung: Schrott (Weiß und Grau) gleich verkaufen bzw. zerlegen (siehe setAutoJunk).
-    // Das Item bleibt in der Liste (für die Anzeige beim Öffnen), item.autoJunked sagt, was damit passiert ist.
-    if (this.guild.autoJunk !== 'off') {
+    // Automatischer Verkauf: Schrott (Weiß und Grau) gleich verkaufen (siehe setAutoJunk).
+    // Das Item bleibt in der Liste (für die Anzeige beim Öffnen), item.autoJunked sagt, dass es verkauft wurde.
+    if (this.guild.autoJunk === 'sell') {
       const junkIds = items.filter((item) => this.isJunk(item)).map((item) => item.id);
-      const result = this.guild.autoJunk === 'sell' ? this.sellItems(junkIds, false) : this.salvageItems(junkIds, false);
+      const result = this.sellItems(junkIds, false);
       for (const item of items) {
         if (junkIds.includes(item.id)) {
-          item.autoJunked = this.guild.autoJunk;
+          item.autoJunked = 'sell';
         }
       }
-      items.autoJunk = { mode: this.guild.autoJunk, count: result.count, gold: result.gold || 0, materials: result.materials || {} };
+      items.autoJunk = { count: result.count, gold: result.gold };
     }
     // Das erste Boss-Item schaltet das Sammelbuch frei
     this.updateUnlocks();
@@ -331,36 +329,7 @@ export class Game {
     return gold;
   }
 
-  // ---------- Aktionen: Zerlegen & Verbessern (siehe data/crafting.js) ----------
-
-  // Zerlegt ein Item aus dem Inventar zu Material. Gibt das Material zurück ({ dust })
-  // oder null (Item nicht da oder gesperrt).
-  salvageItem(itemId) {
-    const found = this.guild.findItem(itemId);
-    if (!found || found.locked) {
-      return null;
-    }
-    const item = this.guild.removeItem(itemId);
-    const materials = getSalvageYield(item);
-    this.guild.addMaterials(materials);
-    this.emit('changed');
-    return materials;
-  }
-
-  // Zerlegt alle Items einer Seltenheit (z.B. allen Schrott), gesperrte nicht. Gibt das Material zusammen zurück.
-  salvageAllOfRarity(rarityId) {
-    const total = {};
-    for (const item of this.guild.inventory.filter((entry) => entry.rarityId === rarityId && !entry.locked)) {
-      this.guild.removeItem(item.id);
-      const materials = getSalvageYield(item);
-      for (const materialId in materials) {
-        total[materialId] = (total[materialId] || 0) + materials[materialId];
-      }
-    }
-    this.guild.addMaterials(total);
-    this.emit('changed');
-    return total;
-  }
+  // ---------- Aktionen: Verbessern (siehe data/crafting.js) ----------
 
   // Verbessert ein Item um eine Stufe (im Inventar oder bei einem Helden angelegt).
   // Gibt 'success', 'failed', 'maxLevel', 'notEnough' oder 'notFound' zurück.
@@ -371,56 +340,6 @@ export class Game {
     }
     const result = upgradeItem(this.guild, item, this.random);
     this.emit('changed');
-    return result;
-  }
-
-  // ---------- Aktionen: Schmieden und Brauen (siehe systems/ForgeSystem.js und AlchemySystem.js) ----------
-
-  // Schmiedet ein weißes Item nach einer Vorlage (Platz + Rüstungsart). Gibt { result, item } zurück,
-  // result = 'ok', 'noForge' (keine Schmiede) oder 'notEnough' (Material fehlt).
-  forgeItem(templateId) {
-    const outcome = forgeItem(this.guild, this.lootSystem, templateId);
-    if (outcome.result === 'ok') {
-      this.emit('itemForged', outcome.item);
-      this.emit('changed');
-    }
-    return outcome;
-  }
-
-  // Schmiedet ein Rüstungsteil aus dem Inventar in eine andere Rüstungsart um.
-  // Gibt 'ok', 'notFound', 'noReforge', 'notArmor', 'wrongTarget' oder 'notEnough' zurück.
-  reforgeItem(itemId, targetTemplateId) {
-    const item = this.guild.findItem(itemId);
-    if (!item) {
-      return 'notFound';
-    }
-    const result = reforgeItem(this.guild, this.lootSystem, item, targetTemplateId);
-    if (result === 'ok') {
-      this.emit('changed');
-    }
-    return result;
-  }
-
-  // Schmiedet ein Set-Teil (im Inventar oder angelegt) in ein anderes Set um (kostet Raid-Zutaten).
-  // Braucht Schmiede Stufe 3. Gibt 'ok', 'notFound', 'notSetItem', 'noSetReforge', 'wrongTarget' oder 'notEnough' zurück.
-  reforgeSetItem(itemId, targetSetId) {
-    const item = this.guild.findItemAnywhere(itemId);
-    if (!item) {
-      return 'notFound';
-    }
-    const result = reforgeSetItem(this.guild, this.lootSystem, item, targetSetId);
-    if (result === 'ok') {
-      this.emit('changed');
-    }
-    return result;
-  }
-
-  // Braut einmal ein Rezept im Alchemielabor. Gibt 'ok', 'noLab' oder 'notEnough' zurück.
-  brewRecipe(recipeId) {
-    const result = brew(this.guild, recipeId);
-    if (result === 'ok') {
-      this.emit('changed');
-    }
     return result;
   }
 
@@ -436,9 +355,9 @@ export class Game {
     return this.guild.inventory.filter((item) => this.isJunk(item));
   }
 
-  // Automatische Verwertung neuer Kisten-Items: 'off', 'sell' oder 'salvage'
+  // Automatischer Verkauf von Schrott aus neuen Kisten: 'off' oder 'sell'
   setAutoJunk(mode) {
-    if (!['off', 'sell', 'salvage'].includes(mode)) {
+    if (!['off', 'sell'].includes(mode)) {
       return;
     }
     this.guild.autoJunk = mode;
@@ -464,29 +383,6 @@ export class Game {
       this.emit('changed');
     }
     return { count: count, gold: gold };
-  }
-
-  // Zerlegt mehrere Items auf einmal (gesperrte bleiben). Gibt { count, materials } zurück.
-  salvageItems(itemIds, emitChange = true) {
-    let count = 0;
-    const materials = {};
-    for (const itemId of itemIds) {
-      const item = this.guild.findItem(itemId);
-      if (!item || item.locked) {
-        continue;
-      }
-      this.guild.removeItem(itemId);
-      const yieldOfItem = getSalvageYield(item);
-      for (const materialId in yieldOfItem) {
-        materials[materialId] = (materials[materialId] || 0) + yieldOfItem[materialId];
-      }
-      count++;
-    }
-    this.guild.addMaterials(materials);
-    if (emitChange) {
-      this.emit('changed');
-    }
-    return { count: count, materials: materials };
   }
 
   // Verkauft alle Items einer Seltenheit (z.B. allen Schrott), gesperrte nicht. Gibt das Gold zurück.
@@ -894,7 +790,7 @@ export class Game {
   }
 
   // Stellt die gemerkte Ausrüstung wieder her ("Rückgängig" nach "Bestes anlegen").
-  // Items, die es inzwischen nicht mehr im Inventar gibt (verkauft, zerlegt), werden übersprungen.
+  // Items, die es inzwischen nicht mehr im Inventar gibt (verkauft), werden übersprungen.
   restoreEquipment(snapshot) {
     for (const heroId in snapshot) {
       const hero = this.guild.findHero(Number(heroId));
@@ -919,7 +815,7 @@ export class Game {
   }
 
   // Sperrt ein Item oder öffnet das Schloss wieder (im Inventar oder angelegt).
-  // Gesperrte Items tauscht "Bestes anlegen" nicht aus, und man kann sie nicht verkaufen oder zerlegen.
+  // Gesperrte Items tauscht "Bestes anlegen" nicht aus, und man kann sie nicht verkaufen.
   // Gibt den neuen Zustand zurück (true = gesperrt) oder null, wenn es das Item nicht gibt.
   toggleItemLock(itemId) {
     const item = this.guild.findItemAnywhere(itemId);

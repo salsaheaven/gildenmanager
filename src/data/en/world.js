@@ -9,7 +9,6 @@ export const HERO_TASKS_EN = {
   injured: { name: 'Recovering', description: 'Is injured and can\'t fight today' },
   rest: { name: 'Resting', description: 'Has no task today' },
   training: { name: 'Training', description: 'Gains experience without risk; the trainer costs gold' },
-  herbs: { name: 'Gather herbs', description: 'Gathers herbs the alchemy lab brews potions from' },
   scouting: { name: 'Scout', description: 'Scouts a dungeon: reveals the next boss and prepares the next runs there' },
 };
 
@@ -17,10 +16,10 @@ export const BUILDINGS_EN = {
   barracks: { name: 'Barracks', description: 'Beds for more heroes', levels: { 0: { text: '+5 hero slots' }, 1: { text: '+10 hero slots' }, 2: { text: '+15 hero slots' } } },
   infirmary: { name: 'Infirmary', description: 'Healers look after the fallen so they don\'t drop out',
     levels: { 0: { text: '25 % of the fallen are fit again right away' }, 1: { text: '50 % of the fallen are fit again right away' }, 2: { text: '75 % of the fallen are fit again right away' } } },
-  forge: { name: 'Forge', description: 'Make gear and upgrade more safely',
-    levels: { 0: { text: 'Forging, +5 % upgrade chance' }, 1: { text: 'Reforging, +10 % chance' }, 2: { text: 'Reforge set pieces, forging 25 % cheaper, +15 % chance' } } },
-  alchemyLab: { name: 'Alchemy lab', description: 'Brews potions from gathered herbs',
-    levels: { 0: { text: 'Brew healing and mana potions and bandages' }, 1: { text: 'Also ward potions, 15 % fewer herbs' }, 2: { text: 'Also fury elixir and stoneskin, 30 % fewer herbs' } } },
+  forge: { name: 'Forge', description: 'Workers make gear, upgrading becomes safer',
+    levels: { 0: { text: 'Up to 2 workers: random gear for your heroes, +5 % upgrade chance' }, 1: { text: 'Up to 4 workers, better items, choose slot and armor type, +10 % chance' }, 2: { text: 'Up to 6 workers, even better items, for one class, masterwork: set piece of your choice, +15 % chance' } } },
+  alchemyLab: { name: 'Alchemy lab', description: 'Alchemists brew potions for the storeroom every day',
+    levels: { 0: { text: 'Up to 2 alchemists: healing and mana potions and bandages' }, 1: { text: 'Up to 4 alchemists, also ward potions' }, 2: { text: 'Up to 6 alchemists, also fury elixir and stoneskin' } } },
   trainingHall: { name: 'Training hall', description: 'Better training for heroes who don\'t fight',
     levels: { 0: { text: 'Training +25 % XP, 20 % cheaper' }, 1: { text: 'Training +50 % XP, 40 % cheaper' }, 2: { text: 'Training +75 % XP, 60 % cheaper' } } },
   mapRoom: { name: 'Map room', description: 'Maps and reports make scouting more valuable',
@@ -40,21 +39,15 @@ export const CONSUMABLES_EN = {
   stoneskin: { name: 'Stoneskin potion', strongAt: 'heavy hits on the tank and the group', description: 'All heroes take −10 % damage' },
 };
 
-export const MATERIALS_EN = {
-  dust: { name: 'Arcane dust' },
-  herbs: { name: 'Herbs' },
-  ashEssence: { name: 'Ash essence' },
-};
-
 export const UNLOCKS_EN = {
   tavern: { name: 'Tavern', text: 'New applicants wait in the tavern every day. More heroes mean more groups.' },
   talents: { name: 'Talents', text: 'From level 5, heroes pick talents. Every row offers two paths.' },
   shop: { name: 'Merchant', text: 'The merchant sells potions. Two fitting potions often make hard dungeons doable: each group takes up to 2 into the dungeon.' },
   rivals: { name: 'Other guilds', text: 'Four other guilds compete for the same dungeons. News ticker and leaderboard are in the day plan.' },
-  crafting: { name: 'Salvage and upgrade', text: 'In the inventory you can salvage items and use the material to upgrade others (+1 to +10).' },
+  crafting: { name: 'Upgrading', text: 'In the inventory you can upgrade items for gold (+1 to +10). From +6 it can fail.' },
   collection: { name: 'Collection', text: 'Every boss item goes into the collection. A full page gives a title, and from then on that dungeon\'s boss items drop at least in purple.' },
   raid: { name: 'Raid', text: 'The Ash Halls are open! On days 6 and 7 of every week your raid (10 to 20 heroes) sets out; there are no dungeons on those days. Put together the lineup in the Raid tab.' },
-  guildHall: { name: 'Guild hall', text: 'Expand the guild hall: barracks, infirmary, forge and more. New task: gather herbs (for the alchemy lab).' },
+  guildHall: { name: 'Guild hall', text: 'Expand the guild hall: barracks, infirmary, forge and more. In the forge and alchemy lab, hired workers work for you every day.' },
 };
 
 export const COUNTERS_EN = {

@@ -25,7 +25,7 @@ export const BALANCING = {
   missingBossItemChance: 0.5,
 
   // Schrott-Verwertung: Items bis zu dieser Seltenheit gelten als "Schrott" (Weiß und Grau).
-  // Knöpfe "Schrott verkaufen/zerlegen" und die automatische Verwertung neuer Kisten-Items nutzen diese Grenze.
+  // Knopf "Schrott verkaufen" und der automatische Verkauf neuer Kisten-Items nutzen diese Grenze.
   junkMaxRarity: 'common',
   // So oft wird eine Waffe (oder ein Schild) aus einer Kiste gegen eine getauscht, die ein eigener Held tragen darf (0.7 = 70 %)
   ownClassWeaponChance: 0.7,

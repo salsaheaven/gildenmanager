@@ -12,7 +12,7 @@
 //   Karten, die für einen Helden ein Upgrade sind, tragen ein Band "▲ Upgrade für <Name> (+12)";
 //   bei gleicher Seltenheit kommen Upgrades zuletzt.
 //   Die ruhende Truhe ist antippbar und öffnet die nächste Kiste.
-//   6. Danach: Zerlegen direkt im Ergebnis. Items antippen (markiert ✓), dann "Markierte zerlegen".
+//   6. Danach: Verkaufen direkt im Ergebnis. Items antippen (markiert ✓), dann "X verkaufen".
 //      "Schwache markieren" markiert alles unter Episch (ohne Boss-Items und gesperrte Items).
 // ============================================================
 
@@ -23,8 +23,6 @@ import { BALANCING } from '../data/balancing.js';
 import { createChestCanvas, createItemCanvas } from './PixelArt.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
-import { describeMaterials } from './UpgradeControls.js';
-import { getSalvageYield } from '../systems/CraftingSystem.js';
 import { getRarity, getRarityRank } from '../data/rarities.js';
 import { findBestUpgrade } from '../systems/GearValue.js';
 
@@ -211,8 +209,7 @@ export class LootBoxScreen {
     const allItems = [];
     let bestBoxType = null;
     let bestRank = -1;
-    const autoJunk = { mode: this.game.guild.autoJunk, count: 0, gold: 0, materials: {} };
-    const ingredients = {};
+    const autoJunk = { count: 0, gold: 0 };
     for (const boxType of LOOT_BOXES) {
       while (this.game.guild.countBoxes(boxType.id) > 0) {
         const items = this.game.openBox(boxType.id);
@@ -229,10 +226,6 @@ export class LootBoxScreen {
         if (items.autoJunk) {
           autoJunk.count += items.autoJunk.count;
           autoJunk.gold += items.autoJunk.gold;
-          addMaterials(autoJunk.materials, items.autoJunk.materials);
-        }
-        if (items.ingredients) {
-          addMaterials(ingredients, items.ingredients);
         }
       }
     }
@@ -241,9 +234,6 @@ export class LootBoxScreen {
     }
     allItems.sort((a, b) => a.getRarityRank() - b.getRarityRank());
     allItems.autoJunk = autoJunk;
-    if (Object.keys(ingredients).length > 0) {
-      allItems.ingredients = ingredients;
-    }
     this.playOpening(bestBoxType, allItems, TIME_BETWEEN_ITEMS_FAST);
   }
 
@@ -322,7 +312,7 @@ export class LootBoxScreen {
     if (window.innerWidth <= MOBILE_WIDTH) {
       card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-    // Automatisch verkaufte/zerlegte Items liegen nicht mehr im Inventar
+    // Automatisch verkaufte Items liegen nicht mehr im Inventar
     if (!item.autoJunked) {
       this.inventory.revealItem(item);
     }
@@ -385,12 +375,12 @@ export class LootBoxScreen {
       card.appendChild(band);
     }
 
-    // Schrott, der automatisch verwertet wurde (Einstellung im Inventar)
+    // Schrott, der automatisch verkauft wurde (Einstellung im Inventar)
     if (item.autoJunked) {
       card.classList.add('auto-junked');
       const stamp = document.createElement('div');
       stamp.className = 'auto-junk-stamp';
-      stamp.textContent = item.autoJunked === 'sell' ? t('loot.sold') : t('loot.salvaged');
+      stamp.textContent = t('loot.sold');
       card.appendChild(stamp);
     }
 
@@ -415,61 +405,57 @@ export class LootBoxScreen {
     showToast(t('loot.titleUnlocked', { title: page.title }), '#ffd23f');
   }
 
-  // ---------- Zerlegen im Ergebnis ----------
+  // ---------- Verkaufen im Ergebnis ----------
 
-  // Nach dem Öffnen: Karten lassen sich zum Zerlegen markieren (nicht bei gesperrten Items)
-  enableSalvageSelection() {
-    this.salvageIds = new Set();
+  // Nach dem Öffnen: Karten lassen sich zum Verkaufen markieren (nicht bei gesperrten Items)
+  enableSellSelection() {
+    this.sellIds = new Set();
     for (const card of this.itemsElement.querySelectorAll('.item-card')) {
       const item = this.game.guild.findItem(Number(card.dataset.itemId));
       if (!item || item.locked) {
         continue;
       }
-      card.classList.add('salvage-selectable');
+      card.classList.add('sell-selectable');
       card.addEventListener('click', () => {
         Sound.click();
-        if (this.salvageIds.has(item.id)) {
-          this.salvageIds.delete(item.id);
+        if (this.sellIds.has(item.id)) {
+          this.sellIds.delete(item.id);
         } else {
-          this.salvageIds.add(item.id);
+          this.sellIds.add(item.id);
         }
-        this.updateSalvageMarks();
+        this.updateSellMarks();
       });
     }
   }
 
-  // Häkchen an den markierten Karten und der Text auf dem Knopf (mit dem Material, das es gibt)
-  updateSalvageMarks() {
+  // Häkchen an den markierten Karten und der Text auf dem Knopf (mit dem Gold, das es gibt)
+  updateSellMarks() {
     for (const card of this.itemsElement.querySelectorAll('.item-card')) {
-      card.classList.toggle('salvage-marked', this.salvageIds.has(Number(card.dataset.itemId)));
+      card.classList.toggle('sell-marked', this.sellIds.has(Number(card.dataset.itemId)));
     }
-    const button = this.actionsElement.querySelector('.salvage-result-button');
+    const button = this.actionsElement.querySelector('.sell-result-button');
     if (!button) {
       return;
     }
-    const total = {};
-    for (const itemId of this.salvageIds) {
+    let gold = 0;
+    for (const itemId of this.sellIds) {
       const item = this.game.guild.findItem(itemId);
-      if (!item) {
-        continue;
-      }
-      const materials = getSalvageYield(item);
-      for (const materialId in materials) {
-        total[materialId] = (total[materialId] || 0) + materials[materialId];
+      if (item) {
+        gold += item.getSellValue();
       }
     }
-    button.disabled = this.salvageIds.size === 0;
-    button.textContent = this.salvageIds.size === 0
+    button.disabled = this.sellIds.size === 0;
+    button.textContent = this.sellIds.size === 0
       ? t('loot.tapToMark')
-      : t('loot.salvageCount', { count: this.salvageIds.size, materials: describeMaterials(total) });
+      : t('loot.sellCount', { count: this.sellIds.size, gold });
   }
 
-  // Knöpfe zum Zerlegen unter dem Ergebnis
-  renderSalvageActions() {
+  // Knöpfe zum Verkaufen unter dem Ergebnis
+  renderSellActions() {
     const row = document.createElement('div');
-    row.className = 'button-row salvage-result-row';
+    row.className = 'button-row sell-result-row';
     const markButton = document.createElement('button');
-    markButton.className = 'salvage-mark-weak-button';
+    markButton.className = 'sell-mark-weak-button';
     markButton.textContent = t('loot.markWeak');
     markButton.title = t('loot.markWeakInfo');
     markButton.addEventListener('click', () => {
@@ -477,65 +463,50 @@ export class LootBoxScreen {
       for (const item of this.currentItems) {
         const stillThere = this.game.guild.findItem(item.id);
         if (stillThere && !item.locked && !item.bossItemId && getRarityRank(item.rarityId) < getRarityRank('epic')) {
-          this.salvageIds.add(item.id);
+          this.sellIds.add(item.id);
         }
       }
-      this.updateSalvageMarks();
+      this.updateSellMarks();
     });
-    const salvageButton = document.createElement('button');
-    salvageButton.className = 'salvage-result-button';
-    salvageButton.addEventListener('click', () => this.salvageMarked());
-    row.append(markButton, salvageButton);
+    const sellButton = document.createElement('button');
+    sellButton.className = 'sell-result-button';
+    sellButton.addEventListener('click', () => this.sellMarked());
+    row.append(markButton, sellButton);
     this.actionsElement.prepend(row);
-    this.updateSalvageMarks();
+    this.updateSellMarks();
   }
 
-  // Zerlegt alle markierten Items und blendet ihre Karten aus
-  salvageMarked() {
-    const total = {};
-    let count = 0;
-    for (const itemId of this.salvageIds) {
-      const materials = this.game.salvageItem(itemId);
-      if (!materials) {
-        continue;
-      }
-      count++;
-      for (const materialId in materials) {
-        total[materialId] = (total[materialId] || 0) + materials[materialId];
-      }
+  // Verkauft alle markierten Items und blendet ihre Karten aus
+  sellMarked() {
+    const ids = [...this.sellIds];
+    const result = this.game.sellItems(ids);
+    for (const itemId of ids) {
       const card = this.itemsElement.querySelector('.item-card[data-item-id="' + itemId + '"]');
       if (card) {
-        card.classList.add('salvaged');
+        card.classList.add('sold');
       }
     }
-    this.salvageIds.clear();
-    if (count > 0) {
-      Sound.salvage();
-      showToast(t('loot.itemsSalvaged', { count, materials: describeMaterials(total) }), '#c9b8ff');
+    this.sellIds.clear();
+    if (result.count > 0) {
+      Sound.coin();
+      showToast(t('loot.itemsSold', { count: result.count, gold: result.gold }), '#ffd23f');
     }
-    this.updateSalvageMarks();
+    this.updateSellMarks();
   }
 
   finishOpening() {
-    // Automatische Verwertung melden
+    // Automatischen Verkauf melden
     if (this.currentItems && this.currentItems.autoJunk && this.currentItems.autoJunk.count > 0) {
       const auto = this.currentItems.autoJunk;
-      showToast(auto.mode === 'sell' ? t('loot.autoSold', { count: auto.count, gold: auto.gold })
-        : t('loot.autoSalvaged', { count: auto.count, materials: describeMaterials(auto.materials) }), '#9d9d9d');
-    }
-    // Raid-Kisten: die Raid-Zutaten dazu melden
-    if (this.currentItems && this.currentItems.ingredients) {
-      showToast(t('loot.ashEssence', { materials: describeMaterials(this.currentItems.ingredients) }), '#ff8000');
+      showToast(t('loot.autoSold', { count: auto.count, gold: auto.gold }), '#9d9d9d');
     }
     this.isOpening = false;
     this.timers = [];
     this.renderBoxList();
     this.renderActions();
-    // Zerlegen im Ergebnis (erst, wenn Zerlegen freigeschaltet ist)
-    if (this.game.isFeatureUnlocked('crafting')) {
-      this.enableSalvageSelection();
-      this.renderSalvageActions();
-    }
+    // Verkaufen direkt im Ergebnis
+    this.enableSellSelection();
+    this.renderSellActions();
   }
 
   // Knöpfe "Fertig" und "Noch eine öffnen" (direkt weitermachen)
@@ -600,9 +571,3 @@ function getPityHint(progress) {
   return hint;
 }
 
-// Material-Mengen zusammenzählen: target += source (beide { materialId: Anzahl })
-function addMaterials(target, source) {
-  for (const materialId in source) {
-    target[materialId] = (target[materialId] || 0) + source[materialId];
-  }
-}

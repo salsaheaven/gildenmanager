@@ -1,7 +1,7 @@
 // ============================================================
 // LOCKBUTTON – Knopf "Sperren" an einem Item (Ausrüstungsliste und Inventar)
 // Ein gesperrtes Item (🔒) tauscht "Bestes anlegen" bzw. "Bestes ausrüsten" nicht aus,
-// und man kann es nicht verkaufen oder zerlegen. Von Hand an- und ablegen geht weiterhin.
+// und man kann es nicht verkaufen. Von Hand an- und ablegen geht weiterhin.
 // Die Regel steht in Game.toggleItemLock und Game.equipBestItems.
 // createLockBadge = kleines 🔒 für Kacheln und Ausrüstungsplätze.
 // ============================================================

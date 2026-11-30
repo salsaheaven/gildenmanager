@@ -18,7 +18,6 @@ import { STAT_NAMES, SLOT_NAMES, ARMOR_TYPES, ITEM_SUFFIXES, ITEM_TEMPLATES } fr
 import { HERO_TASKS } from '../heroTasks.js';
 import { BUILDINGS } from '../buildings.js';
 import { CONSUMABLES } from '../consumables.js';
-import { MATERIALS } from '../crafting.js';
 import { UNLOCKS } from '../unlocks.js';
 import { COUNTERS } from '../counters.js';
 import { COLLECTION_PAGES } from '../collectionBook.js';
@@ -67,7 +66,6 @@ export const DATA_TRANSLATIONS_EN = [
   { name: 'HERO_TASKS', target: HERO_TASKS, texts: WORLD.HERO_TASKS_EN },
   { name: 'BUILDINGS', target: BUILDINGS, texts: WORLD.BUILDINGS_EN },
   { name: 'CONSUMABLES', target: CONSUMABLES, texts: WORLD.CONSUMABLES_EN },
-  { name: 'MATERIALS', target: MATERIALS, texts: WORLD.MATERIALS_EN },
   { name: 'UNLOCKS', target: UNLOCKS, texts: WORLD.UNLOCKS_EN },
   { name: 'COUNTERS', target: COUNTERS, texts: WORLD.COUNTERS_EN },
   { name: 'COLLECTION_PAGES', target: COLLECTION_PAGES, texts: WORLD.COLLECTION_PAGES_EN },

@@ -10,7 +10,7 @@
 //                      0 = Resistenzen ignorieren). So lässt sich messen, wie viel Resistenzen bringen.
 //   ausgeben: freiwillig. Dann gibt der Bot Gold aus wie ein sparsamer Spieler: Er baut die Gildenhalle aus
 //             (sobald freigeschaltet, immer die niedrigste Stufe zuerst), nimmt 2 Heiltränke mit, wenn das Gold reicht,
-//             und zerlegt alles, was für keinen Helden ein Upgrade ist (für den Staub der Gebäude). So zeigt sich, ob Gold knapp ist.
+//             und verkauft alles, was für keinen Helden ein Upgrade ist. So zeigt sich, ob Gold knapp ist.
 // Beispiel: node tools/bot-durchlauf.mjs 60 20 level 0.5
 //           node tools/bot-durchlauf.mjs 90 6 level 0.5 ausgeben
 //
@@ -160,14 +160,12 @@ function buyPotions(game) {
   return ['healingPotions', 'healingPotions'];
 }
 
-// Ausgeben: alles zerlegen, was für keinen Helden ein Upgrade ist (gesperrte Items nicht)
-function salvageUnused(game) {
+// Ausgeben: alles verkaufen, was für keinen Helden ein Upgrade ist (gesperrte Items nicht)
+function sellUnused(game) {
   const heroes = game.guild.heroes;
   const isUseful = (item) => heroes.some((hero) => hero.canEquip(item) && hero.getUpgradeValue(item) > 0);
   const ids = game.guild.inventory.filter((item) => !item.locked && !isUseful(item)).map((item) => item.id);
-  for (const itemId of ids) {
-    game.salvageItem(itemId);
-  }
+  game.sellItems(ids);
 }
 
 // Alle Kisten öffnen und zählen, wie viele Items für irgendwen ein Upgrade (nach Werten) sind
@@ -304,9 +302,9 @@ for (let savegame = 1; savegame <= SAVEGAMES; savegame++) {
         stats.firstClearDays[report.dungeonId].push(game.day - startDay);
       }
     }
-    // Ausgeben: Was gestern nicht angelegt wurde, wird zu Staub (vor dem Öffnen, damit die neue Beute bis morgen bleibt)
+    // Ausgeben: Was gestern nicht angelegt wurde, wird verkauft (vor dem Öffnen, damit die neue Beute bis morgen bleibt)
     if (SPEND) {
-      salvageUnused(game);
+      sellUnused(game);
     }
     openAllChests(game, day);
     if (getLootPeriod(day)) {

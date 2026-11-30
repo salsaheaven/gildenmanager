@@ -9,7 +9,7 @@
 //   noch fehlt (Chancen in data/balancing.js)
 // - Resistenzen: Zufalls-Items haben manchmal eine zufällige Resistenz (Chance und Höhe in rarities.js)
 // - Raid-Kisten: Legendär nur hier, immer als Waffe oder Ring; eigenes Pity (garantiert nach X Kisten ohne
-//   Legendär); dazu Raid-Zutaten (Aschenessenz)
+//   Legendär)
 // ============================================================
 
 import { Item } from '../entities/Item.js';
@@ -60,10 +60,6 @@ export class LootSystem {
     if (boxType.isRaidChest) {
       const gotLegendary = items.some((item) => item.rarityId === 'legendary');
       guild.raidChestsSinceLegendary = gotLegendary ? 0 : guild.raidChestsSinceLegendary + 1;
-      // Raid-Zutaten zum Umschmieden von Set-Teilen
-      const ingredients = this.random.integer(boxType.raidIngredients.min, boxType.raidIngredients.max);
-      guild.addMaterials({ ashEssence: ingredients });
-      items.ingredients = { ashEssence: ingredients }; // für die Anzeige beim Öffnen
     }
 
     guild.stats.boxesOpened++;

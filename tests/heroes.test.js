@@ -327,15 +327,13 @@ describe('Gesperrte Items (Schloss)', () => {
     expect(hero.equipment.weapon.id).toBe(81);
   });
 
-  it('gesperrte Items lassen sich nicht verkaufen oder zerlegen, auch nicht als Schrott', () => {
+  it('gesperrte Items lassen sich nicht verkaufen, auch nicht als Schrott', () => {
     const game = new Game(1);
     const item = new Item(90, 'sword', 'poor', 'Rostiges Schwert', { attack: 1 });
     game.guild.addItem(item);
     game.toggleItemLock(item.id);
     expect(game.sellItem(item.id)).toBe(0);
-    expect(game.salvageItem(item.id)).toBe(null);
     game.sellAllOfRarity('poor');
-    game.salvageAllOfRarity('poor');
     expect(game.guild.findItem(item.id)).toBe(item);
   });
 

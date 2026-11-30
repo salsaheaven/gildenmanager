@@ -24,7 +24,6 @@ import { getServerFirstTitle } from '../systems/RivalSystem.js';
 import { showToast } from './Toast.js';
 import { HERO_TASKS } from '../data/heroTasks.js';
 import { describeSupplies } from './SupplyPicker.js';
-import { describeMaterials } from './UpgradeControls.js';
 import { getRarity } from '../data/rarities.js';
 import { createDefeatCausesView } from './DefeatCausesView.js';
 import { Hero } from '../entities/Hero.js';
@@ -689,9 +688,6 @@ function describeTaskResult(task) {
       return t('dayEnd.trainingSkipped', { name: task.name });
     }
     return t('dayEnd.trained', { name: task.name, xp: task.xp, level: task.levelsGained > 0 ? task.newLevel : null });
-  }
-  if (task.taskId === 'herbs') {
-    return t('dayEnd.gathered', { name: task.name, task: HERO_TASKS[task.taskId].name, materials: describeMaterials(task.gathered) });
   }
   if (task.taskId === 'scouting' && task.scoutedDungeonId) {
     const found = task.revealedBossId ? t('dayEnd.revealed', { name: getBoss(task.revealedBossId).name }) : t('dayEnd.allKnown');

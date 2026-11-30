@@ -19,13 +19,13 @@ export function getNextLevel(hall, buildingId) {
   return building.levels[level];
 }
 
-// Hat die Gilde genug Gold und Material? cost = { gold, dust }
+// Hat die Gilde genug Gold? cost = { gold }
 export function canAffordCost(guild, cost) {
-  return guild.canAfford(cost.gold) && guild.materials.dust >= cost.dust;
+  return guild.canAfford(cost.gold);
 }
 
 // Kann der Bau beginnen? Gibt 'ok' oder einen Grund zurück:
-// 'maxLevel' (schon Stufe 3), 'busy' (es wird schon etwas gebaut), 'notEnough' (Gold oder Material fehlt)
+// 'maxLevel' (schon Stufe 3), 'busy' (es wird schon etwas gebaut), 'notEnough' (Gold fehlt)
 export function checkConstruction(guild, buildingId) {
   const nextLevel = getNextLevel(guild.hall, buildingId);
   if (nextLevel === null) {
@@ -48,7 +48,6 @@ export function startConstruction(guild, buildingId) {
   }
   const nextLevel = getNextLevel(guild.hall, buildingId);
   guild.spendGold(nextLevel.cost.gold);
-  guild.materials.dust -= nextLevel.cost.dust;
   guild.hall.construction = {
     buildingId: buildingId,
     targetLevel: guild.hall.getLevel(buildingId) + 1,
