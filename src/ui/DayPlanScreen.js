@@ -17,7 +17,7 @@
 import { t } from '../core/Language.js';
 import { getDayPlan } from '../systems/DayPlan.js';
 import { HERO_TASKS } from '../data/heroTasks.js';
-import { getTrainingCost } from '../systems/HeroTaskSystem.js';
+import { getTrainingCost, getGoldJobEarning } from '../systems/HeroTaskSystem.js';
 import { createHeroCanvas } from './PixelArt.js';
 import { createCompactRiskBadge } from './RiskBadge.js';
 import { createIconChip } from './UiIcons.js';
@@ -165,6 +165,12 @@ export class DayPlanScreen {
     if (plan.entries.length > 0) {
       const costs = this.game.getDailyWages() + training;
       wages.appendChild(createIconChip('coin', '−' + costs, t('dayPlan.costsInfo', { wages: this.game.getDailyWages(), training })));
+    }
+    // Einnahmen heute Abend durch "Gold verdienen" (grün daneben)
+    const earnings = plan.entries.filter((entry) => entry.taskId === 'goldJob')
+      .reduce((sum, entry) => sum + getGoldJobEarning(entry.hero), 0);
+    if (earnings > 0) {
+      wages.appendChild(createIconChip('coin', '+' + earnings, t('dayPlan.earningsInfo', { gold: earnings, count: plan.counts.goldJob }), 'ok'));
     }
 
     // Hinweis, was man als Nächstes tun könnte: kurz, die Erklärung in der Info-Blase
@@ -492,6 +498,10 @@ export class DayPlanScreen {
       const option = document.createElement('option');
       option.value = taskId;
       option.textContent = HERO_TASKS[taskId].name;
+      // Bei "Gold verdienen" gleich sehen, wie viel dieser Held bringt
+      if (taskId === 'goldJob') {
+        option.textContent = t('dayPlan.goldJobOption', { name: HERO_TASKS[taskId].name, gold: getGoldJobEarning(hero) });
+      }
       select.appendChild(option);
     }
     select.value = hero.task.taskId;

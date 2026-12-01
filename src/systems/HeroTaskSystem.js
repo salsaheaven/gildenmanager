@@ -2,6 +2,7 @@
 // HEROTASKSYSTEM – erledigt bei "Tag beenden" die Aufgaben der Helden, die nicht kämpfen,
 // und bezahlt den Sold aller Helden.
 //   Training        = EP ohne Risiko, kostet Gold (fehlt das Gold, fällt es aus)
+//   Gold verdienen  = bringt etwa den eigenen Sold
 //   Erkunden        = deckt den nächsten Boss des Dungeons auf und bereitet die nächsten Runs dort vor.
 //                     Ist der Dungeon danach ganz erkundet, wechselt die Aufgabe für morgen von selbst zum nächsten
 //                     offenen, nicht ganz erkundeten Dungeon (oder auf Training bzw. Ausruhen, wenn alles bekannt ist).
@@ -29,9 +30,15 @@ export function getTrainingCost(guild) {
   return Math.round(TASK_RULES.trainingCost * guild.hall.getEffect('trainingCostFactor', 1));
 }
 
+// Wie viel Gold verdient dieser Held an einem Tag mit "Gold verdienen"? (etwa sein Sold)
+export function getGoldJobEarning(hero) {
+  return Math.round(HERO_RARITIES[hero.rarityId].dailyWage * TASK_RULES.goldJobShareOfWage);
+}
+
 // Erledigt die Aufgaben. entries = [{ hero, taskId }] (nur Helden, die heute nicht kämpfen und nicht verletzt sind)
 // random = Zufall des Spiels. Gibt pro Held ein Ergebnis zurück:
-//   { heroId, name, taskId, xp, levelsGained, newLevel, scoutedDungeonId, revealedBossId, skipped }
+//   { heroId, name, taskId, xp, gold, levelsGained, newLevel, scoutedDungeonId, revealedBossId, skipped }
+//   gold = mit "Gold verdienen" verdientes Gold (sonst 0)
 //   revealedBossId = beim Erkunden neu aufgedeckter Boss (null, wenn schon alles bekannt war)
 //   skipped = Grund, warum die Aufgabe ausfiel (z.B. 'noGold'), sonst null
 //   nextTask = beim Erkunden: neue Aufgabe ab morgen, wenn der Dungeon jetzt ganz erkundet ist
@@ -42,7 +49,7 @@ export function resolveHeroTasks(guild, entries, random) {
     const hero = entry.hero;
     const result = {
       heroId: hero.id, name: hero.name, taskId: entry.taskId,
-      xp: 0, levelsGained: 0, newLevel: hero.level, scoutedDungeonId: null, revealedBossId: null,
+      xp: 0, gold: 0, levelsGained: 0, newLevel: hero.level, scoutedDungeonId: null, revealedBossId: null,
       skipped: null, nextTask: null, note: null,
     };
 
@@ -54,6 +61,9 @@ export function resolveHeroTasks(guild, entries, random) {
       } else {
         result.skipped = 'noGold';
       }
+    } else if (entry.taskId === 'goldJob') {
+      result.gold = getGoldJobEarning(hero);
+      guild.addGold(result.gold);
     } else if (entry.taskId === 'scouting') {
       const dungeonId = hero.task.dungeonId;
       if (dungeonId) {

@@ -9,6 +9,7 @@ export const HERO_TASKS_EN = {
   injured: { name: 'Recovering', description: 'Is injured and can\'t fight today' },
   rest: { name: 'Resting', description: 'Has no task today' },
   training: { name: 'Training', description: 'Gains experience without risk; the trainer costs gold' },
+  goldJob: { name: 'Earn gold', description: 'Takes odd jobs in town and earns about their own wage' },
   scouting: { name: 'Scout', description: 'Scouts a dungeon: reveals the next boss and prepares the next runs there' },
 };
 

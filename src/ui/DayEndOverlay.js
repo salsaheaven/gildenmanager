@@ -742,6 +742,9 @@ function describeTaskResult(task) {
     }
     return t('dayEnd.trained', { name: task.name, xp: task.xp, level: task.levelsGained > 0 ? task.newLevel : null });
   }
+  if (task.taskId === 'goldJob') {
+    return t('dayEnd.goldJob', { name: task.name, gold: task.gold });
+  }
   if (task.taskId === 'scouting' && task.scoutedDungeonId) {
     const found = task.revealedBossId ? t('dayEnd.revealed', { name: getBoss(task.revealedBossId).name }) : t('dayEnd.allKnown');
     // Hinweis, wenn der Held ab morgen woanders erkundet oder trainiert (siehe HeroTaskSystem.js)

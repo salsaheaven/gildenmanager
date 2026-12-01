@@ -9,6 +9,7 @@
 //               'dungeon', 'raid' und 'injured' ergeben sich von selbst (eingeplant, im Raid bzw. verletzt).
 //
 // Gestrichen 2026-11-29: "Aufträge erledigen" und "Rohstoffe sammeln" (laut Messung wirkungslos, siehe KONZEPT.md).
+// Neu 2026-12-01: "Gold verdienen" bringt etwa den eigenen Sold (ein Held, der nicht kämpft, kostet dann nichts).
 //
 // Gewählte Aufgaben bleiben stehen, bis man sie ändert (wer heute trainiert, trainiert morgen weiter).
 // Erledigt werden sie bei "Tag beenden" (systems/HeroTaskSystem.js).
@@ -45,6 +46,12 @@ export const HERO_TASKS = {
     color: '#5aa9ff',
     choosable: true,
   },
+  goldJob: {
+    name: 'Gold verdienen',
+    description: 'Nimmt Gelegenheitsarbeit in der Stadt an und verdient etwa seinen eigenen Sold',
+    color: '#ffb000',
+    choosable: true,
+  },
   scouting: {
     name: 'Erkunden',
     description: 'Erkundet einen Dungeon: deckt den nächsten Boss auf und bereitet die nächsten Runs dort vor',
@@ -59,6 +66,10 @@ export const TASK_RULES = {
   // Fehlt das Gold, fällt das Training aus (der Held ruht sich aus).
   trainingCost: 15,
   trainingXpShareOfBoss: 0.33,
+
+  // Gold verdienen: bringt diesen Anteil des eigenen Solds (1 = genau der Sold, siehe dailyWage in heroRarities.js).
+  // Seltene Helden verdienen also mehr, kosten aber auch mehr Sold.
+  goldJobShareOfWage: 1,
 
   // Erkunden: Jede Erkundung deckt einen weiteren Teil des Dungeons auf (einen Boss samt den Gegnern davor,
   // siehe systems/DungeonKnowledge.js) und bereitet den nächsten Kampftag dort vor

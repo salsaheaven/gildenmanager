@@ -142,7 +142,7 @@ export class Game {
       }
     }
 
-    // 3. Aufgaben der anderen Helden (Training, Erkunden), danach der Sold für alle
+    // 3. Aufgaben der anderen Helden (Training, Gold verdienen, Erkunden), danach der Sold für alle
     const taskResults = resolveHeroTasks(this.guild, taskEntries, this.random);
     for (const taskResult of taskResults) {
       if (taskResult.levelsGained > 0) {

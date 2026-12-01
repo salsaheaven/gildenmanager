@@ -5,7 +5,7 @@ import { Game } from '../src/core/Game.js';
 import { TASK_RULES, HERO_TASKS } from '../src/data/heroTasks.js';
 import { HERO_RARITIES } from '../src/data/heroRarities.js';
 import { BALANCING } from '../src/data/balancing.js';
-import { getTrainingXp } from '../src/systems/HeroTaskSystem.js';
+import { getTrainingXp, getGoldJobEarning } from '../src/systems/HeroTaskSystem.js';
 
 // Ein Spiel mit count angeheuerten Helden und viel Gold
 function gameWithHeroes(count, seed = 11) {
@@ -43,6 +43,21 @@ describe('Aufgaben verteilen', () => {
     game.endDay();
     expect(hero.task.taskId).toBe('training');
     expect(HERO_TASKS.training.choosable).toBe(true);
+  });
+
+  it('Gold verdienen bringt etwa den eigenen Sold, auch ohne Gold in der Kasse', () => {
+    const { game, heroes } = gameWithHeroes(1);
+    const hero = heroes[0];
+    expect(game.setHeroTask(hero.id, 'goldJob')).toBe('ok');
+    const earning = getGoldJobEarning(hero);
+    expect(earning).toBe(Math.round(HERO_RARITIES[hero.rarityId].dailyWage * TASK_RULES.goldJobShareOfWage));
+    expect(earning).toBeGreaterThan(0);
+    // Ohne Gold: Erst wird verdient, dann der Sold bezahlt, der Held bleibt zufrieden
+    game.guild.gold = 0;
+    game.endDay();
+    expect(game.lastDaySummary.tasks[0].gold).toBe(earning);
+    expect(hero.task.taskId).toBe('goldJob');
+    expect(hero.unpaidDays).toBe(0);
   });
 
   it('Training bringt EP und kostet Gold; ohne Gold fällt es aus', () => {
