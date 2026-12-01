@@ -59,6 +59,8 @@ export function getDailyTodos(guild, lastDaySummary) {
   }
   // Heute ist Raid-Tag, aber die Raid-Aufstellung reicht nicht (zu wenige Helden, Tanks oder Heiler)
   add('raidNotReady', guild.raidPlan.notReadyToday ? 1 : 0, 'raid');
+  // Raid-Beute, die noch verteilt werden muss (Beuteverteilung, siehe LootCouncil.js)
+  add('raidLoot', guild.raidLoot.length, 'lootCouncil');
   add('boxes', guild.boxes.length, 'treasury');
   add('newGear', guild.heroes.filter((hero) => getSlotsWithNewGear(guild, hero).length > 0).length, 'heroes');
   if (unlocked('talents')) {

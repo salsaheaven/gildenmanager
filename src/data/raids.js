@@ -14,6 +14,13 @@
 //                  gegen genau diesen Boss einen Stapel, höchstens maxStacks. Pro Stapel zählen
 //                  damageDone (+0.05 = +5 % Schaden) und damageTaken (−0.03 = −3 % erlittener Schaden).
 //                  Nach dem Sieg über den Boss fallen seine Stapel auf 0 (siehe entities/RaidPlan.js).
+//   lootCouncil  = Beuteverteilung (siehe systems/LootCouncil.js, entschieden 2026-12-01):
+//                  Items aus Raid-Kisten ab minRarity kommen nicht ins Inventar, sondern warten, bis man entscheidet,
+//                  welcher Raid-Held sie bekommt (oder sie ins Lager legt).
+//                  motivated  = wer ein Item bekommt, kämpft am nächsten Raid-Tag mit diesen Wirkungen
+//                  impatientAfter = wer so oft leer ausging, obwohl er das Item gebraucht hätte, ist "ungeduldig"
+//                  impatient  = Wirkungen im Raid, solange er ungeduldig ist (bis er selbst etwas bekommt)
+//                  (damageDone +0.1 = +10 % Schaden, damageTaken −0.05 = −5 % erlittener Schaden)
 //
 // Ein Raid (RAIDS):
 //   id, name, description = Anzeige
@@ -47,6 +54,12 @@ export const RAID_RULES = {
   minTanks: 2,
   minHealers: 4,
   determination: { maxStacks: 5, damageDone: 0.05, damageTaken: -0.03 },
+  lootCouncil: {
+    minRarity: 'epic',
+    motivated: { damageDone: 0.1, damageTaken: -0.05 },
+    impatientAfter: 3,
+    impatient: { damageDone: -0.1, damageTaken: 0 },
+  },
 };
 
 export const RAIDS = [

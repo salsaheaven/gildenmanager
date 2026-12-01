@@ -30,6 +30,7 @@ import { updateUnlocks, getUnannouncedUnlocks } from '../systems/Unlocks.js';
 import { UNLOCKS } from '../data/unlocks.js';
 import { chooseBestItems } from '../systems/BestGear.js';
 import { getItemName } from '../systems/ItemNames.js';
+import { needsDistribution, findRaidLoot, getLootWanters, takeRaidLoot, rewardReceiver } from '../systems/LootCouncil.js';
 import { getDungeonDamageTypes } from '../systems/DungeonDamageTypes.js';
 import { START_TEAM_RULES, START_TEAM_CLASSES } from '../data/startTeam.js';
 import { advanceRivals, recordPlayerClear, recordPlayerRaidKill, getLeaderboard } from '../systems/RivalSystem.js';
@@ -300,6 +301,17 @@ export class Game {
       return null;
     }
     const items = box.open(this.lootSystem, this.guild);
+    // Raid-Kisten: Die besten Items warten auf die Beuteverteilung (siehe systems/LootCouncil.js).
+    // Bekommen darf sie, wer beim letzten Raid-Tag dabei war.
+    if (box.getType().isRaidChest) {
+      for (const item of items) {
+        if (needsDistribution(item)) {
+          this.guild.removeItem(item.id);
+          this.guild.raidLoot.push({ item: item, eligibleHeroIds: this.guild.lastRaiderIds.slice() });
+          item.awaitsDistribution = true; // für die Anzeige beim Öffnen
+        }
+      }
+    }
     // Boss-Items ins Sammelbuch eintragen. Was neu oder besser ist, steht danach am Item (für die Anzeige).
     for (const item of items) {
       const entry = this.guild.collection.record(item);
@@ -322,6 +334,43 @@ export class Game {
     this.updateUnlocks();
     this.emit('changed');
     return items;
+  }
+
+  // ---------- Beuteverteilung im Raid (siehe systems/LootCouncil.js) ----------
+
+  // Wartende Raid-Beute mit allen, die sie wollen: [{ item, wanters: [{ hero, gain }] }]
+  getRaidLoot() {
+    return this.guild.raidLoot.map((entry) => ({ item: entry.item, wanters: getLootWanters(this.guild, entry) }));
+  }
+
+  // Gibt ein Raid-Item einem Helden: Er legt es gleich an und ist motiviert, die anderen gehen leer aus.
+  // Gibt 'ok', 'notFound' oder 'cannotEquip' zurück.
+  giveRaidLoot(itemId, heroId) {
+    const entry = findRaidLoot(this.guild, itemId);
+    const hero = this.guild.findHero(heroId);
+    if (!entry || !hero) {
+      return 'notFound';
+    }
+    if (!hero.canEquip(entry.item)) {
+      return 'cannotEquip';
+    }
+    const item = takeRaidLoot(this.guild, entry, heroId);
+    rewardReceiver(hero);
+    this.guild.addItem(item);
+    this.equipItemQuietly(heroId, item.id);
+    this.emit('changed');
+    return 'ok';
+  }
+
+  // Legt ein Raid-Item ins Lager (Inventar): Niemand bekommt es, alle, die es wollten, gehen leer aus.
+  storeRaidLoot(itemId) {
+    const entry = findRaidLoot(this.guild, itemId);
+    if (!entry) {
+      return false;
+    }
+    this.guild.addItem(takeRaidLoot(this.guild, entry, null));
+    this.emit('changed');
+    return true;
   }
 
   // Verkauft ein Item. Gibt das erhaltene Gold zurück (0, wenn es das Item nicht gibt oder es gesperrt ist).
@@ -1471,6 +1520,8 @@ export class Game {
     const startIndex = this.getNextRaidEncounterIndex();
     const groups = getFightingGroups(this.guild, plan);
     const seed = Math.floor(this.random.next() * 2147483647);
+    // Wer heute im Raid kämpft, darf die Beute der heutigen Raid-Kisten bekommen (Beuteverteilung)
+    this.guild.lastRaiderIds = groups.flat().map((hero) => hero.id);
     // Raid-Entschlossenheit: Stapel gegen Bosse, an denen der Raid schon gewipet ist (siehe RaidPlan)
     const result = simulateRaidRun({ groups: groups, raidId: raid.id, startIndex: startIndex, seed: seed, recordLog: true,
       determination: plan.determination });
@@ -1498,6 +1549,10 @@ export class Game {
       // Raid-Entschlossenheit nach einem Wipe am Boss: { bossId, stacks } (sonst null)
       determinationGained: null,
     };
+    // Die Motivation durch ein Raid-Item gilt für genau einen Raid-Tag
+    for (const hero of groups.flat()) {
+      hero.lootMotivated = false;
+    }
     result.encounters.forEach((encounterResult, offset) => {
       const encounter = raid.encounters[startIndex + offset];
       if (encounterResult.outcome !== 'victory') {
@@ -1582,6 +1637,9 @@ export class Game {
     // Item-Namen in der aktuellen Sprache neu bauen (falls seit dem Speichern die Sprache gewechselt hat)
     for (const item of game.guild.getAllItems()) {
       item.name = getItemName(item);
+    }
+    for (const entry of game.guild.raidLoot) {
+      entry.item.name = getItemName(entry.item);
     }
     // Ebenso die Namen der stehenden Gruppen ("Gruppe A" ↔ "Group A")
     for (const group of game.guild.standingGroups) {

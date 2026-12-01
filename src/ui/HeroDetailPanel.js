@@ -7,6 +7,7 @@
 // Klick auf einen Ausrüstungsplatz öffnet die Ausrüstungsliste für diesen Platz (EquipPanel).
 // ============================================================
 
+import { isLootImpatient } from '../systems/LootCouncil.js';
 import { t } from '../core/Language.js';
 import { getUnlock } from '../data/unlocks.js';
 import { renderTalents } from './TalentPanel.js';
@@ -128,6 +129,14 @@ export class HeroDetailPanel {
     if (hero.isUnhappy()) {
       const percent = Math.round(-WAGE_RULES.unhappyEffects.damageDone * 100);
       this.root.querySelector('.detail-unhappy').textContent = t('heroes.unhappy', { percent });
+    }
+    // Beuteverteilung im Raid: ungeduldig (zu oft leer ausgegangen) oder motiviert (gerade ein Raid-Item bekommen)
+    if (!hero.isUnhappy() && isLootImpatient(hero)) {
+      this.root.querySelector('.detail-unhappy').textContent = t('heroes.lootImpatient', { count: hero.lootPassedOver });
+    } else if (!hero.isUnhappy() && hero.lootMotivated) {
+      const mood = this.root.querySelector('.detail-unhappy');
+      mood.textContent = t('heroes.lootMotivated');
+      mood.classList.add('motivated');
     }
 
     const traitList = this.root.querySelector('.trait-list');

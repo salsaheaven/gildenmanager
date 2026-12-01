@@ -26,6 +26,10 @@ export class Guild {
     this.gold = BALANCING.startGold;
     this.boxes = [];     // ungeöffnete Kisten (LootBox-Objekte)
     this.inventory = []; // Items (Item-Objekte)
+    // Raid-Beute, die noch verteilt werden muss (siehe systems/LootCouncil.js): [{ item, eligibleHeroIds }]
+    // eligibleHeroIds = wer beim Raid-Tag dabei war und das Item deshalb bekommen darf
+    this.raidLoot = [];
+    this.lastRaiderIds = []; // Helden, die beim letzten Raid-Tag gekämpft haben
     this.nextItemId = 1; // fortlaufende Nummer für neue Items
     this.heroes = [];     // Helden der Gilde (Hero-Objekte)
     this.candidates = []; // Bewerber in der Taverne (Hero-Objekte)
@@ -295,6 +299,8 @@ export class Guild {
       gold: this.gold,
       boxes: this.boxes.map((box) => box.toSaveData()),
       inventory: this.inventory.map((item) => item.toSaveData()),
+      raidLoot: this.raidLoot.map((entry) => ({ item: entry.item.toSaveData(), eligibleHeroIds: entry.eligibleHeroIds })),
+      lastRaiderIds: this.lastRaiderIds,
       nextItemId: this.nextItemId,
       itemsSinceEpic: this.itemsSinceEpic,
       raidChestsSinceLegendary: this.raidChestsSinceLegendary,
@@ -340,6 +346,8 @@ export class Guild {
     guild.gold = data.gold;
     guild.boxes = data.boxes.map((boxData) => LootBox.fromSaveData(boxData));
     guild.inventory = data.inventory.map((itemData) => Item.fromSaveData(itemData));
+    guild.raidLoot = data.raidLoot.map((entry) => ({ item: Item.fromSaveData(entry.item), eligibleHeroIds: entry.eligibleHeroIds }));
+    guild.lastRaiderIds = data.lastRaiderIds;
     guild.nextItemId = data.nextItemId;
     guild.itemsSinceEpic = data.itemsSinceEpic;
     guild.raidChestsSinceLegendary = data.raidChestsSinceLegendary;

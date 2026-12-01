@@ -6609,3 +6609,105 @@ body.locked-talents .talent-lock-hint {
   font-size: 13px;
   color: var(--text-dim);
 }
+
+/* ---------- Beute verteilen (LootCouncilOverlay) ---------- */
+
+.loot-council-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  padding-bottom: 20px;
+}
+
+.loot-council-card {
+  border-left: 6px solid color-mix(in srgb, var(--rarity) var(--ink-mix), #2b1d12);
+}
+
+.loot-council-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.loot-council-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.loot-council-item-name {
+  font-family: var(--font-title);
+  font-size: 18px;
+}
+
+.loot-council-item-values {
+  font-size: 13px;
+}
+
+.loot-council-wanters {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ein Held, der das Item will: Porträt, Name/Stimmung, Gewinn, "Geben" */
+.loot-council-wanter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.loot-council-portrait {
+  flex: none;
+  width: 36px;
+  display: flex;
+  justify-content: center;
+}
+
+.loot-council-portrait canvas {
+  width: 30px;
+  height: auto;
+}
+
+.loot-council-hero {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.loot-council-hero-class {
+  font-size: 12px;
+  margin: 0;
+}
+
+.loot-council-wanter.impatient .loot-council-hero-class {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.loot-council-gain {
+  flex: none;
+  font-weight: 800;
+  color: var(--good);
+}
+
+.loot-council-give {
+  flex: none;
+  min-height: 40px;
+}
+
+.loot-council-store {
+  margin-top: 10px;
+  align-self: flex-start;
+}
+
+/* Stimmung am Helden: motiviert nach einem Raid-Item */
+.detail-unhappy.motivated {
+  color: var(--good);
+}

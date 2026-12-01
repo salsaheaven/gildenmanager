@@ -25,6 +25,7 @@ import { InventoryOverlay } from './ui/InventoryOverlay.js';
 import { CollectionOverlay } from './ui/CollectionOverlay.js';
 import { LevelUpBanner } from './ui/LevelUpBanner.js';
 import { FoundingScreen } from './ui/FoundingScreen.js';
+import { LootCouncilOverlay } from './ui/LootCouncilOverlay.js';
 import { RaidScreen } from './ui/RaidScreen.js';
 import { EndEvaluationOverlay } from './ui/EndEvaluationOverlay.js';
 import { Sound } from './ui/Sound.js';
@@ -115,6 +116,10 @@ function goToTodo(screenId, todo) {
     inventory.open();
     return;
   }
+  if (screenId === 'lootCouncil') {
+    lootCouncil.open();
+    return;
+  }
   if (screenId === 'collection') {
     showScreen('treasury');
     collection.open();
@@ -149,12 +154,13 @@ const inventory = new InventoryOverlay(game, (newItemCount) => {
 navBar.addExtraButton('loot', 'inventory', t('nav.inventory'), () => inventory.toggle());
 
 const collection = new CollectionOverlay(game);
-const lootBoxScreen = new LootBoxScreen(screenElements.treasury, game, inventory, collection);
+const lootCouncil = new LootCouncilOverlay(game);
+const lootBoxScreen = new LootBoxScreen(screenElements.treasury, game, inventory, collection, lootCouncil);
 const heroScreen = new HeroScreen(screenElements.heroes, game, () => showScreen('tavern'), inventory);
 new TavernScreen(screenElements.tavern, game);
 const combatLabScreen = new CombatLabScreen(screenElements.lab, game);
 const dungeonScreen = new DungeonScreen(screenElements.dungeons, game);
-new RaidScreen(screenElements.raid, game);
+new RaidScreen(screenElements.raid, game, lootCouncil);
 new ReportsScreen(screenElements.reports, game);
 new GuildHallScreen(screenElements.hall, game);
 new ShopScreen(screenElements.shop, game);

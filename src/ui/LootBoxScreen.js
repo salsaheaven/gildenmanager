@@ -37,11 +37,13 @@ const MOBILE_WIDTH = 700;
 export class LootBoxScreen {
   // inventory = das InventoryOverlay. Frische Items werden dort versteckt, bis sie aufgedeckt sind.
   // collection = das CollectionOverlay (Sammelbuch), wird über einen Knopf geöffnet
-  constructor(rootElement, game, inventory, collection) {
+  // lootCouncil = Fenster "Beute verteilen" (nach dem Öffnen einer Raid-Kiste)
+  constructor(rootElement, game, inventory, collection, lootCouncil) {
     this.root = rootElement;
     this.game = game;
     this.inventory = inventory;
     this.collection = collection;
+    this.lootCouncil = lootCouncil;
 
     // Zustand der laufenden Öffnung
     this.isOpening = false;
@@ -365,9 +367,17 @@ export class LootBoxScreen {
     stats.textContent = formatItemValues(item);
     card.appendChild(stats);
 
+    // Raid-Beute: wartet auf die Beuteverteilung (statt "Upgrade für …")
+    if (item.awaitsDistribution) {
+      const band = document.createElement('div');
+      band.className = 'upgrade-band distribution-band';
+      band.textContent = t('lootCouncil.awaits');
+      card.appendChild(band);
+    }
+
     // Upgrade-Band: für welchen Helden lohnt es sich?
     const upgrade = this.upgradeInfo ? this.upgradeInfo.get(item.id) : null;
-    if (upgrade && !item.autoJunked) {
+    if (upgrade && !item.autoJunked && !item.awaitsDistribution) {
       card.classList.add('is-upgrade');
       const band = document.createElement('div');
       band.className = 'upgrade-band';
@@ -512,6 +522,15 @@ export class LootBoxScreen {
   // Knöpfe "Fertig" und "Noch eine öffnen" (direkt weitermachen)
   renderActions() {
     this.actionsElement.innerHTML = '';
+    // Raid-Kiste: Die besten Items warten auf die Beuteverteilung
+    const raidLootCount = this.game.guild.raidLoot.length;
+    if (raidLootCount > 0) {
+      const distributeButton = document.createElement('button');
+      distributeButton.className = 'big-button';
+      distributeButton.textContent = t('lootCouncil.openButton', { count: raidLootCount });
+      distributeButton.addEventListener('click', () => this.lootCouncil.open());
+      this.actionsElement.appendChild(distributeButton);
+    }
     // "Fertig": Die Items liegen schon im Inventar, die Bühne wird wieder frei
     const doneButton = document.createElement('button');
     doneButton.className = 'big-button';

@@ -35,6 +35,7 @@ import { getBoss, MINIONS } from '../../data/enemies.js';
 import { getHeroClass } from '../../data/heroClasses.js';
 import { getDungeon } from '../../data/dungeons.js';
 import { getRaid, RAID_RULES } from '../../data/raids.js';
+import { getLootMoraleEffects } from '../LootCouncil.js';
 import { combineSupplyEffects, applySupplyEffects, applyManaAtStart, applyRestHealth, drinkEmergencyPotions } from './SupplyEffects.js';
 
 // Macht aus einem Helden (entities/Hero.js) einen Kämpfer
@@ -145,6 +146,10 @@ export function simulateRaidRun(options) {
     for (const hero of group) {
       const combatant = createHeroCombatant(hero, groupIndex);
       applyRaidVeil(combatant, hero, raid);
+      // Beuteverteilung: motiviert nach einem eigenen Raid-Item, ungeduldig nach zu oft leer ausgegangen
+      const morale = getLootMoraleEffects(hero);
+      combatant.orderSettings.damageDone += morale.damageDone;
+      combatant.orderSettings.damageTaken += morale.damageTaken;
       heroes.push(combatant);
     }
   });

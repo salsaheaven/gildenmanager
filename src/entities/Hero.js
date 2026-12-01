@@ -43,6 +43,9 @@ export class Hero {
     // Gewählte Talente (Liste von Talent-ids, siehe data/talents.js)
     this.talentIds = [];
     this.unpaidDays = 0; // Tage hintereinander ohne Sold (ab 1 unzufrieden, siehe WAGE_RULES)
+    // Beuteverteilung im Raid (siehe systems/LootCouncil.js):
+    this.lootPassedOver = 0;  // so oft leer ausgegangen, obwohl er ein Raid-Item gebraucht hätte (0 nach eigenem Item)
+    this.lootMotivated = false; // hat gerade ein Raid-Item bekommen: kämpft am nächsten Raid-Tag motiviert
     // Items, die der Spieler in der Ausrüstungsliste eines Platzes schon gesehen hat: Platz → Liste von Item-ids.
     // Was passt und hier fehlt, gilt als "neue Ausrüstung" (siehe systems/NewGear.js).
     this.seenItemIds = {};
@@ -393,6 +396,8 @@ export class Hero {
       task: this.task,
       talentIds: this.talentIds,
       unpaidDays: this.unpaidDays,
+      lootPassedOver: this.lootPassedOver,
+      lootMotivated: this.lootMotivated,
       seenItemIds: this.seenItemIds,
     };
   }
@@ -409,6 +414,8 @@ export class Hero {
     hero.task = data.task;
     hero.talentIds = data.talentIds;
     hero.unpaidDays = data.unpaidDays;
+    hero.lootPassedOver = data.lootPassedOver;
+    hero.lootMotivated = data.lootMotivated;
     hero.seenItemIds = data.seenItemIds;
     for (const slot of EQUIPMENT_SLOTS) {
       const itemData = data.equipment[slot];

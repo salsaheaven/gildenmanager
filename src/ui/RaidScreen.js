@@ -21,9 +21,11 @@ import { showToast } from './Toast.js';
 import { attachInfo } from './InfoTip.js';
 
 export class RaidScreen {
-  constructor(rootElement, game) {
+  // lootCouncil = Fenster "Beute verteilen"
+  constructor(rootElement, game, lootCouncil) {
     this.root = rootElement;
     this.game = game;
+    this.lootCouncil = lootCouncil;
     this.selectedHeroId = null; // angetippter Held (zum Verschieben oder Tauschen)
 
     this.root.innerHTML = `
@@ -39,6 +41,7 @@ export class RaidScreen {
           <div class="button-row raid-actions">
             <button class="auto-raid-button" title="${t('raid.autoInfo')}">${t('raid.auto')}</button>
             <button class="raid-skip-button"></button>
+            <button class="primary raid-loot-button" hidden></button>
           </div>
         </section>
         <section class="panel">
@@ -62,6 +65,7 @@ export class RaidScreen {
       this.game.applyAutoRaid();
       showToast('Auto-Raid: ' + this.game.guild.raidPlan.getHeroIds().length + ' Helden aufgestellt', '#1eff00');
     });
+    this.root.querySelector('.raid-loot-button').addEventListener('click', () => this.lootCouncil.open());
     this.root.querySelector('.raid-skip-button').addEventListener('click', () => {
       Sound.click();
       if (this.game.guild.raidPlan.skippedDay === this.game.day) {
@@ -83,6 +87,11 @@ export class RaidScreen {
 
   render() {
     const raid = this.game.getRaid();
+    // Knopf "Beute verteilen (3)", solange Raid-Beute wartet
+    const lootButton = this.root.querySelector('.raid-loot-button');
+    const raidLootCount = this.game.guild.raidLoot.length;
+    lootButton.hidden = raidLootCount === 0;
+    lootButton.textContent = t('lootCouncil.openButton', { count: raidLootCount });
     this.renderRaidSelect();
     this.root.querySelector('.raid-name').textContent = raid.name;
     this.root.querySelector('.raid-description').textContent = raid.description;

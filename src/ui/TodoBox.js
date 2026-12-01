@@ -39,6 +39,7 @@ const TODO_LOOKS = {
   raidNotReady: { sprite: 'iconSkull', action: 'setUp' },
   newDungeon: { sprite: 'iconSkull', action: 'look' },
   talents: { sprite: 'iconStar', action: 'choose' },
+  raidLoot: { sprite: 'iconStar', action: 'distribute' },
   boxes: { sprite: 'chestClosed', action: 'open' },
   newGear: { sprite: 'iconArmor', action: 'look' },
   building: { sprite: 'iconHammer', action: 'build' },
