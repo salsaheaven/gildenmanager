@@ -86,7 +86,8 @@ export class EquipPanel {
     container.innerHTML = '<span class="equip-current-label">' + t('heroes.wearing') + '</span> <b></b><div class="equip-stats"></div>';
     const name = container.querySelector('b');
     name.textContent = currentItem.getDisplayName();
-    name.style.color = currentItem.getRarity().color;
+    name.classList.add('rarity-text');
+    name.style.setProperty('--rarity', currentItem.getRarity().color);
     container.querySelector('.equip-stats').textContent =
       t('heroes.itemLine', { kind: describeItemKind(currentItem), level: currentItem.itemLevel, values: formatItemValues(currentItem) });
     // Funken oder Riss erscheinen über der ganzen rechten Seite (die bleibt beim Neuzeichnen erhalten)

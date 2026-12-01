@@ -293,6 +293,13 @@ Spieltest: „Entferne die Kampfanweisungen und das Zurückziehen nach einem ode
 - **Neues Gebäude „Taverne“** (8. Gebäude der Gildenhalle): Stufe 1/2/3 bringt +1/+2/+3 Bewerber und macht seltene, epische und legendäre Bewerber 1,5-/2-/3-mal so häufig (die häufigste Seltenheit bleibt gleich; Stufe 3 ≈ 57 % ungewöhnlich, 34 % selten, 7,5 % episch, 1 % legendär). Kosten 200/480/950 Gold, Unterhalt 3/6/10. **Nachteil:** Seltene Helden kosten mehr Anheuern und Sold, und der Unterhalt läuft jeden Tag. Wirkt ab dem nächsten Morgen bzw. beim Neu-Rufen; ohne bezahlten Unterhalt nicht. Die Taverne zeigt oben, was das Gebäude bringt, bzw. den Hinweis zum Ausbauen.
 - **Noch nicht gemessen:** Die Bots wählen „Gold verdienen“ und die Taverne bisher nicht. Wenn die Wirtschaft zu leicht wird, an `goldJobShareOfWage` und den Taverne-Kosten drehen.
 
+## Aussehen „Gildenbuch“ (entschieden 2026-12-01)
+Spieltest: „Vielleicht müssen wir ein komplett neues Design entwickeln.“ Drei Richtungen als Handy-Entwürfe (A Raid-Rahmen dunkel, B Gildenbuch, C Freundlich hell); gewählt wurde **B · Gildenbuch**.
+- **Look:** dunkles Leder als Hintergrund, Karten aus Pergament mit doppeltem Rahmen, Messing-Gold, wachsrote Hauptknöpfe (z.B. „Tag beenden“), runde Knöpfe. Leisten oben und unten in dunklem Leder mit Messing-Linie, aktiver Reiter unterstrichen.
+- **Schrift:** Alegreya (Überschriften) und Alegreya Sans (Text) statt der Pixel-Schriften Press Start 2P und VT323: viel besser lesbar. Die Helden und Symbole bleiben Pixel-Art.
+- **Technik:** Die Farben sind Variablen in `main.css`. Auf Pergament (`.panel`) werden dieselben Variablen auf dunkle Tinte umgestellt, in dunklen Knöpfen wieder auf die hellen Leder-Farben. Leuchtende Farben (Seltenheit, Risiko, Aufgaben) werden auf Pergament über `--ink-mix` mit Tinte abgedunkelt (`color-mix`), Klasse `rarity-text` für Farben, die das JavaScript setzt.
+- **Nächste Schritte:** einzelne Bildschirme näher an die Entwürfe bringen (Heute mit Aufgaben-Karten, Heldenseite mit rundem Porträt, Ausrüstung als Liste).
+
 ## Sprachen (entschieden 2026-11-09)
 - Deutsch und Englisch. Beim ersten Start gilt die Browser-Sprache (Deutsch bei „de…“, sonst Englisch), umschaltbar mit DE/EN oben in der Leiste und auf dem Gründungs-Bildschirm.
 - Übersetzt werden Oberfläche, Erklärtexte, Kampfprotokoll, Ticker und Eigennamen von Bossen, Dungeons und Items; Heldennamen bleiben, wie sie sind.

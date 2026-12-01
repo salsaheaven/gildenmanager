@@ -211,7 +211,8 @@ function createBossItemRow(entry, bestRarity, pageMinRarity = null) {
   `);
   const name = row.querySelector('.boss-item-name');
   name.textContent = entry.name;
-  name.style.color = getRarity(minRarityId).color;
+  name.classList.add('rarity-text');
+  name.style.setProperty('--rarity', getRarity(minRarityId).color);
   const armorTypeName = getArmorTypeName(template);
   row.querySelector('.boss-item-kind').textContent = SLOT_NAMES[template.slot] + (armorTypeName ? ' · ' + armorTypeName : '') +
     t('guide.atLeast', { rarity: getRarity(minRarityId).name });
@@ -220,7 +221,8 @@ function createBossItemRow(entry, bestRarity, pageMinRarity = null) {
   const found = row.querySelector('.boss-item-found');
   if (bestRarity) {
     found.textContent = STARS[bestRarity] || '✓';
-    found.style.color = getRarity(bestRarity).color;
+    found.classList.add('rarity-text');
+    found.style.setProperty('--rarity', getRarity(bestRarity).color);
     found.title = t('guide.inCollection', { rarity: getRarity(bestRarity).name });
   } else {
     found.textContent = '???';

@@ -148,6 +148,7 @@ tools/         Mess-Werkzeuge für Balancing (Node-Skripte mit der echten Spiell
 - Jede Klasse, die gespeichert wird, hat `toSaveData()` und `static fromSaveData()`.
 - Zufall läuft immer über `Random`, nie direkt über `Math.random()`. So bleibt er testbar und wird mitgespeichert.
 - Balancing: Kampf-Labor und Mess-Werkzeuge in `tools/`. Leitlinie unter „Schwierigkeit“ in KONZEPT.md.
+- **Aussehen „Gildenbuch“:** Leder-Hintergrund, Pergament-Karten (`.panel`), Messing, wachsrote Hauptknöpfe, Schriften Alegreya/Alegreya Sans. Farben nur über die Variablen oben in `main.css` (`--text`, `--gold`, `--good`, `--bad`, `--warn`, `--inset`, `--highlight` …), nie feste Farben: Auf Pergament werden sie automatisch dunkel. Seltenheits-Farben aus dem JavaScript über `--rarity` + Klasse `rarity-text`.
 - Die Oberfläche muss auch auf dem Handy funktionieren (Breite ~390 px). Handy-Regeln stehen am Ende von `main.css` (`@media (max-width: 700px)`).
 - **Zwei Sprachen:** Neue Texte der Oberfläche (und Meldungen der Logik) nie fest in den Code schreiben, sondern in `src/data/texts/de.js` und `en.js` eintragen und mit `t('bereich.name')` holen (ein Test prüft, dass beide Sprachen dieselben Namen haben). `t()` nie auf oberster Ebene einer Datei aufrufen (dort ist die Sprache noch nicht gesetzt), sondern erst beim Anzeigen.
   Neue Inhalte in `src/data/` (Namen, Beschreibungen, Tipps) bekommen ihre englische Fassung in `src/data/en/` (ein Test prüft, dass jede Übersetzung zu einem deutschen Eintrag passt).

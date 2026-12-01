@@ -207,8 +207,8 @@ export class TavernScreen {
         box.append(' · ');
       }
       const part = document.createElement('span');
-      part.className = 'candidate-owned-count';
-      part.style.color = getRarity(entry.rarityId).color;
+      part.className = 'candidate-owned-count rarity-text';
+      part.style.setProperty('--rarity', getRarity(entry.rarityId).color);
       part.textContent = entry.count + ' ' + getRarity(entry.rarityId).name;
       box.appendChild(part);
     });
