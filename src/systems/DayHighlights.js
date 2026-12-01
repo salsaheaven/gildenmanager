@@ -6,7 +6,7 @@
 //   - der Raid
 //   - der erste Versuch in einem Dungeon
 //   - zum ersten Mal geschafft
-//   - nicht geschafft (Niederlage, Rückzug, Zeit abgelaufen)
+//   - nicht geschafft (Niederlage, Zeit abgelaufen)
 //   - geschafft, aber mit Gefallenen
 // Welche dieser Regeln gelten, steht in highlightRules in data/combatRules.js.
 // Alle anderen Runs zeigt der Tagesabschluss gleich als Ergebnis-Karte.

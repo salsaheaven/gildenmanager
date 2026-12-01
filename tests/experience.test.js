@@ -93,7 +93,7 @@ describe('EP-Berechnung', () => {
 describe('Nach dem Run', () => {
   it('ein Erfolg gibt allen Helden EP, der Bericht nennt sie', () => {
     const { game, heroIds } = gameWithGroup(1);
-    game.startExpedition('bearCave', heroIds, 'never');
+    game.startExpedition('bearCave', heroIds);
     const levelUps = [];
     game.on('heroLevelUp', (data) => levelUps.push(data));
     game.endDay();
@@ -119,13 +119,13 @@ describe('Nach dem Run', () => {
     // Der verletzte Held kann am nächsten Tag nicht los
     const game = new Game(3);
     game.guild.heroes.push(hero);
-    expect(game.startExpedition('bearCave', [1], 'never')).toBe('injured');
+    expect(game.startExpedition('bearCave', [1])).toBe('injured');
     const healed = [];
     game.on('heroHealed', (healedHero) => healed.push(healedHero));
     // Am Ende dieses Tages heilt er, am Tag danach ist er wieder fit
     game.endDay();
     expect(hero.isInjured()).toBe(false);
     expect(healed.length).toBe(1);
-    expect(game.startExpedition('bearCave', [1], 'never')).toBe('ok');
+    expect(game.startExpedition('bearCave', [1])).toBe('ok');
   });
 });

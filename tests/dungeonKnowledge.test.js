@@ -90,7 +90,7 @@ describe('Dungeonwissen ohne Erkunden und Wechsel der Erkundung (W4)', () => {
       for (const hero of game.guild.heroes) {
         hero.injuryDays = 0;
       }
-      game.startExpedition('bearCave', heroIds, 'never');
+      game.startExpedition('bearCave', heroIds);
       game.endDay();
     }
     expect(game.guild.getClears('bearCave')).toBeGreaterThan(0);

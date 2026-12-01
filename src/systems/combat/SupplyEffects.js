@@ -42,7 +42,7 @@ function addEmergencyPotion(current, extra) {
 }
 
 // Zu Beginn des Runs: Resistenzen und Schaden auf jeden Helden-Kämpfer legen.
-// Schaden und erlittener Schaden wirken wie eine Anweisung (siehe OrderSettings.js).
+// Schaden und erlittener Schaden wirken wie ein Talent (siehe OrderSettings.js).
 export function applySupplyEffects(heroCombatants, supplyEffects) {
   for (const hero of heroCombatants) {
     for (const damageType in supplyEffects.resistance) {

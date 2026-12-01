@@ -414,7 +414,7 @@ export class Game {
   // 'locked' (Dungeon gesperrt), 'noHeroes', 'tooMany', 'busy' (ein Held ist heute schon eingeplant),
   // 'injured' (ein Held ist verletzt)
   // supplyIds = mitgenommene Verbrauchsgüter (freiwillig, höchstens SUPPLY_SLOTS)
-  startExpedition(dungeonId, heroIds, retreatRuleId, supplyIds = []) {
+  startExpedition(dungeonId, heroIds, supplyIds = []) {
     if (!this.isDungeonUnlocked(dungeonId)) {
       return 'locked';
     }
@@ -444,7 +444,7 @@ export class Game {
     }
 
     const seed = Math.floor(this.random.next() * 2147483647);
-    const expedition = new Expedition(this.guild.nextExpeditionId, dungeonId, heroIds.slice(), retreatRuleId, seed,
+    const expedition = new Expedition(this.guild.nextExpeditionId, dungeonId, heroIds.slice(), seed,
       supplyIds.slice());
     this.guild.nextExpeditionId++;
     this.guild.expeditions.push(expedition);
@@ -572,7 +572,7 @@ export class Game {
       return null;
     }
     const chances = estimateRunChances({
-      heroes, dungeonId: expedition.dungeonId, retreatRuleId: expedition.retreatRuleId, supplies: suggestion,
+      heroes, dungeonId: expedition.dungeonId, supplies: suggestion,
       scouting: expedition.scouting, count: RISK_SIMULATION_COUNT,
     });
     if (chances.winRate <= 0) {
@@ -1044,7 +1044,7 @@ export class Game {
   // Bildet eine stehende Gruppe und plant sie gleich für heute ein. Ab morgen zieht sie jeden Tag von selbst los.
   // Gibt 'ok' oder einen Grund aus startExpedition zurück. Die Helden verlassen dabei ihre bisherige stehende Gruppe.
   // An Raid-Tagen wird die Gruppe nur angelegt und zieht ab dem nächsten Dungeon-Tag los.
-  createStandingGroup(dungeonId, heroIds, retreatRuleId, supplyIds = []) {
+  createStandingGroup(dungeonId, heroIds, supplyIds = []) {
     const closedToday = this.areDungeonsClosedToday();
     // Helden aus anderen Gruppen kommen mit (Gruppen-Editor): erst dort herausnehmen, dann einplanen
     if (this.isDungeonUnlocked(dungeonId) && heroIds.length > 0 && heroIds.length <= 5) {
@@ -1056,7 +1056,7 @@ export class Game {
         return 'invalid';
       }
     } else {
-      const result = this.startExpedition(dungeonId, heroIds, retreatRuleId, supplyIds);
+      const result = this.startExpedition(dungeonId, heroIds, supplyIds);
       if (result !== 'ok') {
         return result;
       }
@@ -1066,7 +1066,7 @@ export class Game {
     }
     this.guild.standingGroups = this.guild.standingGroups.filter((other) => other.heroIds.length > 0);
     const group = new StandingGroup(this.guild.nextStandingGroupId, getFreeGroupName(this.guild), dungeonId,
-      heroIds.slice(), retreatRuleId, supplyIds.slice());
+      heroIds.slice(), supplyIds.slice());
     group.nameIndex = GROUP_NAMES.indexOf(group.name);
     this.guild.nextStandingGroupId++;
     this.guild.standingGroups.push(group);
@@ -1104,7 +1104,7 @@ export class Game {
       return false;
     }
     const supplies = getAvailableSupplies(this.guild, group.supplies);
-    if (this.startExpedition(group.dungeonId, heroIds, group.retreatRuleId, supplies) !== 'ok') {
+    if (this.startExpedition(group.dungeonId, heroIds, supplies) !== 'ok') {
       return false;
     }
     this.guild.expeditions[this.guild.expeditions.length - 1].standingGroupId = group.id;
@@ -1218,7 +1218,7 @@ export class Game {
     return expedition ? this.cancelExpedition(expedition.id) : false;
   }
 
-  // Verlegen: Die stehende Gruppe zieht ab jetzt in einen anderen Dungeon (Mitglieder, Vorräte und Rückzug bleiben).
+  // Verlegen: Die stehende Gruppe zieht ab jetzt in einen anderen Dungeon (Mitglieder und Vorräte bleiben).
   // Der heutige Run wird gleich auf den neuen Dungeon umgeplant. Gibt 'ok', 'locked' oder 'invalid' zurück.
   moveStandingGroup(groupId, dungeonId) {
     const group = this.findStandingGroup(groupId);
@@ -1238,8 +1238,8 @@ export class Game {
     return 'ok';
   }
 
-  // Bearbeiten: Ziel, Mitglieder, Rückzug und Vorräte einer stehenden Gruppe auf einmal ändern (Gruppen-Editor).
-  // changes = { dungeonId, heroIds, retreatRuleId, supplies } (alle Angaben nötig).
+  // Bearbeiten: Ziel, Mitglieder und Vorräte einer stehenden Gruppe auf einmal ändern (Gruppen-Editor).
+  // changes = { dungeonId, heroIds, supplies } (alle Angaben nötig).
   // Neue Mitglieder verlassen ihre bisherige stehende Gruppe (wie beim Bilden). Der heutige Run wird mit den
   // neuen Angaben neu eingeplant, wenn die Gruppe heute losgezogen wäre oder nur von selbst ausgesetzt hat
   // (z.B. Tank verletzt: Wer einen neuen Tank einsetzt, will, dass sie heute loszieht).
@@ -1259,7 +1259,6 @@ export class Game {
     this.releaseHeroesFromGroups(heroIds, groupId);
     group.dungeonId = changes.dungeonId;
     group.heroIds = heroIds.slice();
-    group.retreatRuleId = changes.retreatRuleId;
     group.supplies = (changes.supplies || []).slice();
     group.skipReason = null;
     if (shouldPlan && !this.areDungeonsClosedToday()) {
@@ -1323,17 +1322,6 @@ export class Game {
   // Rangliste aller Gilden (siehe systems/RivalSystem.js)
   getLeaderboard() {
     return getLeaderboard(this.guild);
-  }
-
-  // Ändert eine Kampf-Anweisung eines Helden (siehe data/heroOrders.js)
-  setHeroOrder(heroId, orderId, optionId) {
-    const hero = this.guild.findHero(heroId);
-    if (!hero) {
-      return false;
-    }
-    hero.setOrder(orderId, optionId);
-    this.emit('changed');
-    return true;
   }
 
   // Nimmt ein Item ab und legt es ins Inventar

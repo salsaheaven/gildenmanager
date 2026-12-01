@@ -21,8 +21,8 @@ Das Projekt ist ein Vibecoding-Übungsprojekt. Der Code soll auch für Programmi
 - Nach jeder Änderung kurz und laienverständlich erklären, was in welcher Datei passiert ist
 
 ## Design-Grundsatz
-**Jede Wahlmöglichkeit im Spiel braucht Vor- und Nachteile** (Anweisungen, Klassen, Eigenschaften, Talente …).
-Eine Option, die immer die beste ist, ist keine Wahl. Geprüft wird das per Simulation (`tools/anweisungen.mjs` u. a.). Details stehen in `KONZEPT.md`.
+**Jede Wahlmöglichkeit im Spiel braucht Vor- und Nachteile** (Klassen, Eigenschaften, Talente, Gebäude …).
+Eine Option, die immer die beste ist, ist keine Wahl. Geprüft wird das per Simulation (Werkzeuge in `tools/`). Details stehen in `KONZEPT.md`.
 
 ## Arbeitsweise
 - **Klein und spielbar:** Große Features in Schritte zerlegen, die jeweils einzeln spielbar sind. Nach jedem Schritt lokal committen. **Gepusht (und damit von GitHub Pages veröffentlicht) wird nur bei Meilensteinen**, z.B. wenn ein Review-Vorschlag komplett umgesetzt ist, nicht bei jeder kleinen Änderung.
@@ -67,17 +67,17 @@ src/systems/   Regeln/Abläufe: LootSystem, RecruitmentSystem, ExperienceSystem 
                DayHighlights (welche Runs im Tagesabschluss als Szene laufen: Höhepunkte),
                WorkshopSystem (Arbeiter anheuern/entlassen, Bestellungen, Arbeitstag bei endDay: Schmiede liefert Items je nach Stufe und Bestellung inkl. Meisterstück = Set-Teil nach Wahl, Labor braut Tränke, Händler im Handelskontor bringen Gold), TraitEffects (Eigenschaften, die nach einem Run wirken: Glückspilz)
 src/systems/combat/  Kampf: CombatSimulator (Rundenablauf; simulateBattle = ein Bosskampf,
-               simulateRun = ganzer Dungeon mit Trash, Bossen, Erholung und Rückzug; simulateRaid = Raid-Bosskampf mit 4 Gruppen à 5; simulateRaidRun = Raid-Tag bis zum ersten Wipe),
+               simulateRun = ganzer Dungeon mit Trash, Bossen, Erholung, ohne Rückzug; simulateRaid = Raid-Bosskampf mit 4 Gruppen à 5; simulateRaidRun = Raid-Tag bis zum ersten Wipe),
                BattleTimeline (wann passiert was → Dauer eines Runs, mit Zeitraffer für Trash und ruhige Runden), Battle (Zustand + Zielwahl; Verbündete = nur die eigene Gruppe, groupIndex),
                Combatant (ein Kämpfer), HeroAI (welcher Skill?), EnemyAI (Boss-Mechaniken; Raid: Phasen, Tank-Stapel mit automatischem Tankwechsel, Gruppenschlag),
-               AbilityEffects (was ein Skill bewirkt), OrderSettings (gewählte Anweisungen + Talente → ein Paket mit Wirkungen für den Kampf, Gruppen-Auren),
+               AbilityEffects (was ein Skill bewirkt), OrderSettings (Talente, Set-Boni, Vorräte → ein Paket mit Wirkungen für den Kampf, Gruppen-Auren),
                CauseTracker (woher der Schaden an den Helden kommt, nicht gekonterte Panzer/Wutanfälle), CounterPoints (wie viel ein Held gegen Panzer und Wutanfall ausrichtet), SupplyEffects (Wirkung der mitgenommenen Vorräte im Run), DefeatAnalysis („Woran es lag“: Top 3 Ursachen + Tipp), ChanceEstimator (200 Kämpfe → Siegchance; estimateRunChances = ganzer Dungeon),
                TestGroup (Testgruppe fürs Labor, Klassen frei wählbar; createTestRaid = 4 Gruppen)
 src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberfläche und der Logik nach Bereich, gleiche Namen in beiden Sprachen),
                en/ (englische Namen und Texte der Inhalte nach id, Liste in en/index.js; die deutschen stehen direkt in den Datendateien), rarities, items (Vorlagen, Rüstungsarten Platte/Leder/Stoff), lootBoxes (Legendär nur in Raid-Kisten: Waffen/Ringe, Raid-Pity), balancing, sprites (Pixel-Art als Text),
                heroClasses (15 Klassen inkl. Rüstungsart, nützliche Werte, Dauer-Fähigkeit `passive`, Begleiter `pet`, `strength` = Kraftpaket), abilities (inkl. Kampfwerte), heroRarities, traits, heroNames,
-               enemies (Bosse + Diener/Trash, Texte der Mechanik-Arten), raidBosses (Raid-Bosse: Phasen, Tank-Stapel, Gruppenschlag), raids (Raid-Regeln: Raid-Tage, Mindestgröße; Raid 1 „Die Aschenhallen“, Raid 2 „Der Nachtthron“ mit dem Endboss und dem „Schleier der Nacht“: ohne Klassen-Set geschwächt), endEvaluation (Ränge nach Spieltagen, Größe der Bestenliste), combatRules, heroOrders (Kampf-Anweisungen: pro Klasse Haltung + Eigenheit, je Ausgewogen + zwei Extreme mit Vor- und Nachteil),
-               dungeons (7 Level-Dungeons + 3 Set-Dungeons mit je 2 Bossen: Begegnungen, Stufe, Belohnung), retreatRules,
+               enemies (Bosse + Diener/Trash, Texte der Mechanik-Arten), raidBosses (Raid-Bosse: Phasen, Tank-Stapel, Gruppenschlag), raids (Raid-Regeln: Raid-Tage, Mindestgröße; Raid 1 „Die Aschenhallen“, Raid 2 „Der Nachtthron“ mit dem Endboss und dem „Schleier der Nacht“: ohne Klassen-Set geschwächt), endEvaluation (Ränge nach Spieltagen, Größe der Bestenliste), combatRules,
+               dungeons (7 Level-Dungeons + 3 Set-Dungeons mit je 2 Bossen: Begegnungen, Stufe, Belohnung),
                scaling (Level-Obergrenze, Wachstum von Items und Gegnern pro Stufe, Rüstungs-Konstante),
                experience (EP pro Begegnung, EP-Kurve, Aufhol-Erfahrung, Dauer von Verletzungen),
                heroTasks (Aufgaben pro Tag: Dungeon, Kuriert sich aus, Ruht sich aus, Training, Erkunden; Zahlen in TASK_RULES),
@@ -105,7 +105,7 @@ src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute 
                DungeonScreen (= Gruppen-Brett, Unterreiter „Gruppen“: eine Karte pro stehender Gruppe (GroupCard: Status-Farbe, Ziel, Porträts, Einschätzung,
                Bearbeiten/Aussetzen/Ausrüsten, Ersatz), Banner „Neu offen“, „+ Neue Gruppe“; Bearbeiten im GroupEditor = Vollbild mit Schritten
                1 Ziel (DungeonChooser = Liste der Dungeons mit Einschätzung für die Aufstellung) → 2 Aufstellung (5 Plätze, Auswahl von unten, Auto, Ausrüsten,
-               Häkchen in Worten) → 3 Vorbereitung (Vorräte, Rückzug, Anweisungen) + Dungeonführer, unten Einschätzung und „Einplanen“/„Speichern“;
+               Häkchen in Worten) → 3 Vorbereitung (Vorräte) + Dungeonführer, unten Einschätzung und „Einplanen“/„Speichern“;
                DungeonGuide = Dungeonführer: Niveau, Gegner und Bosse im Detail, Beute mit Sammelbuch-Sternen),
                ReportsScreen (Unterreiter „Berichte“: beendete Runs, RunViewer = ganzen Bericht zeigen),
                GuildHallScreen (Gildenhalle: Karte pro Gebäude, Bauen, Baustelle mit Balken; unter Schmiede, Labor und Kontor das WorkshopPanel),
@@ -135,7 +135,6 @@ src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute 
                UpgradeControls = Verbessern in der Oberfläche (Knopf mit Gold-Kosten und Chance, Funken/Riss, Leuchten und „+3“ an verbesserten Items; Inventar + Ausrüstungsliste).
                TalentPanel = die 3 Talentreihen eines Helden zum Auswählen (Heldenbildschirm + Kampf-Labor).
                RiskBadge = Einschätzung eines Runs in Worten, je nach Dungeonwissen „Unbekannt“, „Eher leicht/schwer“ oder genau („Riskant · Gefallene: oft“).
-               OrdersPanel = Auswahllisten für Anweisungen mit Vorteil (grün) und Nachteil (rot) (Labor, Dungeon, Tagesplan, Heldenbildschirm).
                Gesperrtes (Tutorial) blendet applyUnlocks in main.js aus: Reiter über NavBar.setHidden, sonst CSS-Klassen locked-… am <body>.
                LanguageSetting = Sprache im Browser merken (erst Browser-Sprache), Umschalter DE/EN oben und auf dem Gründungs-Bildschirm lädt die Seite neu.
                Leisten: TopBar (Gildenname, Gold, Tag; Ton/Sprache/Neues Spiel im ⚙-Menü), NavBar (Abschnitte + Unterreiter, auf dem Handy unten). Helfer: PixelArt, Sound, Toast, format, TraitChip.

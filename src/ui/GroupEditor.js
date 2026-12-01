@@ -4,7 +4,7 @@
 //   1. Ziel:         der Dungeon (Zeile mit Stufe und Erfolgen, "Ändern ›" öffnet die Liste aller Dungeons)
 //   2. Aufstellung:  5 große Plätze. Antippen öffnet die Auswahl der Helden von unten. "Auto" füllt die leeren Plätze,
 //                    "Ausrüsten" legt das Beste an. Darunter in Worten, was fehlt (Tank, Heiler, Konter).
-//   3. Vorbereitung: Vorräte und Rückzug; Anweisungen und Dungeonführer aufklappbar
+//   3. Vorbereitung: Vorräte; Dungeonführer aufklappbar
 //   Unten fest: Einschätzung und der große Knopf "Einplanen" (neue Gruppe) bzw. "Speichern".
 //   Oben: "‹ Zurück" (verwirft Änderungen) und bei bestehenden Gruppen "Auflösen" (zweimal tippen).
 // Eine Gruppe zieht jeden Tag in ihren Dungeon, bis man sie ändert oder auflöst (stehende Gruppe).
@@ -13,19 +13,15 @@
 
 import { t } from '../core/Language.js';
 import { DUNGEONS, getDungeon } from '../data/dungeons.js';
-import { RETREAT_RULES } from '../data/retreatRules.js';
-import { COMBAT_RULES } from '../data/combatRules.js';
 import { GROUP_RULES, getPositionId, getPositionName } from '../data/groupRules.js';
 import { createHeroCanvas, createSpriteCanvas } from './PixelArt.js';
 import { renderRoleTiles } from './RoleOverview.js';
 import { renderDungeonChooser } from './DungeonChooser.js';
 import { renderDungeonGuide } from './DungeonGuide.js';
-import { renderOrders } from './OrdersPanel.js';
 import { createSupplyPicker } from './SupplyPicker.js';
 import { createCompactRiskBadge, getRiskSummary } from './RiskBadge.js';
 import { announceEquipBest } from './HeroDetailPanel.js';
 import { POSITION_ICONS } from './UiIcons.js';
-import { createInfoIcon } from './InfoTip.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
 
@@ -61,11 +57,10 @@ export class GroupEditor {
       groupId: group ? group.id : null,
       dungeonId: dungeonId || (group ? group.dungeonId : this.getDefaultDungeonId()),
       heroIds: group ? group.heroIds.slice() : [],
-      retreatRuleId: group ? group.retreatRuleId : 'never',
       supplies: group ? group.supplies.slice() : [],
       view: 'main',   // 'main' = Übersicht, 'target' = Liste der Dungeons
       picker: null,   // Auswahl von unten: null oder { heroId (wird ersetzt) | null, positionId | null, showAll }
-      openSections: { orders: false, guide: false },
+      openSections: { guide: false },
       confirmDisband: false,
     };
     this.isOpen = true;
@@ -205,7 +200,6 @@ export class GroupEditor {
     renderDungeonChooser(list, this.game, {
       selectedId: this.state.dungeonId,
       heroes: this.getHeroes(),
-      retreatRuleId: this.state.retreatRuleId,
       supplies: this.state.supplies,
       onChoose: (dungeonId) => {
         this.state.dungeonId = dungeonId;
@@ -287,7 +281,7 @@ export class GroupEditor {
       return button;
     }
     const heroes = proposal.map((heroId) => this.game.guild.findHero(heroId));
-    const summary = getRiskSummary(this.game, heroes, this.state.dungeonId, this.state.retreatRuleId, this.state.supplies);
+    const summary = getRiskSummary(this.game, heroes, this.state.dungeonId, this.state.supplies);
     button.insertAdjacentHTML('beforeend', '<span class="auto-group-risk"></span>');
     const risk = button.querySelector('.auto-group-risk');
     risk.textContent = '· ' + summary.name;
@@ -463,38 +457,6 @@ export class GroupEditor {
       this.render();
     }, true));
     section.appendChild(supplies);
-
-    // Rückzug: drei Knöpfe "Nie / nach 1 / nach 2 Gefallenen"
-    const retreat = document.createElement('div');
-    retreat.className = 'prep-row';
-    retreat.insertAdjacentHTML('beforeend', '<span class="prep-label"></span>');
-    retreat.querySelector('.prep-label').textContent = t('groups.retreat');
-    for (const rule of RETREAT_RULES) {
-      const button = document.createElement('button');
-      button.className = 'filter-button retreat-button';
-      button.classList.toggle('active', rule.id === this.state.retreatRuleId);
-      button.textContent = rule.name;
-      button.addEventListener('click', () => {
-        Sound.click();
-        this.state.retreatRuleId = rule.id;
-        this.render();
-      });
-      retreat.appendChild(button);
-    }
-    retreat.appendChild(createInfoIcon(t('dungeon.retreatInfo', { rounds: COMBAT_RULES.retreatRounds })));
-    section.appendChild(retreat);
-
-    // Anweisungen (aufklappbar, ändern sofort die Helden)
-    const orders = this.createDetails('orders', t('common.orders'));
-    const heroes = this.getHeroes();
-    if (heroes.length === 0) {
-      orders.querySelector('.details-body').innerHTML = '<p class="hint">' + t('misc.pickHeroesFirst') + '</p>';
-    } else {
-      renderOrders(orders.querySelector('.details-body'), heroes, (hero, orderId, optionId) => {
-        this.game.setHeroOrder(hero.id, orderId, optionId);
-      });
-    }
-    section.appendChild(orders);
     return section;
   }
 
@@ -527,7 +489,7 @@ export class GroupEditor {
     const heroes = this.getHeroes();
     const unlocked = this.game.isDungeonUnlocked(this.state.dungeonId);
     if (heroes.length > 0 && unlocked) {
-      footer.appendChild(createCompactRiskBadge(this.game, heroes, this.state.dungeonId, this.state.retreatRuleId, this.state.supplies));
+      footer.appendChild(createCompactRiskBadge(this.game, heroes, this.state.dungeonId, this.state.supplies));
     } else {
       footer.insertAdjacentHTML('beforeend', '<span class="hint"></span>');
       footer.querySelector('.hint').textContent = t('groups.pickHeroes');
@@ -546,8 +508,8 @@ export class GroupEditor {
     const state = this.state;
     const group = this.getGroup();
     const result = group
-      ? this.game.updateStandingGroup(group.id, { dungeonId: state.dungeonId, heroIds: state.heroIds, retreatRuleId: state.retreatRuleId, supplies: state.supplies })
-      : this.game.createStandingGroup(state.dungeonId, state.heroIds, state.retreatRuleId, state.supplies);
+      ? this.game.updateStandingGroup(group.id, { dungeonId: state.dungeonId, heroIds: state.heroIds, supplies: state.supplies })
+      : this.game.createStandingGroup(state.dungeonId, state.heroIds, state.supplies);
     if (result !== 'ok') {
       showToast(t('common.notPossible'), '#ff6b6b');
       return;

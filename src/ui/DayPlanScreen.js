@@ -4,7 +4,7 @@
 //   1. "Was gibt es heute zu tun?" (TodoBox)
 //   2. Tagesplan: Tag, Hinweis "X ohne Aufgabe", Kosten heute Abend und die Gruppen.
 //      Jede Gruppe ist EINE Zeile: Name und Dungeon, Porträts, Einschätzung; leere Plätze sind rot.
-//      Antippen klappt die Zeile auf: Vorräte tauschen, Anweisungen, Ersatz/Aussetzen/Auflösen, "Zum Dungeon".
+//      Antippen klappt die Zeile auf: Vorräte tauschen, Ersatz/Aussetzen/Auflösen, "Zum Dungeon".
 //      An Raid-Tagen (sobald der Raid offen ist) steht oben die Raid-Zeile.
 //      Darunter: "Gruppe einplanen" (nur wenn eine Gruppe möglich ist), "Bericht von gestern", "Tag beenden" (PC).
 //   3. Helden ohne Kampf: freie Helden bekommen eine Aufgabe (Ausruhen, Training, Erkunden …).
@@ -22,7 +22,6 @@ import { createHeroCanvas } from './PixelArt.js';
 import { createCompactRiskBadge } from './RiskBadge.js';
 import { createIconChip } from './UiIcons.js';
 import { createInfoIcon } from './InfoTip.js';
-import { renderOrders } from './OrdersPanel.js';
 import { createNewsLine } from './NewsLine.js';
 import { createSupplyPicker } from './SupplyPicker.js';
 import { getConsumable } from '../data/consumables.js';
@@ -51,7 +50,6 @@ export class DayPlanScreen {
     this.onShowHero = onShowHero;
     this.lastReport = lastReport;
     this.openGroups = new Set(); // aufgeklappte Gruppen-Zeilen (id der Expedition bzw. "paused-" + Gruppen-id)
-    this.openOrders = new Set(); // ids der Gruppen, deren Anweisungen gerade aufgeklappt sind
 
     this.root.innerHTML = `
       <div class="day-plan-screen">
@@ -258,7 +256,7 @@ export class DayPlanScreen {
   }
 
   // Eine Gruppe als aufklappbare Zeile. Zugeklappt: Name · Dungeon, Porträts (leere Plätze rot), Einschätzung.
-  // Aufgeklappt: Vorräte, Anweisungen, fehlende Mitglieder mit Ersatz/Aussetzen/Auflösen und "Zum Dungeon".
+  // Aufgeklappt: Vorräte, fehlende Mitglieder mit Ersatz/Aussetzen/Auflösen und "Zum Dungeon".
   createGroupRow(expedition) {
     const heroes = expedition.getHeroIds().map((heroId) => this.game.guild.findHero(heroId)).filter((hero) => hero);
     const row = this.createFoldableRow(expedition.id, getRunTitle(this.game, expedition));
@@ -275,11 +273,10 @@ export class DayPlanScreen {
     }
     row.classList.toggle('has-empty-slot', heroes.length < GROUP_SIZE);
     row.querySelector('.day-plan-group-risk').appendChild(
-      createCompactRiskBadge(this.game, heroes, expedition.dungeonId, expedition.retreatRuleId, expedition.supplies));
+      createCompactRiskBadge(this.game, heroes, expedition.dungeonId, expedition.supplies));
 
     const body = row.querySelector('.day-plan-group-body');
     body.appendChild(this.createSupplySection(expedition));
-    body.appendChild(this.createOrdersSection(expedition, heroes));
     // Fehlende Mitglieder, Ersatz, Heute aussetzen, Auflösen (bzw. Absagen bei einmaligen Runs)
     body.appendChild(createRunControls(this.game, expedition));
     body.appendChild(this.createDungeonButton(expedition.dungeonId));
@@ -369,26 +366,6 @@ export class DayPlanScreen {
       Sound.click();
       this.game.setExpeditionSupplies(expedition.id, next);
     }, true));
-    return section;
-  }
-
-  // Aufklappbare Anweisungen der Gruppe. Bleibt nach einer Änderung offen (die Seite wird dabei neu gebaut).
-  createOrdersSection(expedition, heroes) {
-    const section = document.createElement('details');
-    section.className = 'day-plan-orders';
-    section.open = this.openOrders.has(expedition.id);
-    section.innerHTML = '<summary>' + t('common.orders') + '</summary><div class="orders-list"></div>';
-    section.addEventListener('toggle', () => {
-      if (section.open) {
-        this.openOrders.add(expedition.id);
-      } else {
-        this.openOrders.delete(expedition.id);
-      }
-    });
-    renderOrders(section.querySelector('.orders-list'), heroes, (hero, orderId, optionId) => {
-      Sound.click();
-      this.game.setHeroOrder(hero.id, orderId, optionId);
-    });
     return section;
   }
 

@@ -33,12 +33,6 @@ export const DAMAGE_TYPES_EN = {
   water: { name: 'Water' },
 };
 
-export const RETREAT_RULES_EN = {
-  never: { name: 'Never retreat' },
-  afterOne: { name: 'After 1 fallen' },
-  afterTwo: { name: 'After 2 fallen' },
-};
-
 export const POSITIONS_EN = {
   tank: { name: 'Tank' },
   healer: { name: 'Healer' },

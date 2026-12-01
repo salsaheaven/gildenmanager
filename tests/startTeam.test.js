@@ -21,7 +21,7 @@ describe('Starttruppe', () => {
   it('schafft die Bärenhöhle ohne Ausrüstung meistens (Verletzte sind in Ordnung)', () => {
     const game = new Game(23);
     game.foundGuild('');
-    const chances = estimateRunChances({ heroes: game.guild.heroes, dungeonId: 'bearCave', retreatRuleId: 'never', count: 60 });
+    const chances = estimateRunChances({ heroes: game.guild.heroes, dungeonId: 'bearCave', count: 60 });
     expect(chances.winRate).toBeGreaterThanOrEqual(0.8);
   });
 
@@ -72,8 +72,8 @@ describe('Erkunden mit mehreren Gruppen', () => {
     const ids = game.guild.heroes.map((hero) => hero.id);
     game.guild.scoutedDungeons.bearCave = 1;
     game.guild.dungeonKnowledge.bearCave = 1; // Vorteil gibt es nur mit Wissen
-    expect(game.startExpedition('bearCave', ids.slice(0, 4), 'never')).toBe('ok');
-    expect(game.startExpedition('bearCave', ids.slice(4, 8), 'never')).toBe('ok');
+    expect(game.startExpedition('bearCave', ids.slice(0, 4))).toBe('ok');
+    expect(game.startExpedition('bearCave', ids.slice(4, 8))).toBe('ok');
     const reports = game.endDay();
     expect(reports).toHaveLength(2);
     expect(reports.every((report) => report.scouted)).toBe(true);

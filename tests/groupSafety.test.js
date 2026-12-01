@@ -27,7 +27,7 @@ function heroOf(game, classId, index = 0) {
 
 // Bildet eine stehende Gruppe, setzt sie heute aus, verletzt die genannten Helden und beginnt den nächsten Tag
 function nextMorningWithInjured(game, heroIds, injured) {
-  game.createStandingGroup('bearCave', heroIds, 'never');
+  game.createStandingGroup('bearCave', heroIds);
   const group = game.guild.standingGroups[game.guild.standingGroups.length - 1];
   game.skipStandingGroupToday(group.id);
   for (const hero of injured) {
@@ -171,7 +171,7 @@ describe('Bestes anlegen mit Set-Vorrang und "Alle ausrüsten"', () => {
       }
     }
     // Ein Ring für alle: Der eingeplante Schurke bekommt ihn
-    game.startExpedition('bearCave', [rogue.id], 'never');
+    game.startExpedition('bearCave', [rogue.id]);
     expect(game.getEquipOrder()[0]).toBe(rogue.id);
     game.guild.addItem(new Item(game.guild.createItemId(), 'magicRing', 'epic', 'Ring', { attack: 10, magic: 10, defense: 5, health: 20 }));
     game.guild.addItem(clothItem(game, 'clothHelmet', 20));
@@ -209,8 +209,8 @@ describe('Warnung bei "Tag beenden" vor riskanten Runs', () => {
   it('getRiskLevelId passt zur Einschätzung der Anzeige', () => {
     const game = gameWith(START_TEAM);
     const heroes = game.guild.heroes;
-    expect(getRiskLevelId(game, heroes, 'bearCave', 'never')).toBe('unknown');
+    expect(getRiskLevelId(game, heroes, 'bearCave')).toBe('unknown');
     game.guild.dungeonKnowledge.bearCave = 99;
-    expect(getRiskLevelId(game, heroes, 'bearCave', 'never')).toBe(getRiskSummary(game, heroes, 'bearCave', 'never').id);
+    expect(getRiskLevelId(game, heroes, 'bearCave')).toBe(getRiskSummary(game, heroes, 'bearCave').id);
   });
 });

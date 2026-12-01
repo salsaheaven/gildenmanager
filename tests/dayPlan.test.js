@@ -21,7 +21,7 @@ describe('Tagesplan', () => {
   it('jeder Held hat genau eine Aufgabe: Dungeon, verletzt oder Ruhe', () => {
     const { game, heroes } = gameWithHeroes(5);
     heroes[4].injuryDays = 1;
-    expect(game.startExpedition('bearCave', [heroes[0].id, heroes[1].id], 'never')).toBe('ok');
+    expect(game.startExpedition('bearCave', [heroes[0].id, heroes[1].id])).toBe('ok');
 
     const plan = getDayPlan(game.guild);
     expect(plan.entries.length).toBe(5);
@@ -35,7 +35,7 @@ describe('Tagesplan', () => {
 
   it('nach dem Tagesende sind alle wieder frei', () => {
     const { game, heroes } = gameWithHeroes(5);
-    game.startExpedition('bearCave', heroes.map((hero) => hero.id), 'never');
+    game.startExpedition('bearCave', heroes.map((hero) => hero.id));
     game.endDay();
     expect(getDayPlan(game.guild).counts.dungeon).toBe(0);
   });

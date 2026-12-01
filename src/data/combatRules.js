@@ -24,7 +24,6 @@ export const COMBAT_RULES = {
   enemyCritChance: 0.1,
 
   // Heiler heilen, wenn jemand unter diesen Anteil Leben fällt
-  // (die Anweisung "Heilen ab" beim Priester kann das ändern, siehe heroOrders.js)
   healThreshold: 0.6,
 
   // Der Tank benutzt seine Verteidigung, wenn er unter diesen Anteil Leben fällt
@@ -39,9 +38,6 @@ export const COMBAT_RULES = {
 
   // Herausforderungsruf: Aggro wird auf das Höchste × diesen Faktor gesetzt
   tauntThreatFactor: 1.3,
-
-  // Rückzug: so viele Runden kämpft sich die Gruppe zum Ausgang (der Gegner greift weiter an)
-  retreatRounds: 2,
 
   // Zwischen zwei Begegnungen im Dungeon erholt sich die Gruppe ein wenig
   // (Anteil vom Maximum). Gefallene bleiben bis zum Ende des Runs gefallen.
@@ -81,7 +77,7 @@ export const COMBAT_RULES = {
     raid: true,          // der Raid
     firstAttempt: true,  // der erste Versuch in einem Dungeon
     firstClear: true,    // zum ersten Mal geschafft
-    defeat: true,        // nicht geschafft (Niederlage, Rückzug, Zeit abgelaufen)
+    defeat: true,        // nicht geschafft (Niederlage, Zeit abgelaufen)
     fallen: true,        // geschafft, aber mit Gefallenen
     // Trash-Kämpfe eines Höhepunkts laufen nur als Szene, wenn dort etwas passiert
     // (ein Held fällt oder der Kampf geht verloren). Bosskämpfe laufen immer.

@@ -71,7 +71,7 @@ export function estimateChances(options) {
 }
 
 // Ein ganzer Dungeon-Run, viele Male simuliert.
-// options = { heroes, dungeonId, retreatRuleId, count, supplies (freiwillig: mitgenommene Verbrauchsgüter),
+// options = { heroes, dungeonId, count, supplies (freiwillig: mitgenommene Verbrauchsgüter),
 //             scouting (freiwillig: 'partial' / 'full', Run durch Erkunden vorbereitet, siehe simulateRun) }
 // Ergebnis: { winRate, fallenRate, likelyCause } (Anteile von 0 bis 1)
 //   likelyCause = die häufigste größte Ursache in den Runs mit Niederlage oder Gefallenen ("Woran es lag"),
@@ -86,7 +86,6 @@ export function estimateRunChances(options) {
     const result = simulateRun({
       heroes: options.heroes,
       dungeonId: options.dungeonId,
-      retreatRuleId: options.retreatRuleId,
       seed: 1 + i * 7919,
       recordLog: false,
       supplies: options.supplies || [],

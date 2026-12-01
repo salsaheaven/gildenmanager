@@ -107,7 +107,7 @@ export function useBasicAttack(battle, caster) {
 }
 
 // Wen trifft ein Skill? (siehe "target" in data/abilities.js)
-// Eine Anweisung kann das Ziel ersetzen (z.B. "Beschleunigt Heiler").
+// Ein Talent kann das Ziel ersetzen.
 function getTargets(battle, caster, abilityId, ability) {
   const target = caster.orderSettings.abilityTarget[abilityId] || ability.target;
   let targets;
@@ -157,7 +157,7 @@ function getTargets(battle, caster, abilityId, ability) {
 }
 
 // Einen Skill ausführen. Mana und Abklingzeit werden hier abgezogen.
-// power = Stärke des Skills, Anweisungen und Talente können sie verändern (z.B. "Natternbiss 60 % stärker").
+// power = Stärke des Skills, Talente können sie verändern.
 // Ein Talent kann einen Skill auch länger halten lassen: Dann wird mit einer Kopie gerechnet, die eine längere Dauer hat.
 export function useAbility(battle, caster, abilityId, baseAbility) {
   const durationBonus = caster.getAbilityDurationBonus(abilityId);
@@ -292,7 +292,7 @@ function applyRevive(battle, caster, ability, hpShare, target) {
 
 // Buff: Verstärkung für sich selbst, einen Helden oder die ganze Gruppe (siehe "effect" in abilities.js).
 // buffId = Skill-id: Derselbe Buff ersetzt sich selbst, statt sich zu stapeln.
-// value = Stärke des Buffs (eine Anweisung kann sie verändern, z.B. "Lied der Klingen 40 % stärker")
+// value = Stärke des Buffs (ein Talent kann sie verändern)
 function applyBuff(battle, caster, abilityId, ability, value, targets) {
   const kind = ability.effect || 'damageTaken';
   for (const target of targets) {

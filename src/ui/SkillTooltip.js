@@ -49,7 +49,7 @@ export class SkillTooltip {
 
   // state = { name, classId, mana, round, usedRounds, manaCostFactor }
   //   usedRounds = Skill-id → Runde, in der der Skill zuletzt benutzt wurde
-  //   manaCostFactor = Faktor auf die Mana-Kosten aus den Anweisungen (1 = unverändert)
+  //   manaCostFactor = Faktor auf die Mana-Kosten aus den Talenten (1 = unverändert)
   render(state) {
     const heroClass = getHeroClass(state.classId);
     let html = '<div class="tooltip-title"></div>';
@@ -99,7 +99,7 @@ export class SkillTooltip {
 // Ist der Skill bereit? Sonst: Wie viele Runden noch?
 // Ein Skill mit Abklingzeit 2, benutzt in Runde 5, ist ab Runde 8 wieder bereit
 // (so zählt auch Combatant.startCooldown).
-// manaCost = echte Kosten für diesen Helden (Anweisungen können sie ändern), sonst die normalen
+// manaCost = echte Kosten für diesen Helden (Talente können sie ändern), sonst die normalen
 export function getSkillStatus(ability, usedRound, currentRound, mana, manaCost = ability.manaCost) {
   if (usedRound !== undefined && ability.oncePerFight) {
     return { ready: false, text: t('guide.used') };

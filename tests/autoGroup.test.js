@@ -39,7 +39,7 @@ describe('Auto-Gruppe', () => {
     expect(ids[0]).toBe(chosen.id);
     expect(ids).not.toContain(injured.id);
 
-    game.createStandingGroup('bearCave', ids, 'never');
+    game.createStandingGroup('bearCave', ids);
     const next = game.suggestAutoGroup('bearCave', []);
     expect(next.some((heroId) => ids.includes(heroId))).toBe(false);
   });

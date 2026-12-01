@@ -3,7 +3,7 @@
 // Die Teile droppen in den 3 Set-Dungeons auf Stufe 30, aufgeteilt nach Rüstungsart
 // (Eisenzitadelle = Platte, Wilder Hain = Leder, Arkanes Archiv = Stoff, siehe dungeons.js).
 // Ein Set-Teil ist ein Boss-Item: Es steht im Sammelbuch und fällt garantiert aus der Boss-Kiste (lootBoxes.js).
-// Der Bonus gilt nur für die Klasse des Sets und wirkt wie Anweisungen und Talente (siehe combat/OrderSettings.js).
+// Der Bonus gilt nur für die Klasse des Sets und wirkt wie Talente (siehe combat/OrderSettings.js).
 //
 // id         = Kennung des Sets
 // classId    = für welche Klasse (data/heroClasses.js)

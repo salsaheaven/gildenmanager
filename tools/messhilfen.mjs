@@ -57,7 +57,6 @@ export function createGroup(classIds, level, itemLevel = 0, resistance = null, r
 // Lässt eine Gruppe viele Male durch einen Dungeon laufen.
 // Alle Messungen benutzen dieselben Seeds (1, 7920, 15839 …). So vergleicht man zwei Varianten
 // mit genau denselben Zufallszahlen, und Unterschiede kommen von der Variante, nicht vom Glück.
-// orders = { klassen-id: { anweisungs-id: options-id } }, gilt für alle Helden dieser Klasse
 // resistance = freiwillig, siehe createGroup
 // Ergebnis: { win, fall, rounds } = Siege in %, Runs mit Gefallenen in %, Ø Kampfrunden pro Run
 export function measureRuns(options) {
@@ -67,13 +66,6 @@ export function measureRuns(options) {
   let rounds = 0;
   for (let i = 0; i < runs; i++) {
     const group = createGroup(options.classIds, options.level, options.itemLevel || 0, options.resistance || null);
-    const orders = options.orders || {};
-    for (const hero of group) {
-      const heroOrders = orders[hero.classId] || {};
-      for (const orderId in heroOrders) {
-        hero.setOrder(orderId, heroOrders[orderId]);
-      }
-    }
     const result = simulateRun({ heroes: group, dungeonId: options.dungeonId, seed: 1 + i * 7919 });
     if (result.outcome === 'success') {
       wins++;

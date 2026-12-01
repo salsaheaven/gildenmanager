@@ -2,8 +2,8 @@
 // EXPEDITION – ein Dungeon-Run, der für heute geplant ist
 //
 // Ablauf (rundenbasiert, 1 Runde = 1 Tag):
-//   1. Tagsüber plant man den Run: Dungeon, Helden, Rückzugsregel und Vorräte (Verbrauchsgüter).
-//      Bis zum Tagesende darf man die Helden noch umrüsten und ihre Anweisungen ändern.
+//   1. Tagsüber plant man den Run: Dungeon, Helden und Vorräte (Verbrauchsgüter).
+//      Bis zum Tagesende darf man die Helden noch umrüsten.
 //   2. Bei "Tag beenden" wird der Run ausgekämpft (resolve): Die Helden werden so,
 //      wie sie gerade sind, als Abbild festgehalten, und der Run wird mit festem Seed berechnet.
 //
@@ -17,11 +17,10 @@ import { simulateRun } from '../systems/combat/CombatSimulator.js';
 export class Expedition {
   // heroIds = die Helden der Gruppe, seed = fester Zufall für diesen Run
   // supplies = mitgenommene Verbrauchsgüter (Liste von ids, höchstens SUPPLY_SLOTS)
-  constructor(id, dungeonId, heroIds, retreatRuleId, seed, supplies = []) {
+  constructor(id, dungeonId, heroIds, seed, supplies = []) {
     this.id = id;
     this.dungeonId = dungeonId;
     this.heroIds = heroIds;
-    this.retreatRuleId = retreatRuleId;
     this.seed = seed;
     this.supplies = supplies;
     this.standingGroupId = null; // gehört der Run zu einer stehenden Gruppe? (id, sonst null für einen einmaligen Run)
@@ -50,7 +49,6 @@ export class Expedition {
       this.result = simulateRun({
         heroes: this.heroSnapshots.map((snapshot) => Hero.fromSaveData(snapshot)),
         dungeonId: this.dungeonId,
-        retreatRuleId: this.retreatRuleId,
         seed: this.seed,
         recordLog: true,
         supplies: this.supplies,
@@ -65,7 +63,6 @@ export class Expedition {
       id: this.id,
       dungeonId: this.dungeonId,
       heroIds: this.heroIds,
-      retreatRuleId: this.retreatRuleId,
       seed: this.seed,
       supplies: this.supplies,
       scouting: this.scouting,
@@ -77,7 +74,7 @@ export class Expedition {
   static fromSaveData(data) {
     // Alte Spielstände (Echtzeit) hatten nur das Abbild vom Start, aber keine heroIds
     const heroIds = data.heroIds || data.heroSnapshots.map((snapshot) => snapshot.id);
-    const expedition = new Expedition(data.id, data.dungeonId, heroIds, data.retreatRuleId, data.seed, data.supplies);
+    const expedition = new Expedition(data.id, data.dungeonId, heroIds, data.seed, data.supplies);
     // Ein alter, noch laufender Run steht jetzt einfach in der Planung und wird am Tagesende
     // neu ausgekämpft (resolve). Alte Berichte behalten ihr Abbild, damit man sie weiter ansehen kann.
     expedition.heroSnapshots = data.heroSnapshots || null;

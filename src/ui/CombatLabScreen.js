@@ -4,7 +4,7 @@
 //   - "Kampf ansehen": ein einzelner Kampf als Szene, danach der vollständige Bericht
 //   - "Siegchance berechnen": viele Kämpfe, daraus Siegchance und Risiko
 // Test-Raid: 4 Gruppen à 5 Testhelden gegen einen Raid-Boss (data/raidBosses.js).
-//   Anweisungen und Talente gelten pro Klasse, wie bei der Testgruppe eingestellt.
+//   Talente gelten pro Klasse, wie bei der Testgruppe eingestellt.
 // Nichts davon verändert den Spielstand.
 // ============================================================
 
@@ -20,7 +20,6 @@ import { HERO_CLASSES, ROLE_NAMES } from '../data/heroClasses.js';
 import { createHeroCanvas } from './PixelArt.js';
 import { renderCombatReport } from './CombatReport.js';
 import { BattleScene } from './BattleScene.js';
-import { renderOrders } from './OrdersPanel.js';
 import { Sound } from './Sound.js';
 
 const MAX_GROUP_SIZE = 5;
@@ -40,7 +39,6 @@ export class CombatLabScreen {
     this.raidBossId = RAID_BOSSES[0].id; // gewählter Raid-Boss (eigene Wahl, damit der Dungeon-Boss erhalten bleibt)
     this.fightCounter = 0;             // sorgt dafür, dass jeder Kampf anders verläuft
     this.activeScene = null;           // die gerade laufende Kampfszene
-    this.testOrders = {};              // Anweisungen der Testgruppe: Klasse → { Anweisung → Option }
     this.testTalents = {};             // Talente der Testgruppe: Klasse → Liste von Talent-ids (kostenlos änderbar)
 
     this.root.innerHTML = `
@@ -58,12 +56,9 @@ export class CombatLabScreen {
           <div class="boss-list"></div>
           <div class="boss-info"></div>
 
-          <p class="hint raid-settings-hint" hidden>Im Test-Raid gelten die Anweisungen und Talente,
+          <p class="hint raid-settings-hint" hidden>Im Test-Raid gelten die Talente,
             die du bei der Testgruppe für eine Klasse gewählt hast.</p>
           <div class="lab-group-settings">
-            <h3>Anweisungen</h3>
-            <div class="orders-list"></div>
-
             <h3>Talente</h3>
             <div class="lab-talents"></div>
           </div>
@@ -99,12 +94,11 @@ export class CombatLabScreen {
     this.renderGroupOptions();
     this.renderGroupPreview();
     this.renderBossList();
-    // Im Test-Raid wären es 20 Helden: Anweisungen und Talente kommen dann von der Testgruppe
+    // Im Test-Raid wären es 20 Helden: Talente kommen dann von der Testgruppe
     const isRaid = this.mode === 'raid';
     this.root.querySelector('.lab-group-settings').hidden = isRaid;
     this.root.querySelector('.raid-settings-hint').hidden = !isRaid;
     if (!isRaid) {
-      this.renderOrderList();
       this.renderTalentList();
     }
     const hasGroup = this.getGroup().length > 0;
@@ -245,10 +239,9 @@ export class CombatLabScreen {
     return groups;
   }
 
-  // Testhelden werden jedes Mal neu erstellt: Anweisungen und Talente pro Klasse merkt sich das Labor
+  // Testhelden werden jedes Mal neu erstellt: Talente pro Klasse merkt sich das Labor
   applyTestSettings(heroes) {
     for (const hero of heroes) {
-      hero.orders = { ...(this.testOrders[hero.classId] || {}) };
       // Nur Talente behalten, die auf dem Test-Level erlaubt sind
       for (const talentId of this.testTalents[hero.classId] || []) {
         hero.chooseTalent(talentId);
@@ -318,17 +311,6 @@ export class CombatLabScreen {
       line.querySelector('span').textContent = mechanic.hint;
       info.querySelector('.mechanic-list').appendChild(line);
     }
-  }
-
-  renderOrderList() {
-    renderOrders(this.root.querySelector('.orders-list'), this.getGroup(), (hero, orderId, optionId) => {
-      if (this.mode === 'test') {
-        this.testOrders[hero.classId] = { ...(this.testOrders[hero.classId] || {}), [orderId]: optionId };
-      } else {
-        // Eigene Helden merken sich ihre Anweisungen dauerhaft (wird gespeichert)
-        this.game.setHeroOrder(hero.id, orderId, optionId);
-      }
-    });
   }
 
   // Talente: in der Testgruppe kostenlos, eigene Helden wie im Heldenbildschirm (Umskillen kostet dort Gold)

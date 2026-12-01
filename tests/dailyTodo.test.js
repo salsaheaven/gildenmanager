@@ -35,7 +35,7 @@ describe('Was gibt es heute zu tun?', () => {
 
   it('eingeplante Gruppe: keine Meldung mehr, dass eine Gruppe los könnte', () => {
     const game = foundedGame();
-    game.startExpedition('bearCave', game.guild.heroes.map((hero) => hero.id), 'never');
+    game.startExpedition('bearCave', game.guild.heroes.map((hero) => hero.id));
     expect(game.getDailyTodos().some((todo) => todo.id === 'groups')).toBe(false);
   });
 });

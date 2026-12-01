@@ -2,18 +2,15 @@
 // HEROAI – entscheidet, was ein Held in seinem Zug tut
 // Geht die Skills nach Priorität durch und nimmt den ersten, der
 //   1. bereit ist (keine Abklingzeit),
-//   2. genug Mana hat (die Kosten können durch Anweisungen steigen oder sinken) und
+//   2. genug Mana hat (die Kosten können durch Talente steigen oder sinken) und
 //   3. dessen Bedingung gerade zutrifft. Die Bedingung steht unter "when" in data/abilities.js,
-//      kann aber durch eine Anweisung des Spielers ersetzt werden (data/heroOrders.js).
+//      kann aber durch ein Talent ersetzt werden (data/talents.js).
 // Passt nichts, gibt es einen normalen Angriff.
 // ============================================================
 
 import { ABILITIES } from '../../data/abilities.js';
 import { COMBAT_RULES } from '../../data/combatRules.js';
 import { getHeroClass } from '../../data/heroClasses.js';
-
-// Beim Rückzug machen die Helden keinen Schaden mehr, sie heilen und schützen sich nur
-const RETREAT_SKILL_TYPES = ['heal', 'shield', 'buff', 'mana', 'cleanse', 'hot', 'revive', 'resetCooldowns'];
 
 // Gibt die id des gewählten Skills zurück, oder null für einen normalen Angriff
 export function chooseAbility(battle, hero) {
@@ -23,9 +20,6 @@ export function chooseAbility(battle, hero) {
   for (const abilityId of abilityIds) {
     const ability = ABILITIES[abilityId];
     if (!hero.isReady(abilityId)) {
-      continue;
-    }
-    if (battle.retreating && !RETREAT_SKILL_TYPES.includes(ability.type)) {
       continue;
     }
     if (hero.mana < hero.getManaCost(ability)) {
@@ -39,7 +33,7 @@ export function chooseAbility(battle, hero) {
   return null;
 }
 
-// Alle Bedingungen, die in data/abilities.js unter "when" (oder in Anweisungen) stehen können
+// Alle Bedingungen, die in data/abilities.js unter "when" (oder in Talenten) stehen können
 function isConditionMet(battle, hero, condition, ability, abilityId) {
   const casting = battle.getCasting();
   const enemiesThere = battle.getLivingEnemies().length > 0 && !battle.isDummyFight();
@@ -118,7 +112,7 @@ function isConditionMet(battle, hero, condition, ability, abilityId) {
       return enemiesThere && ally !== null && ally.getTotalCooldown() >= 3;
     }
 
-    // Irgendein anderer Held wartet auf einen Skill (Anweisung "Hüter der Zeit")
+    // Irgendein anderer Held wartet auf einen Skill
     case 'allyWaiting': {
       const ally = battle.getAllyWithCooldowns(hero);
       return enemiesThere && ally !== null && ally.getTotalCooldown() >= 1;

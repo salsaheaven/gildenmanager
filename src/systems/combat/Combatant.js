@@ -14,7 +14,7 @@ export class Combatant {
   //   stats: { health, mana, attack, magic, defense },
   //   abilityIds (Liste), basicAttack, heroId (nur Helden), classId (nur Helden),
   //   bossData (nur Bosse), isMinion + minionId (nur Diener),
-  //   orderSettings (nur Helden: Anweisungen, siehe Hero.getOrderSettings),
+  //   orderSettings (nur Helden: Talente, Sets usw., siehe Hero.getOrderSettings),
   //   passive (nur Helden: dauerhafte Fähigkeit der Klasse, siehe heroClasses.js),
   //   isPet + ownerId + petSprite (nur Begleiter, z.B. der Wolf des Jägers),
   //   groupIndex (Helden und Begleiter: in welcher Gruppe eines Raids, 0 bis 3; im Dungeon immer 0)
@@ -111,7 +111,7 @@ export class Combatant {
       isPet: this.isPet,
       petSprite: this.petSprite,
       groupIndex: this.groupIndex,
-      manaCostFactor: 1 + this.orderSettings.manaCost, // Anweisungen ändern die Mana-Kosten (Skill-Fenster)
+      manaCostFactor: 1 + this.orderSettings.manaCost, // Talente ändern die Mana-Kosten (Skill-Fenster)
     };
   }
 
@@ -164,7 +164,7 @@ export class Combatant {
     if (this.hasEffect('immune')) {
       return 0;
     }
-    // Anweisung (z.B. "Bollwerk": −30 %)
+    // Talente, Sets, Vorräte (siehe OrderSettings.js)
     let factor = 1 + this.orderSettings.damageTaken;
     for (const effect of this.effects) {
       if (effect.kind === 'damageTaken') {
@@ -178,7 +178,7 @@ export class Combatant {
     return factor;
   }
 
-  // Faktor auf den eigenen Schaden: Anweisung, Buffs (z.B. Lied der Klingen) und Wundenzorn (Barbar)
+  // Faktor auf den eigenen Schaden: Talente, Buffs (z.B. Lied der Klingen) und Wundenzorn (Barbar)
   getDamageDoneFactor() {
     let factor = 1 + this.orderSettings.damageDone;
     for (const effect of this.effects) {
@@ -203,7 +203,7 @@ export class Combatant {
     return factor;
   }
 
-  // Chance, einem normalen Angriff auszuweichen (Mönch, Fließende Abwehr, Anweisung "Kranich")
+  // Chance, einem normalen Angriff auszuweichen (Mönch, Fließende Abwehr)
   getDodgeChance() {
     let chance = this.baseDodgeChance + this.orderSettings.dodge;
     for (const effect of this.effects) {
@@ -214,7 +214,7 @@ export class Combatant {
     return Math.max(0, Math.min(0.9, chance));
   }
 
-  // ---------- Anweisungen (siehe data/heroOrders.js) ----------
+  // ---------- Kampf-Paket (siehe combat/OrderSettings.js) ----------
 
   // Faktor auf die eigene Heilung und eigene Schilde
   getHealingFactor() {
@@ -233,7 +233,7 @@ export class Combatant {
     return 1 + this.orderSettings.threat;
   }
 
-  // Wie viel Mana kostet dieser Skill für diesen Helden? (Anweisungen können das ändern)
+  // Wie viel Mana kostet dieser Skill für diesen Helden? (Talente können das ändern)
   getManaCost(ability) {
     return Math.round(ability.manaCost * (1 + this.orderSettings.manaCost));
   }

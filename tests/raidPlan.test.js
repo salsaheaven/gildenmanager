@@ -129,13 +129,13 @@ describe('Raid-Tag', () => {
     const game = createRaidGame();
     jumpToRaidDay(game);
     const free = game.guild.heroes.slice(0, 5).map((hero) => hero.id);
-    expect(game.startExpedition('bearCave', free, 'never')).toBe('raidDay');
+    expect(game.startExpedition('bearCave', free)).toBe('raidDay');
 
     const early = new Game(3);
     const hero = new Hero(1, 'Neuling', 'warrior', 'uncommon', [], LOOKS);
     early.guild.heroes.push(hero);
     jumpToRaidDay(early);
-    expect(early.startExpedition('bearCave', [hero.id], 'never')).toBe('ok');
+    expect(early.startExpedition('bearCave', [hero.id])).toBe('ok');
   });
 
   it('der Raid kämpft bei "Tag beenden", besiegte Bosse sind bis Wochenende gesperrt', () => {

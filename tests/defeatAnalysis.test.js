@@ -83,7 +83,7 @@ describe('Woran es lag', () => {
     const candidate = game.guild.candidates[0];
     game.hireHero(candidate.id);
     // Ein einzelner Held allein in der Bärenhöhle verliert
-    game.startExpedition('bearCave', [candidate.id], 'never');
+    game.startExpedition('bearCave', [candidate.id]);
     game.endDay();
     const report = game.guild.reports[0];
     expect(report.outcome).not.toBe('success');

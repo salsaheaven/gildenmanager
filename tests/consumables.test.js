@@ -78,13 +78,13 @@ describe('Vorräte im Run', () => {
     game.buySupply('healingPotions');
     game.buySupply('manaPotions');
     game.buySupply('manaPotions');
-    expect(game.startExpedition('bearCave', [hero.id], 'never', ['healingPotions', 'manaPotions', 'manaPotions']))
+    expect(game.startExpedition('bearCave', [hero.id], ['healingPotions', 'manaPotions', 'manaPotions']))
       .toBe('tooManySupplies');
-    expect(game.startExpedition('bearCave', [hero.id], 'never', ['bandages'])).toBe('notForRuns');
-    expect(game.startExpedition('bearCave', [hero.id], 'never', ['healingPotions', 'healingPotions'])).toBe('noSupplies');
+    expect(game.startExpedition('bearCave', [hero.id], ['bandages'])).toBe('notForRuns');
+    expect(game.startExpedition('bearCave', [hero.id], ['healingPotions', 'healingPotions'])).toBe('noSupplies');
     expect(game.guild.countSupply('healingPotions')).toBe(1); // bei Fehlern wird nichts genommen
 
-    expect(game.startExpedition('bearCave', [hero.id], 'never', ['healingPotions', 'manaPotions'])).toBe('ok');
+    expect(game.startExpedition('bearCave', [hero.id], ['healingPotions', 'manaPotions'])).toBe('ok');
     expect(SUPPLY_SLOTS).toBe(2);
     expect(game.guild.countSupply('healingPotions')).toBe(0);
     const expedition = game.guild.expeditions[0];
@@ -100,7 +100,7 @@ describe('Vorräte im Run', () => {
     const { game, hero } = gameWithHero();
     game.buySupply('healingPotions');
     game.buySupply('manaPotions');
-    game.startExpedition('bearCave', [hero.id], 'never', ['healingPotions']);
+    game.startExpedition('bearCave', [hero.id], ['healingPotions']);
     game.endDay();
     expect(game.guild.countSupply('healingPotions')).toBe(0);
     expect(game.guild.reports[0].supplies).toEqual(['healingPotions']);

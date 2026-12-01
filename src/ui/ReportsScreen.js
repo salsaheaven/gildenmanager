@@ -78,8 +78,5 @@ export function outcomeText(outcome) {
   if (outcome === 'success') {
     return t('dungeon.success');
   }
-  if (outcome === 'retreat') {
-    return t('dungeon.retreat');
-  }
   return t('dungeon.failed');
 }

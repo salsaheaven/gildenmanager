@@ -29,20 +29,20 @@ describe('Risiko-Stufen', () => {
 
 describe('Einschätzung eines ganzen Runs', () => {
   it('starke Gruppe in der Bärenhöhle ist sicher, schwache in den Brutnestern aussichtslos', () => {
-    const strong = estimateRunChances({ heroes: createTestGroup(5), dungeonId: 'bearCave', retreatRuleId: 'never', count: 30 });
+    const strong = estimateRunChances({ heroes: createTestGroup(5), dungeonId: 'bearCave', count: 30 });
     expect(getRiskLevel(strong.winRate).id).toBe('safe');
-    const weak = estimateRunChances({ heroes: createTestGroup(1), dungeonId: 'broodNests', retreatRuleId: 'never', count: 30 });
+    const weak = estimateRunChances({ heroes: createTestGroup(1), dungeonId: 'broodNests', count: 30 });
     expect(getRiskLevel(weak.winRate).id).toBe('hopeless');
   });
 
   it('gleiche Gruppe = gleiche Einschätzung (feste Seeds)', () => {
-    const a = estimateRunChances({ heroes: createTestGroup(2), dungeonId: 'ruinedChapel', retreatRuleId: 'never', count: 20 });
-    const b = estimateRunChances({ heroes: createTestGroup(2), dungeonId: 'ruinedChapel', retreatRuleId: 'never', count: 20 });
+    const a = estimateRunChances({ heroes: createTestGroup(2), dungeonId: 'ruinedChapel', count: 20 });
+    const b = estimateRunChances({ heroes: createTestGroup(2), dungeonId: 'ruinedChapel', count: 20 });
     expect(a).toEqual(b);
   });
 
   it('nennt die wahrscheinlichste Ursache, wenn etwas schiefgeht (für den Kartenraum)', () => {
-    const weak = estimateRunChances({ heroes: createTestGroup(1), dungeonId: 'broodNests', retreatRuleId: 'never', count: 20 });
+    const weak = estimateRunChances({ heroes: createTestGroup(1), dungeonId: 'broodNests', count: 20 });
     expect(weak.likelyCause).not.toBeNull();
     expect(typeof weak.likelyCause.name).toBe('string');
     expect(weak.likelyCause.share).toBeGreaterThan(0);

@@ -312,7 +312,7 @@ for (let savegame = 1; savegame <= SAVEGAMES; savegame++) {
         supplies = buyPotions(game);
         goldSpent += supplies.length * getConsumable('healingPotions').price;
       }
-      game.startExpedition(dungeon.id, ready.map((hero) => hero.id), 'never', supplies);
+      game.startExpedition(dungeon.id, ready.map((hero) => hero.id), supplies);
     } else {
       stats.daysWithoutRun++;
     }

@@ -2,12 +2,12 @@
 // COMBATSIMULATOR – spielt Kämpfe Runde für Runde durch
 //
 // Ablauf jeder Runde:
-//   1. Rundenanfang: Abklingzeiten, Mana, Gift/Flüche, Effekte laufen ab, evtl. Rückzug beginnen
+//   1. Rundenanfang: Abklingzeiten, Mana, Gift/Flüche, Effekte laufen ab
 //   2. Alle Helden handeln (in der Reihenfolge der Gruppe). Mit Beschleunigung handelt ein Held zweimal.
 //   3. Begleiter handeln (z.B. der Wolf des Jägers)
 //   4. Alle Gegner handeln (Diener/Trash, dann Boss)
 // Ein Kampf endet, wenn die Gegner besiegt sind, alle Helden gefallen sind,
-// der Rückzug geschafft ist oder die maximale Rundenzahl erreicht ist.
+// oder die maximale Rundenzahl erreicht ist.
 //
 // Einstiege:
 //   simulateBattle   = ein einzelner Bosskampf mit frischen Helden (Kampf-Labor)
@@ -35,7 +35,6 @@ import { getBoss, MINIONS } from '../../data/enemies.js';
 import { getHeroClass } from '../../data/heroClasses.js';
 import { getDungeon } from '../../data/dungeons.js';
 import { getRaid, RAID_RULES } from '../../data/raids.js';
-import { getRetreatRule } from '../../data/retreatRules.js';
 import { TASK_RULES } from '../../data/heroTasks.js';
 import { combineSupplyEffects, applySupplyEffects, applyManaAtStart, applyRestHealth, drinkEmergencyPotions } from './SupplyEffects.js';
 
@@ -84,7 +83,7 @@ export function simulateBattle(options) {
   const random = new Random(options.seed);
   const heroes = options.heroes.map((hero) => createHeroCombatant(hero));
   applyGroupAuras(heroes);
-  return runEncounter(heroes, { type: 'boss', bossId: options.bossId }, random, options.recordLog, {},
+  return runEncounter(heroes, { type: 'boss', bossId: options.bossId }, random, options.recordLog,
     options.enemyLevel || 1);
 }
 
@@ -116,7 +115,7 @@ export function simulateRaid(options) {
     }
   });
   applyGroupAuras(heroes);
-  const result = runEncounter(heroes, { type: 'boss', bossId: options.bossId }, random, options.recordLog, {},
+  const result = runEncounter(heroes, { type: 'boss', bossId: options.bossId }, random, options.recordLog,
     options.enemyLevel || 1);
   result.isRaid = true; // für die Kampfszene: Raid-Aufstellung mit 4 Gruppenreihen
   return result;
@@ -162,7 +161,7 @@ export function simulateRaidRun(options) {
     // Entschlossenheit wirkt nur gegen genau den Boss, an dem der Raid gewipet ist
     const stacks = encounter.type === 'boss' && options.determination ? (options.determination[encounter.bossId] || 0) : 0;
     applyDetermination(heroes, stacks, 1);
-    const result = runEncounter(heroes, encounter, random, options.recordLog, {}, raid.level);
+    const result = runEncounter(heroes, encounter, random, options.recordLog, raid.level);
     applyDetermination(heroes, stacks, -1);
     result.isRaid = true; // für die Kampfszene: Raid-Aufstellung
     result.determination = stacks; // so viele Stapel Entschlossenheit wirkten in diesem Kampf
@@ -182,15 +181,15 @@ export function simulateRaidRun(options) {
 }
 
 // Ein ganzer Dungeon-Run.
-// options = { heroes, dungeonId, retreatRuleId, seed, recordLog, supplies }
+// options = { heroes, dungeonId, seed, recordLog, supplies }
 //   supplies = freiwillig: mitgenommene Verbrauchsgüter (Liste von ids, siehe data/consumables.js)
 //   scouting = freiwillig: Der Run ist durch Erkunden vorbereitet. 'partial' oder 'full' (Wissensstand, siehe
 //              systems/DungeonKnowledge.js) bestimmt den Vorteil (scoutingBonus in data/heroTasks.js), null = kein Vorteil
 // Gibt { dungeonId, outcome, encounters, heroes } zurück.
-//   outcome = 'success', 'defeat', 'retreat' oder 'timeout'
+//   outcome = 'success', 'defeat' oder 'timeout'
+// Einen Rückzug gibt es seit 2026-12-01 nicht mehr: Die Gruppe kämpft, bis sie gewinnt oder alle gefallen sind.
 export function simulateRun(options) {
   const dungeon = getDungeon(options.dungeonId);
-  const retreatRule = getRetreatRule(options.retreatRuleId || 'never');
   const random = new Random(options.seed);
   const heroes = options.heroes.map((hero) => createHeroCombatant(hero));
   applyGroupAuras(heroes);
@@ -206,20 +205,13 @@ export function simulateRun(options) {
   let outcome = 'success';
 
   for (let i = 0; i < dungeon.encounters.length; i++) {
-    // Rückzug zwischen zwei Begegnungen: sicher, es wird nicht mehr gekämpft
-    if (i > 0 && shouldRetreatByRule(heroes, retreatRule)) {
-      outcome = 'retreat';
-      break;
-    }
     if (i > 0) {
       restBetweenEncounters(heroes);
       applyRestHealth(heroes, supplyEffects);
     }
     applyManaAtStart(heroes, supplyEffects);
 
-    const retreatOptions = { rule: retreatRule };
-    const result = runEncounter(heroes, dungeon.encounters[i], random, options.recordLog, retreatOptions,
-      dungeon.level);
+    const result = runEncounter(heroes, dungeon.encounters[i], random, options.recordLog, dungeon.level);
     encounters.push(result);
 
     if (result.outcome !== 'victory') {
@@ -238,9 +230,8 @@ export function simulateRun(options) {
 
 // Eine Begegnung (Trash-Gruppe oder Boss) mit vorhandenen Helden-Kämpfern.
 // encounter = { type: 'boss', bossId } oder { type: 'trash', name, enemies: [...] }
-// retreatOptions = { rule (aus retreatRules.js) }
 // level          = Stufe der Gegner (Stufe des Dungeons, siehe data/scaling.js)
-export function runEncounter(heroes, encounter, random, recordLog, retreatOptions, level = 1) {
+export function runEncounter(heroes, encounter, random, recordLog, level = 1) {
   // Die Statistik (Schadensmesser) zählt pro Begegnung neu
   for (const hero of heroes) {
     hero.damageDone = 0;
@@ -280,7 +271,6 @@ export function runEncounter(heroes, encounter, random, recordLog, retreatOption
   while (!battle.isOver() && battle.round < maxRounds) {
     battle.round++;
     startRound(battle);
-    checkRetreat(battle, retreatOptions);
 
     for (const hero of battle.heroes) {
       if (battle.isOver()) {
@@ -299,7 +289,7 @@ export function runEncounter(heroes, encounter, random, recordLog, retreatOption
       if (battle.isOver()) {
         break;
       }
-      if (pet.alive && !pet.isStunned() && !battle.retreating) {
+      if (pet.alive && !pet.isStunned()) {
         takePetTurn(battle, pet);
       }
     }
@@ -314,7 +304,6 @@ export function runEncounter(heroes, encounter, random, recordLog, retreatOption
       }
     }
 
-    advanceRetreat(battle);
     battle.takeSnapshot();
   }
 
@@ -335,8 +324,7 @@ function takeHeroTurn(battle, hero) {
   const abilityId = chooseAbility(battle, hero);
   if (abilityId) {
     useAbility(battle, hero, abilityId, ABILITIES[abilityId]);
-  } else if (!battle.retreating) {
-    // Beim Rückzug wird nicht angegriffen
+  } else {
     useBasicAttack(battle, hero);
   }
 }
@@ -344,7 +332,7 @@ function takeHeroTurn(battle, hero) {
 // Dämpft den Wutanfall des Bosses, wenn dieser Held es kann. Gibt true zurück, wenn der Zug dafür verbraucht wurde.
 function calmFrenzy(battle, hero) {
   const boss = battle.boss;
-  if (!boss || !boss.alive || battle.retreating) {
+  if (!boss || !boss.alive) {
     return false;
   }
   const frenzy = findCounterEffect(boss, 'frenzy');
@@ -403,42 +391,6 @@ function warnIfOutOfMana(battle, hero) {
     battle.addLog(t('combat.lowMana', { name: hero.name }), 'warning', { labels: [{ targetId: hero.id, text: t('combat.noManaLabel') }] });
   } else if (manaPercent > 0.5) {
     hero.warnedLowMana = false;
-  }
-}
-
-// ---------- Rückzug ----------
-
-function countFallen(heroes) {
-  return heroes.filter((hero) => !hero.alive).length;
-}
-
-function shouldRetreatByRule(heroes, rule) {
-  return rule.afterFallen !== null && countFallen(heroes) >= rule.afterFallen;
-}
-
-// Am Rundenanfang: Soll der Rückzug beginnen (laut Rückzugsregel)?
-function checkRetreat(battle, retreatOptions) {
-  if (battle.retreating || !retreatOptions) {
-    return;
-  }
-  const byRule = retreatOptions.rule && shouldRetreatByRule(battle.heroes, retreatOptions.rule);
-  if (!byRule) {
-    return;
-  }
-  battle.retreating = true;
-  battle.retreatRoundsLeft = COMBAT_RULES.retreatRounds;
-  const labels = battle.getLivingHeroes().map((hero) => ({ targetId: hero.id, text: t('combat.retreatLabel') }));
-  battle.addLog(t('combat.retreat'), 'warning', { labels: labels });
-}
-
-// Am Rundenende: Rückzug eine Runde weiter, evtl. geschafft
-function advanceRetreat(battle) {
-  if (!battle.retreating || battle.getLivingHeroes().length === 0) {
-    return;
-  }
-  battle.retreatRoundsLeft--;
-  if (battle.retreatRoundsLeft <= 0) {
-    battle.retreatFinished = true;
   }
 }
 
@@ -567,8 +519,6 @@ function createResult(battle, encounter, encounterName, bossData, maxRounds) {
   let outcome;
   if (battle.isWon()) {
     outcome = 'victory';
-  } else if (battle.retreatFinished) {
-    outcome = 'retreat';
   } else if (battle.getLivingHeroes().length === 0) {
     outcome = 'defeat';
   } else {
@@ -579,8 +529,6 @@ function createResult(battle, encounter, encounterName, bossData, maxRounds) {
     battle.addLog(t('combat.timeUp', { rounds: maxRounds }), 'info');
   } else if (outcome === 'victory') {
     battle.addLog(t(bossData ? 'combat.bossDefeated' : 'combat.allEnemiesDefeated', { name: encounterName }), 'death');
-  } else if (outcome === 'retreat') {
-    battle.addLog(t('combat.safe'), 'warning');
   } else if (outcome === 'timeout') {
     battle.addLog(t('combat.exhausted'), 'warning');
   } else {

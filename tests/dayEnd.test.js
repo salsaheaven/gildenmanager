@@ -22,7 +22,6 @@ describe('Höhepunkte', () => {
     expect(getHighlightReason({ ...ROUTINE, firstAttempt: true })).toBe('firstAttempt');
     expect(getHighlightReason({ ...ROUTINE, firstClear: true })).toBe('firstClear');
     expect(getHighlightReason({ ...ROUTINE, outcome: 'defeat' })).toBe('defeat');
-    expect(getHighlightReason({ ...ROUTINE, outcome: 'retreat' })).toBe('defeat');
     expect(getHighlightReason({ ...ROUTINE, fallenNames: ['Brakka'] })).toBe('fallen');
     expect(getHighlightReason({}, true)).toBe('raid');
   });
@@ -43,13 +42,13 @@ describe('Höhepunkte', () => {
     const game = new Game(77);
     game.foundGuild('Test');
     const group = suggestAutoGroup(game.guild, 'bearCave', []);
-    expect(game.startExpedition('bearCave', group, 'never', [])).toBe('ok');
+    expect(game.startExpedition('bearCave', group, [])).toBe('ok');
     const first = game.endDay()[0];
     expect(first.firstAttempt).toBe(true);
     for (const hero of game.guild.heroes) {
       hero.injuryDays = 0;
     }
-    expect(game.startExpedition('bearCave', group, 'never', [])).toBe('ok');
+    expect(game.startExpedition('bearCave', group, [])).toBe('ok');
     const second = game.endDay()[0];
     expect(second.firstAttempt).toBe(false);
   });

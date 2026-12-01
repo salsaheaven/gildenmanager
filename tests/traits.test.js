@@ -23,7 +23,7 @@ describe('Eigenschaften nach dem Run', () => {
     expect(getGroupExtraChestItems(createTestGroup(1)).bonus).toBe(0);
 
     const { game, heroIds } = gameWithGroup(['lucky']);
-    game.startExpedition('bearCave', heroIds, 'never');
+    game.startExpedition('bearCave', heroIds);
     const report = game.endDay()[0];
     expect(report.chestBonusItems).toBe(1);
     const items = game.openBox(report.chest);
@@ -32,7 +32,7 @@ describe('Eigenschaften nach dem Run', () => {
 
   it('ohne solche Helden gibt es keinen Bonus', () => {
     const { game, heroIds } = gameWithGroup([]);
-    game.startExpedition('bearCave', heroIds, 'never');
+    game.startExpedition('bearCave', heroIds);
     const report = game.endDay()[0];
     expect(report.chestBonusItems).toBe(0);
   });

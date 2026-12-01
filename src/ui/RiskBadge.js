@@ -20,7 +20,7 @@ import { getConsumable } from '../data/consumables.js';
 // { id, name, color, detail, title, likelyCause, withSupplies }. id = Kennung der Stufe ('hopeless', 'unknown', 'easy' …). detail = Zusatz wie "· Gefallene: oft", likelyCause nur bei vollem Wissen.
 // withSupplies = nur wenn die Gruppe keine Vorräte mitnimmt und Tränke die Einschätzung deutlich verbessern würden:
 //                { names: "Wutelixier + Steinhaut", name: "Machbar", color } (Tränke-Ratgeber, siehe systems/SupplyAdvice.js)
-export function getRiskSummary(game, heroes, dungeonId, retreatRuleId, supplies = []) {
+export function getRiskSummary(game, heroes, dungeonId, supplies = []) {
   const knowledge = game.getDungeonKnowledge(dungeonId);
   if (knowledge.level === 'none' || heroes.length === 0) {
     return {
@@ -28,7 +28,7 @@ export function getRiskSummary(game, heroes, dungeonId, retreatRuleId, supplies 
       title: t('parts.riskUnknownTitle'), withSupplies: null,
     };
   }
-  const chances = estimateChancesFor(game, heroes, dungeonId, retreatRuleId, supplies);
+  const chances = estimateChancesFor(game, heroes, dungeonId, supplies);
   const level = getLevelFor(knowledge, chances);
   const summary = { id: level.id, name: level.name, color: level.color, likelyCause: null, withSupplies: null };
   if (knowledge.level === 'partial') {
@@ -41,7 +41,7 @@ export function getRiskSummary(game, heroes, dungeonId, retreatRuleId, supplies 
   }
   // Ohne Vorräte: Was würden die besten Tränke bringen?
   if (supplies.length === 0) {
-    summary.withSupplies = getSupplyUpgrade(game, heroes, dungeonId, retreatRuleId, knowledge, chances);
+    summary.withSupplies = getSupplyUpgrade(game, heroes, dungeonId, knowledge, chances);
   }
   return summary;
 }
@@ -49,18 +49,18 @@ export function getRiskSummary(game, heroes, dungeonId, retreatRuleId, supplies 
 // Nur die Kennung der Einschätzung ('hopeless', 'unknown', 'risky' …), ohne Tränke-Ratgeber
 // (spart Simulationen, z.B. für die Nachfrage bei "Tag beenden", siehe EndDayCheck.js).
 // Ergibt dieselbe Stufe wie getRiskSummary (gleiche Simulation mit festem Zufall).
-export function getRiskLevelId(game, heroes, dungeonId, retreatRuleId, supplies = []) {
+export function getRiskLevelId(game, heroes, dungeonId, supplies = []) {
   const knowledge = game.getDungeonKnowledge(dungeonId);
   if (knowledge.level === 'none' || heroes.length === 0) {
     return UNKNOWN_RISK.id;
   }
-  return getLevelFor(knowledge, estimateChancesFor(game, heroes, dungeonId, retreatRuleId, supplies)).id;
+  return getLevelFor(knowledge, estimateChancesFor(game, heroes, dungeonId, supplies)).id;
 }
 
 // Siegchance der Gruppe mit diesen Vorräten (Erkunden zählt mit)
-function estimateChancesFor(game, heroes, dungeonId, retreatRuleId, supplies) {
+function estimateChancesFor(game, heroes, dungeonId, supplies) {
   return estimateRunChances({
-    heroes, dungeonId, retreatRuleId, supplies,
+    heroes, dungeonId, supplies,
     scouting: game.getScoutingLevel(dungeonId),
     count: RISK_SIMULATION_COUNT,
   });
@@ -72,12 +72,12 @@ function getLevelFor(knowledge, chances) {
 }
 
 // "Mit Wutelixier + Steinhaut: Machbar" – nur wenn die Tränke die Siegchance deutlich heben, sonst null
-function getSupplyUpgrade(game, heroes, dungeonId, retreatRuleId, knowledge, chances) {
+function getSupplyUpgrade(game, heroes, dungeonId, knowledge, chances) {
   const suggestion = suggestSupplies(game.guild, dungeonId, chances.likelyCause ? [chances.likelyCause.type] : []);
   if (suggestion.length === 0) {
     return null;
   }
-  const better = estimateChancesFor(game, heroes, dungeonId, retreatRuleId, suggestion);
+  const better = estimateChancesFor(game, heroes, dungeonId, suggestion);
   if (better.winRate - chances.winRate < SUPPLY_ADVICE_MIN_GAIN) {
     return null;
   }
@@ -85,10 +85,10 @@ function getSupplyUpgrade(game, heroes, dungeonId, retreatRuleId, knowledge, cha
   return { names: suggestion.map((id) => getConsumable(id).name).join(' + '), name: level.name, color: level.color };
 }
 
-// heroes = Hero-Objekte der Gruppe, retreatRuleId = gewählte Rückzugsregel, supplies = mitgenommene Verbrauchsgüter.
+// heroes = Hero-Objekte der Gruppe, supplies = mitgenommene Verbrauchsgüter.
 // Wissen, Vorbereitung durch Erkunden und Kartenraum holt sich die Anzeige selbst aus game.
-export function createRiskBadge(game, heroes, dungeonId, retreatRuleId, supplies = []) {
-  return createRiskBadgeFromSummary(game, getRiskSummary(game, heroes, dungeonId, retreatRuleId, supplies));
+export function createRiskBadge(game, heroes, dungeonId, supplies = []) {
+  return createRiskBadgeFromSummary(game, getRiskSummary(game, heroes, dungeonId, supplies));
 }
 
 // Dasselbe Kästchen aus einer schon berechneten Einschätzung (spart die zweite Simulation)
@@ -122,8 +122,8 @@ export function createRiskBadgeFromSummary(game, summary) {
 }
 
 // Kompakte Einschätzung: nur das Wort ("Riskant"), alle Einzelheiten in der Info-Blase (Antippen / Maus drüber)
-export function createCompactRiskBadge(game, heroes, dungeonId, retreatRuleId, supplies = []) {
-  const summary = getRiskSummary(game, heroes, dungeonId, retreatRuleId, supplies);
+export function createCompactRiskBadge(game, heroes, dungeonId, supplies = []) {
+  const summary = getRiskSummary(game, heroes, dungeonId, supplies);
   const badge = createRiskBadgeFromSummary(game, summary);
   badge.classList.add('compact');
   const forecast = game.hasDefeatForecast() && summary.likelyCause ? t('parts.riskBiggest', { name: summary.likelyCause.name }) : '';

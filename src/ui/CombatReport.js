@@ -25,9 +25,6 @@ function createBanner(result) {
   } else if (result.outcome === 'victory') {
     banner.className = 'result-banner victory';
     banner.textContent = t('guide.victory', { name, rounds: result.rounds });
-  } else if (result.outcome === 'retreat') {
-    banner.className = 'result-banner neutral';
-    banner.textContent = t('guide.retreated', { rounds: result.rounds });
   } else {
     banner.className = 'result-banner defeat';
     // Aufrunden, damit ein knapp überlebender Gegner nicht als "0 %" erscheint

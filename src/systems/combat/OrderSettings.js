@@ -1,8 +1,8 @@
 // ============================================================
-// ORDERSETTINGS – fasst die gewählten Anweisungen UND Talente eines Helden zu einem Paket für den Kampf zusammen
+// ORDERSETTINGS – fasst Talente, Set-Boni, Vorräte und Unzufriedenheit eines Helden zu einem Paket für den Kampf zusammen
+// (Kampf-Anweisungen gibt es seit 2026-12-01 nicht mehr; der Name ist geblieben.)
 // Das Paket hat immer alle Felder, auch wenn nichts gewählt ist. So muss der Kampf-Code
-// nie prüfen, ob ein Feld fehlt. Was die Felder bedeuten, steht oben in data/heroOrders.js
-// und data/talents.js (statBonus, abilityDuration, cheatDeath, groupAura).
+// nie prüfen, ob ein Feld fehlt. Was die Felder bedeuten, steht oben in data/talents.js.
 // ============================================================
 
 // Ein leeres Paket: nichts verändert (gilt auch für Gegner und Begleiter)
@@ -33,7 +33,7 @@ export function createEmptyOrderSettings() {
 }
 
 // effectsList = die "effects" aller gewählten Optionen.
-// Zahlen werden zusammengezählt (z.B. Haltung +15 % und Eigenheit +15 % erlittener Schaden = +30 %).
+// Zahlen werden zusammengezählt (z.B. Talent +15 % und Set-Bonus +15 % Schaden = +30 %).
 export function combineOrderEffects(effectsList) {
   const settings = createEmptyOrderSettings();
   for (const effects of effectsList) {

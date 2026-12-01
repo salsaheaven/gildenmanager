@@ -168,7 +168,7 @@ describe('Wirkungen der Gebäude', () => {
       for (const hero of fighters) {
         hero.injuryDays = 0;
       }
-      expect(game.startExpedition('bearCave', fighters.map((hero) => hero.id), 'never')).toBe('ok');
+      expect(game.startExpedition('bearCave', fighters.map((hero) => hero.id))).toBe('ok');
       const reports = game.endDay();
       expect(reports[0].scouted).toBe(true);
     }

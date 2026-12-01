@@ -85,7 +85,7 @@ describe('Server-First für deine Gilde', () => {
     for (const hero of game.guild.heroes) {
       hero.level = 12;
     }
-    game.startExpedition('bearCave', ids, 'never');
+    game.startExpedition('bearCave', ids);
     const report = game.endDay()[0];
     expect(report.outcome).toBe('success');
     expect(report.serverFirst).toBe(true);
@@ -102,7 +102,7 @@ describe('Server-First für deine Gilde', () => {
     for (const hero of game.guild.heroes) {
       hero.injuryDays = 0;
     }
-    game.startExpedition('bearCave', ids, 'never');
+    game.startExpedition('bearCave', ids);
     const second = game.endDay()[0];
     expect(second.firstClear).toBe(false);
     expect(second.serverFirst).toBe(false);
@@ -120,7 +120,7 @@ describe('Server-First für deine Gilde', () => {
     for (const hero of game.guild.heroes) {
       hero.level = 12;
     }
-    game.startExpedition('bearCave', ids, 'never');
+    game.startExpedition('bearCave', ids);
     const report = game.endDay()[0];
     expect(report.firstClear).toBe(true);
     expect(report.serverFirst).toBe(false);

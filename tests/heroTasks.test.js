@@ -69,7 +69,7 @@ describe('Aufgaben verteilen', () => {
       game.setHeroTask(hero.id, 'training');
     }
     heroes[0].injuryDays = 1;
-    game.startExpedition('bearCave', [heroes[1].id], 'never');
+    game.startExpedition('bearCave', [heroes[1].id]);
     game.endDay();
     expect(game.lastDaySummary.tasks.map((task) => task.heroId)).toEqual([heroes[2].id]);
   });
@@ -105,7 +105,7 @@ describe('Erkunden', () => {
     expect(game.isDungeonScouted('bearCave')).toBe(true);
 
     game.setHeroTask(heroes[0].id, 'rest');
-    game.startExpedition('bearCave', [heroes[1].id], 'never');
+    game.startExpedition('bearCave', [heroes[1].id]);
     const report = game.endDay()[0];
     expect(report.scouted).toBe(true);
     expect(game.isDungeonScouted('bearCave')).toBe(false);

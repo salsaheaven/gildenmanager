@@ -40,7 +40,7 @@ describe('Gruppen-Zähler', () => {
 
     healer.injuryDays = 0;
     const rogue = game.guild.heroes.find((hero) => hero.classId === 'rogue');
-    game.startExpedition('bearCave', [rogue.id], 'never');
+    game.startExpedition('bearCave', [rogue.id]);
     expect(countPossibleGroups(game.guild).groups).toBe(0);
     expect(countPossibleGroups(game.guild).missing).toEqual({ any: 1 });
   });

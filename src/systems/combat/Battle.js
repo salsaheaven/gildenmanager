@@ -30,11 +30,6 @@ export class Battle {
     this.enemyLevel = enemyLevel;
     this.forcedTarget = null;  // Herausforderungsruf: { combatant, rounds }
     this.causes = new CauseTracker(); // woher der Schaden an den Helden kommt (für "Woran es lag")
-
-    // Rückzug: läuft gerade? wie viele Runden noch? geschafft?
-    this.retreating = false;
-    this.retreatRoundsLeft = 0;
-    this.retreatFinished = false;
   }
 
   // ---------- Bericht ----------
@@ -100,10 +95,10 @@ export class Battle {
     return this.enemies.filter((enemy) => enemy.alive && enemy.isMinion);
   }
 
-  // Der Kampf endet, wenn alle Helden gefallen sind, der Rückzug geschafft ist
+  // Der Kampf endet, wenn alle Helden gefallen sind
   // oder der Boss besiegt ist (bei Trash-Gruppen: alle Gegner besiegt)
   isOver() {
-    if (this.retreatFinished || this.getLivingHeroes().length === 0) {
+    if (this.getLivingHeroes().length === 0) {
       return true;
     }
     return this.isWon();
@@ -142,7 +137,7 @@ export class Battle {
   }
 
   // Ziel für Schadens-Skills: erst Diener (mit wenig Leben zuerst), dann der Boss.
-  // Hat der Held die Anweisung "Boss zuerst", nimmt er den Boss, solange der lebt.
+  // Hat der Held ein Talent "Boss zuerst", nimmt er den Boss, solange der lebt.
   getFocusTarget(attacker = null) {
     if (attacker && attacker.orderSettings.targetPriority === 'boss' && this.boss && this.boss.alive) {
       return this.boss;

@@ -7,7 +7,6 @@
 import { RARITIES } from '../rarities.js';
 import { TRAITS } from '../traits.js';
 import { DAMAGE_TYPES } from '../damageTypes.js';
-import { RETREAT_RULES } from '../retreatRules.js';
 import { POSITIONS, GROUP_NAMES } from '../groupRules.js';
 import { RISK_LEVELS, FALL_LEVELS, UNKNOWN_RISK, PARTIAL_RISK_LEVELS } from '../riskLevels.js';
 import { RIVAL_GUILDS } from '../rivalGuilds.js';
@@ -28,7 +27,6 @@ import { DUNGEONS } from '../dungeons.js';
 import { HERO_CLASSES } from '../heroClasses.js';
 import { ABILITIES } from '../abilities.js';
 import { TALENTS } from '../talents.js';
-import { HERO_ORDERS } from '../heroOrders.js';
 import { BOSSES, MINIONS, MECHANIC_TYPE_TEXTS } from '../enemies.js';
 import { RAID_BOSSES } from '../raidBosses.js';
 import { LOOT_BOXES } from '../lootBoxes.js';
@@ -39,14 +37,12 @@ import * as ENEMIES from './enemies.js';
 import { RAID_BOSSES_EN } from './raidBosses.js';
 import * as CLASSES from './classes.js';
 import { TALENTS_EN } from './talents.js';
-import { HERO_ORDERS_EN } from './heroOrders.js';
 import * as WORLD from './world.js';
 
 export const DATA_TRANSLATIONS_EN = [
   { name: 'RARITIES', target: RARITIES, texts: BASICS.RARITIES_EN },
   { name: 'TRAITS', target: TRAITS, texts: BASICS.TRAITS_EN },
   { name: 'DAMAGE_TYPES', target: DAMAGE_TYPES, texts: BASICS.DAMAGE_TYPES_EN },
-  { name: 'RETREAT_RULES', target: RETREAT_RULES, texts: BASICS.RETREAT_RULES_EN },
   { name: 'POSITIONS', target: POSITIONS, texts: BASICS.POSITIONS_EN },
   { name: 'GROUP_NAMES', target: GROUP_NAMES, texts: BASICS.GROUP_NAMES_EN },
   { name: 'RISK_LEVELS', target: RISK_LEVELS, texts: BASICS.RISK_LEVELS_EN },
@@ -80,7 +76,6 @@ export const DATA_TRANSLATIONS_EN = [
   { name: 'HERO_CLASSES', target: HERO_CLASSES, texts: CLASSES.HERO_CLASSES_EN },
   { name: 'ABILITIES', target: ABILITIES, texts: CLASSES.ABILITIES_EN },
   { name: 'TALENTS', target: TALENTS, texts: TALENTS_EN },
-  { name: 'HERO_ORDERS', target: HERO_ORDERS, texts: HERO_ORDERS_EN },
   { name: 'BOSSES', target: BOSSES, texts: ENEMIES.BOSSES_EN },
   { name: 'MECHANIC_TYPE_TEXTS', target: MECHANIC_TYPE_TEXTS, texts: ENEMIES.MECHANIC_TYPE_TEXTS_EN },
   { name: 'MINIONS', target: MINIONS, texts: ENEMIES.MINIONS_EN },

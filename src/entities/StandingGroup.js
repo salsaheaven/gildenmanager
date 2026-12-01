@@ -6,12 +6,11 @@
 
 export class StandingGroup {
   // heroIds = feste Mitglieder, supplies = Vorräte, die jeden Tag mitgenommen werden (wenn sie da sind)
-  constructor(id, name, dungeonId, heroIds, retreatRuleId, supplies = []) {
+  constructor(id, name, dungeonId, heroIds, supplies = []) {
     this.id = id;
     this.name = name;
     this.dungeonId = dungeonId;
     this.heroIds = heroIds;
-    this.retreatRuleId = retreatRuleId;
     this.supplies = supplies;
     // Nummer des Namens in GROUP_NAMES ("Gruppe A" = 0), damit der Name nach einem Sprachwechsel
     // neu gesetzt werden kann (siehe Game.fromSaveData); -1 = eigener Name
@@ -27,7 +26,6 @@ export class StandingGroup {
       name: this.name,
       dungeonId: this.dungeonId,
       heroIds: this.heroIds,
-      retreatRuleId: this.retreatRuleId,
       supplies: this.supplies,
       nameIndex: this.nameIndex,
       skipReason: this.skipReason,
@@ -35,7 +33,7 @@ export class StandingGroup {
   }
 
   static fromSaveData(data) {
-    const group = new StandingGroup(data.id, data.name, data.dungeonId, data.heroIds, data.retreatRuleId, data.supplies);
+    const group = new StandingGroup(data.id, data.name, data.dungeonId, data.heroIds, data.supplies);
     group.nameIndex = data.nameIndex;
     group.skipReason = data.skipReason || null;
     return group;

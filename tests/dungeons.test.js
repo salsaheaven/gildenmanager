@@ -49,7 +49,7 @@ describe('Dungeon-Daten', () => {
 
 describe('simulateRun', () => {
   it('gleicher Seed = gleicher Run, Begegnungen laufen nacheinander', () => {
-    const options = { dungeonId: 'bearCave', retreatRuleId: 'never', seed: 5, recordLog: true };
+    const options = { dungeonId: 'bearCave', seed: 5, recordLog: true };
     const a = simulateRun({ ...options, heroes: createTestGroup(5) });
     const b = simulateRun({ ...options, heroes: createTestGroup(5) });
     expect(a.outcome).toBe('success');
@@ -69,29 +69,13 @@ describe('simulateRun', () => {
     }
   });
 
-  it('Rückzugsregel "nach 1 Gefallenen" beendet den Run mit Rückzug statt Niederlage', () => {
-    // Ohne Heiler fällt schnell jemand
-    const heroes = createTestGroup(1, 'uncommon', ['warrior', 'mage', 'rogue']);
-    let retreats = 0;
-    for (let seed = 1; seed < 30; seed++) {
-      const run = simulateRun({ heroes, dungeonId: 'ruinedChapel', retreatRuleId: 'afterOne', seed, recordLog: true });
-      expect(run.outcome).not.toBe('success');
-      if (run.outcome === 'retreat') {
-        retreats++;
-        // Beim Rückzug ist mindestens einer gefallen (die Regel reagiert nur auf Gefallene)
-        expect(run.heroes.some((h) => !h.alive)).toBe(true);
-      }
-    }
-    expect(retreats).toBeGreaterThan(0);
-  });
-
 });
 
 describe('Expeditionen (Tagesplanung)', () => {
   it('Run einplanen, Tag beenden, Belohnung bekommen', () => {
     const { game, heroIds } = gameWithGroup(10);
     const goldBefore = game.guild.gold;
-    expect(game.startExpedition('bearCave', heroIds, 'never')).toBe('ok');
+    expect(game.startExpedition('bearCave', heroIds)).toBe('ok');
     expect(game.guild.isHeroBusy(heroIds[0])).toBe(true);
     // Eingeplant heißt noch nicht gekämpft: Erst das Tagesende bringt das Ergebnis
     expect(game.guild.reports.length).toBe(0);
@@ -113,10 +97,10 @@ describe('Expeditionen (Tagesplanung)', () => {
 
   it('gesperrte Dungeons und Helden, die heute schon eingeplant sind', () => {
     const { game, heroIds } = gameWithGroup(10);
-    expect(game.startExpedition('ruinedChapel', heroIds, 'never')).toBe('locked');
-    game.startExpedition('bearCave', heroIds, 'never');
+    expect(game.startExpedition('ruinedChapel', heroIds)).toBe('locked');
+    game.startExpedition('bearCave', heroIds);
     // Ein Held = eine Aufgabe pro Tag
-    expect(game.startExpedition('bearCave', heroIds, 'never')).toBe('busy');
+    expect(game.startExpedition('bearCave', heroIds)).toBe('busy');
     // Eingeplante Helden kann man trotzdem entlassen: Sie verlassen den heutigen Run
     expect(game.dismissHero(heroIds[0])).toBe(true);
     expect(game.guild.expeditions[0].getHeroIds()).not.toContain(heroIds[0]);
@@ -124,7 +108,7 @@ describe('Expeditionen (Tagesplanung)', () => {
 
   it('eingeplante Helden kämpfen mit der Ausrüstung, die sie am Tagesende tragen', () => {
     const { game, heroIds } = gameWithGroup(1);
-    game.startExpedition('bearCave', heroIds, 'never');
+    game.startExpedition('bearCave', heroIds);
     // Nach dem Einplanen bekommt der Krieger noch ein Schwert
     const sword = game.lootSystem.createItem('rare', game.guild.createItemId(), 1, getItemTemplate('sword'));
     game.guild.addItem(sword);
@@ -140,7 +124,7 @@ describe('Expeditionen (Tagesplanung)', () => {
     game.guild.dungeonClears = { bearCave: 1 };
     let found = false;
     for (let day = 0; day < 20 && !found; day++) {
-      game.startExpedition('ruinedChapel', heroIds, 'never');
+      game.startExpedition('ruinedChapel', heroIds);
       const goldBefore = game.guild.gold;
       const report = game.endDay()[0];
       for (const hero of game.guild.heroes) {
@@ -157,7 +141,7 @@ describe('Expeditionen (Tagesplanung)', () => {
 
   it('einen geplanten Run absagen', () => {
     const { game, heroIds } = gameWithGroup(10);
-    game.startExpedition('bearCave', heroIds, 'never');
+    game.startExpedition('bearCave', heroIds);
     expect(game.cancelExpedition(game.guild.expeditions[0].id)).toBe(true);
     expect(game.guild.isHeroBusy(heroIds[0])).toBe(false);
     expect(game.endDay().length).toBe(0);
@@ -165,14 +149,14 @@ describe('Expeditionen (Tagesplanung)', () => {
 
   it('nach dem ersten Erfolg ist der nächste Dungeon frei', () => {
     const { game, heroIds } = gameWithGroup(10);
-    game.startExpedition('bearCave', heroIds, 'never');
+    game.startExpedition('bearCave', heroIds);
     game.endDay();
     expect(game.isDungeonUnlocked('ruinedChapel')).toBe(true);
   });
 
   it('ein geplanter Run übersteht Speichern und Laden', () => {
     const { game, heroIds } = gameWithGroup(1);
-    game.startExpedition('bearCave', heroIds, 'never');
+    game.startExpedition('bearCave', heroIds);
     const loaded = Game.fromSaveData(JSON.parse(JSON.stringify(game.toSaveData())));
     expect(loaded.guild.expeditions[0].getHeroIds()).toEqual(heroIds);
     // Beide kämpfen mit demselben Zufall: gleiches Ergebnis
@@ -181,7 +165,7 @@ describe('Expeditionen (Tagesplanung)', () => {
 
   it('der Bericht lässt sich nach dem Laden genau gleich ansehen', () => {
     const { game, heroIds } = gameWithGroup(1);
-    game.startExpedition('bearCave', heroIds, 'never');
+    game.startExpedition('bearCave', heroIds);
     const report = game.endDay()[0];
     const copy = Expedition.fromSaveData(JSON.parse(JSON.stringify(report.expedition)));
     expect(copy.getResult().outcome).toBe(report.outcome);

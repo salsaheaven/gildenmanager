@@ -11,7 +11,6 @@ import { getSet, getSetBonus, SET_BONUS_COUNTS, SETS, SET_SLOTS } from '../data/
 import { getRarity, getRarityRank } from '../data/rarities.js';
 import { getTrait } from '../data/traits.js';
 import { SLOT_NAMES } from '../data/items.js';
-import { getOrdersForClass } from '../data/heroOrders.js';
 import { combineOrderEffects } from '../systems/combat/OrderSettings.js';
 import { getTalentRows, findTalent, TALENT_RULES } from '../data/talents.js';
 import { getXpForNextLevel } from '../data/experience.js';
@@ -47,10 +46,6 @@ export class Hero {
     // Items, die der Spieler in der Ausrüstungsliste eines Platzes schon gesehen hat: Platz → Liste von Item-ids.
     // Was passt und hier fehlt, gilt als "neue Ausrüstung" (siehe systems/NewGear.js).
     this.seenItemIds = {};
-
-    // Anweisungen für den Kampf: Anweisungs-id → gewählte Option (siehe data/heroOrders.js).
-    // Fehlt eine Anweisung, gilt die Standard-Option.
-    this.orders = {};
 
     // Ausrüstung: pro Platz ein Item oder null (leer)
     this.equipment = {};
@@ -244,22 +239,11 @@ export class Hero {
     return this.getItemPower(item) - currentPower;
   }
 
-  // ---------- Anweisungen ----------
+  // ---------- Kampf-Paket ----------
 
-  // Welche Option ist bei dieser Anweisung gewählt? (sonst die erste = Standard)
-  getChosenOption(order) {
-    const chosenId = this.orders[order.id];
-    const chosen = order.options.find((option) => option.id === chosenId);
-    return chosen || order.options[0];
-  }
-
-  setOrder(orderId, optionId) {
-    this.orders[orderId] = optionId;
-  }
-
-  // Fasst alle gewählten Anweisungen und Talente zu einem Paket für den Kampf zusammen (siehe combat/OrderSettings.js)
+  // Fasst Talente, Set-Boni und Unzufriedenheit zu einem Paket für den Kampf zusammen (siehe combat/OrderSettings.js)
   getOrderSettings() {
-    const effectsList = getOrdersForClass(this.classId).map((order) => this.getChosenOption(order).effects);
+    const effectsList = [];
     // Unzufrieden (Sold nicht bekommen): kämpft schlechter
     if (this.isUnhappy()) {
       effectsList.push(WAGE_RULES.unhappyEffects);
@@ -406,7 +390,6 @@ export class Hero {
       xp: this.xp,
       injuryDays: this.injuryDays,
       equipment: equipment,
-      orders: this.orders,
       task: this.task,
       talentIds: this.talentIds,
       unpaidDays: this.unpaidDays,
@@ -423,7 +406,6 @@ export class Hero {
     if (data.injuryDays === undefined && data.injurySeconds > 0) {
       hero.injuryDays = 1;
     }
-    hero.orders = data.orders || {};
     hero.task = data.task;
     hero.talentIds = data.talentIds;
     hero.unpaidDays = data.unpaidDays;

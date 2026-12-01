@@ -47,7 +47,7 @@ export function createGroupCard(game, group, onEdit) {
   }
   if (expedition) {
     card.querySelector('.group-card-risk').appendChild(
-      createCompactRiskBadge(game, heroes, group.dungeonId, expedition.retreatRuleId, expedition.supplies));
+      createCompactRiskBadge(game, heroes, group.dungeonId, expedition.supplies));
   }
 
   // Wer fehlt heute? (verletzte Mitglieder) und ggf. "Ersatz einsetzen"

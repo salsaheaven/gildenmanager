@@ -2,7 +2,7 @@
 // HERODETAILPANEL – zeigt alles über einen Helden:
 //   - oben: Bild, Name, Klasse, Eigenschaften (darunter der Knopf "Entlassen")
 //   - direkt darunter die 6 Ausrüstungsplätze (Plätze mit neuer Ausrüstung sind markiert)
-//   - dann aufklappbare Bereiche: Talente (gleich unter der Ausrüstung), Werte und Skills, Anweisungen
+//   - dann aufklappbare Bereiche: Talente (gleich unter der Ausrüstung), Werte und Skills
 //     (auf dem Handy anfangs zu, damit die Ausrüstung ohne Scrollen zu sehen ist)
 // Klick auf einen Ausrüstungsplatz öffnet die Ausrüstungsliste für diesen Platz (EquipPanel).
 // ============================================================
@@ -19,7 +19,6 @@ import { createHeroCanvas, createItemCanvas } from './PixelArt.js';
 import { createTraitChip } from './TraitChip.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
-import { renderOrders } from './OrdersPanel.js';
 import { applyUpgradeGlow } from './UpgradeControls.js';
 import { createHeroSetView } from './SetInfo.js';
 import { createLockBadge } from './LockButton.js';
@@ -39,7 +38,7 @@ export class HeroDetailPanel {
     this.hero = null;
     // Welche Bereiche aufgeklappt sind (bleibt beim Neuzeichnen erhalten). Auf dem Handy anfangs alle zu.
     const startOpen = window.innerWidth > 700;
-    this.openSections = { stats: startOpen, talents: startOpen, orders: startOpen };
+    this.openSections = { stats: startOpen, talents: startOpen };
   }
 
   // selectedSlot = Platz, dessen Liste gerade rechts offen ist (wird hervorgehoben)
@@ -105,11 +104,6 @@ export class HeroDetailPanel {
           </div>
         </div>
       </details>
-
-      <details class="detail-section" data-section="orders">
-        <summary>${t('heroes.ordersTitle')}</summary>
-        <div class="hero-orders"></div>
-      </details>
     `;
     this.setupSections();
 
@@ -159,9 +153,6 @@ export class HeroDetailPanel {
       onReset: (changedHero) => this.respec(changedHero),
       resetLabel: t('heroes.respec', { cost: hero.getRespecCost() }),
     });
-    renderOrders(this.root.querySelector('.hero-orders'), [hero], (changedHero, orderId, optionId) => {
-      this.game.setHeroOrder(changedHero.id, orderId, optionId);
-    }, false);
     this.setupDismissButton();
     this.root.querySelector('.equip-best-button').addEventListener('click', () => {
       const snapshot = this.game.getEquipmentSnapshot([this.hero.id]);

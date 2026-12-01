@@ -14,7 +14,7 @@ import { getRiskLevelById } from '../data/riskLevels.js';
 import { createSpriteCanvas } from './PixelArt.js';
 import { Sound } from './Sound.js';
 
-// options = { selectedId, heroes (gewählte Helden, für die Einschätzung), retreatRuleId, supplies, onChoose(dungeonId) }
+// options = { selectedId, heroes (gewählte Helden, für die Einschätzung), supplies, onChoose(dungeonId) }
 export function renderDungeonChooser(container, game, options) {
   container.innerHTML = '';
   const list = document.createElement('div');
@@ -59,7 +59,7 @@ function createRow(game, dungeon, options) {
 
   // Einschätzung für die gewählte Aufstellung (ohne Helden oder ohne Wissen: nichts)
   if (options.heroes.length > 0 && knowledge.level !== 'none') {
-    const level = getRiskLevelById(getRiskLevelId(game, options.heroes, dungeon.id, options.retreatRuleId, options.supplies));
+    const level = getRiskLevelById(getRiskLevelId(game, options.heroes, dungeon.id, options.supplies));
     const risk = row.querySelector('.chooser-risk');
     risk.textContent = level.name;
     risk.style.color = level.color;

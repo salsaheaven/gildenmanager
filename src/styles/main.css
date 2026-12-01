@@ -2800,65 +2800,12 @@ h3 {
   animation: screen-shake 0.4s;
 }
 
-/* ---------- Anweisungen ---------- */
-
-.orders-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.orders-block {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
+/* Name eines Helden über seinen Talenten im Kampf-Labor */
 .orders-hero {
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--gold);
-}
-
-.order-row {
-  display: grid;
-  grid-template-columns: 130px 1fr;
-  align-items: center;
-  gap: 8px;
-  font-size: 17px;
-  color: var(--text-dim);
-}
-
-.order-row select {
-  font-family: var(--font-text);
-  font-size: 16px;
-  color: var(--text);
-  background: #120d1c;
-  border: 2px solid var(--border);
-  padding: 2px 4px;
-  min-width: 0;
-}
-
-.order-row select:focus {
-  outline: none;
-  border-color: var(--gold);
-}
-
-/* Vorteil und Nachteil der gewählten Option, eingerückt unter die Auswahl */
-.order-effects {
-  display: flex;
-  flex-direction: column;
-  margin: 0 0 4px 138px;
-  font-size: 15px;
-  color: var(--text-dim);
-}
-
-/* Anweisungen im Tagesplan: aufklappbar unter der Risiko-Einschätzung */
-.day-plan-orders summary {
-  cursor: pointer;
-  color: var(--gold);
-  margin-bottom: 6px;
 }
 
 /* ---------- Talente ---------- */
@@ -3707,7 +3654,6 @@ h3 {
 }
 
 .report-row.outcome-success { border-left: 4px solid #1eff00; }
-.report-row.outcome-retreat { border-left: 4px solid var(--gold); }
 .report-row.outcome-defeat,
 .report-row.outcome-timeout { border-left: 4px solid #ff6b6b; }
 
@@ -3765,7 +3711,6 @@ h3 {
 }
 
 .run-result-flash.outcome-success { color: #1eff00; }
-.run-result-flash.outcome-retreat { color: var(--gold); }
 .run-result-flash.outcome-defeat,
 .run-result-flash.outcome-timeout { color: #ff6b6b; }
 
@@ -3803,7 +3748,6 @@ h3 {
 }
 
 .day-run-card.outcome-success { border-color: #1eff00; }
-.day-run-card.outcome-retreat { border-color: var(--gold); }
 .day-run-card.outcome-defeat,
 .day-run-card.outcome-timeout { border-color: #ff6b6b; }
 
@@ -3822,7 +3766,6 @@ h3 {
 }
 
 .outcome-success .day-run-outcome { color: #1eff00; }
-.outcome-retreat .day-run-outcome { color: var(--gold); }
 .outcome-defeat .day-run-outcome,
 .outcome-timeout .day-run-outcome { color: #ff6b6b; }
 
@@ -5358,14 +5301,6 @@ body.locked-talents .talent-lock-hint {
     gap: 10px;
   }
 
-  .order-row {
-    grid-template-columns: 105px minmax(0, 1fr);
-  }
-
-  .order-effects {
-    margin-left: 113px;
-  }
-
   /* Aufgaben-Auswahl im Tagesplan: eigene Zeile unter dem Namen */
   .task-picker {
     flex-basis: 100%;
@@ -5657,10 +5592,6 @@ body.locked-talents .talent-lock-hint {
 
 .auto-group-risk {
   font-size: 15px;
-}
-
-.retreat-button {
-  min-width: 44px;
 }
 
 .plan-row .supply-picker {

@@ -71,7 +71,7 @@ function getRiskNotes(game) {
     notes.push({
       groupName: group ? group.name : t('endDayCheck.oneOffRun'),
       dungeonId: expedition.dungeonId,
-      riskId: getRiskLevelId(game, heroes, expedition.dungeonId, expedition.retreatRuleId, expedition.supplies),
+      riskId: getRiskLevelId(game, heroes, expedition.dungeonId, expedition.supplies),
     });
   }
   return notes;

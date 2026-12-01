@@ -7,10 +7,19 @@
 // Umskillen (alle Talente zurücksetzen) kostet Gold.
 //
 // Ein Talent: { id, name, description, effects }
-// effects benutzt denselben Baukasten wie die Anweisungen (siehe data/heroOrders.js):
-//   damageDone, damageTaken, healingDone, manaCost, threat, dodge, targetPriority,
-//   abilityPower, abilityWhen, abilityTarget
-// und zusätzlich:
+// effects (alle freiwillig, Zahlen sind Anteile: 0.3 = +30 %, -0.3 = −30 %):
+//   damageDone    = Schaden, den der Held austeilt
+//   damageTaken   = Schaden, den der Held erleidet
+//   healingDone   = Heilung und Schilde, die der Held wirkt
+//   manaCost      = Mana-Kosten seiner Skills
+//   threat        = Aggro, die der Held erzeugt
+//   dodge         = Ausweich-Chance (wird dazugezählt, 0.15 = 15 Prozentpunkte)
+//   targetPriority = 'boss': Schaden zuerst auf den Boss statt auf Diener
+//   abilityPower  = { skill-id: Anteil } macht einen Skill stärker oder schwächer
+//   abilityWhen   = { skill-id: Bedingung } ersetzt die Bedingung eines Skills
+//                   (Bedingungen siehe systems/combat/HeroAI.js)
+//   abilityTarget = { skill-id: Ziel } ersetzt das Ziel eines Skills
+//                   (Ziele siehe systems/combat/AbilityEffects.js)
 //   statBonus       = { wert: Anteil } mehr Werte, z.B. { health: 0.2 } = +20 % Leben
 //                     (health, mana, attack, magic, defense)
 //   abilityDuration = { skill-id: Runden } der Skill hält so viele Runden länger

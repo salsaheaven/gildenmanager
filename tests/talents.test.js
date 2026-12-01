@@ -171,7 +171,7 @@ describe('Talente im Kampf', () => {
     const group = createTestGroup(25);
     group[0].talentIds = ['warLastStand', 'warWarlord'];
     const result = simulateRun({ heroes: group, dungeonId: 'broodNests', seed: 4, recordLog: true });
-    expect(['success', 'defeat', 'retreat', 'timeout']).toContain(result.outcome);
+    expect(['success', 'defeat', 'timeout']).toContain(result.outcome);
     expect(findTalent('warLastStand').effects.cheatDeath).toBe(true);
   });
 });
