@@ -227,7 +227,7 @@ export const TEXTS_EN = {
     dismissInfo: 'The hero leaves the guild, their gear goes to the inventory',
     dismiss: 'Dismiss',
     dismissConfirm: 'Really dismiss?',
-    busyToday: 'Planned today',
+    dismissConfirmGroup: ({ group }) => 'Really dismiss? (leaves ' + group + ')',
     dismissed: ({ name }) => name + ' has left the guild.',
     gear: 'Gear',
     equipBest: 'Equip best',

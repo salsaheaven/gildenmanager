@@ -631,14 +631,25 @@ export class Game {
   }
 
   // Entlässt einen Helden. Seine Ausrüstung kommt zurück ins Inventar.
+  // Geht auch, wenn er heute mit einer Gruppe losziehen würde: Er verlässt seine Gruppe und den heutigen Run
+  // (ein Run ohne Helden fällt aus, eine leere Gruppe löst sich auf) und die Raid-Aufstellung.
+  // (Seit es stehende Gruppen gibt, ist fast jeder Held jeden Tag eingeplant; vorher ging Entlassen dann nie.)
   dismissHero(heroId) {
     const hero = this.guild.findHero(heroId);
-    if (!hero || this.guild.isHeroBusy(heroId)) {
+    if (!hero) {
       return false;
     }
+    this.releaseHeroesFromGroups([heroId]);
     this.guild.removeHero(heroId);
+    this.guild.raidPlan.removeMissingHeroes(this.guild);
     this.emit('changed');
     return true;
+  }
+
+  // Name der stehenden Gruppe eines Helden (oder null), z.B. für "Wirklich entlassen? Verlässt Gruppe A"
+  getGroupNameOfHero(heroId) {
+    const group = this.guild.standingGroups.find((entry) => entry.heroIds.includes(heroId));
+    return group ? group.name : null;
   }
 
   // Legt ein Item aus dem Inventar an. Das alte Item kommt zurück ins Inventar.

@@ -117,8 +117,9 @@ describe('Expeditionen (Tagesplanung)', () => {
     game.startExpedition('bearCave', heroIds, 'never');
     // Ein Held = eine Aufgabe pro Tag
     expect(game.startExpedition('bearCave', heroIds, 'never')).toBe('busy');
-    // Eingeplante Helden kann man nicht entlassen
-    expect(game.dismissHero(heroIds[0])).toBe(false);
+    // Eingeplante Helden kann man trotzdem entlassen: Sie verlassen den heutigen Run
+    expect(game.dismissHero(heroIds[0])).toBe(true);
+    expect(game.guild.expeditions[0].getHeroIds()).not.toContain(heroIds[0]);
   });
 
   it('eingeplante Helden kämpfen mit der Ausrüstung, die sie am Tagesende tragen', () => {

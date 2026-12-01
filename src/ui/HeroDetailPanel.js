@@ -298,14 +298,11 @@ export class HeroDetailPanel {
     }
   }
 
-  // Zweimal klicken, damit man nicht aus Versehen einen Helden verliert
+  // Zweimal klicken, damit man nicht aus Versehen einen Helden verliert.
+  // Ist er in einer Gruppe, sagt die Nachfrage dazu, dass er sie verlässt (auch den heutigen Run).
   setupDismissButton() {
     const button = this.root.querySelector('.dismiss-button');
-    if (this.game.guild.isHeroBusy(this.hero.id)) {
-      button.disabled = true;
-      button.textContent = t('heroes.busyToday');
-      return;
-    }
+    const groupName = this.game.getGroupNameOfHero(this.hero.id);
     button.addEventListener('click', () => {
       if (button.classList.contains('confirm')) {
         const name = this.hero.name;
@@ -315,7 +312,7 @@ export class HeroDetailPanel {
         return;
       }
       button.classList.add('confirm');
-      button.textContent = t('heroes.dismissConfirm');
+      button.textContent = groupName ? t('heroes.dismissConfirmGroup', { group: groupName }) : t('heroes.dismissConfirm');
     });
   }
 }

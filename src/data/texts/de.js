@@ -235,7 +235,7 @@ export const TEXTS_DE = {
     dismissInfo: 'Der Held verlässt die Gilde, seine Ausrüstung kommt ins Inventar',
     dismiss: 'Entlassen',
     dismissConfirm: 'Wirklich entlassen?',
-    busyToday: 'Heute eingeplant',
+    dismissConfirmGroup: ({ group }) => 'Wirklich entlassen? (verlässt ' + group + ')',
     dismissed: ({ name }) => name + ' hat die Gilde verlassen.',
     gear: 'Ausrüstung',
     equipBest: 'Bestes anlegen',

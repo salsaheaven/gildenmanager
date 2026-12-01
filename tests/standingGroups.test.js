@@ -165,3 +165,26 @@ describe('Ein Held gehört zu einer Gruppe', () => {
     expect(game.getTodaysExpedition(groupB.id).getHeroIds()).toContain(ids[4]);
   });
 });
+
+describe('Entlassen', () => {
+  it('geht auch für Helden einer Gruppe, die heute loszieht; der Held verlässt Gruppe und Run', () => {
+    const game = gameWithHeroes(5);
+    const ids = startTeamIds(game);
+    game.createStandingGroup('bearCave', ids, 'never');
+    const group = game.guild.standingGroups[0];
+    expect(game.getGroupNameOfHero(ids[2])).toBe(group.name);
+    expect(game.dismissHero(ids[2])).toBe(true);
+    expect(game.guild.findHero(ids[2])).toBeNull();
+    expect(group.heroIds).not.toContain(ids[2]);
+    expect(game.getTodaysExpedition(group.id).getHeroIds()).not.toContain(ids[2]);
+  });
+
+  it('der letzte Held einer Gruppe: Gruppe und Run fallen weg', () => {
+    const game = gameWithHeroes(5);
+    const ids = startTeamIds(game);
+    game.createStandingGroup('bearCave', [ids[0]], 'never');
+    game.dismissHero(ids[0]);
+    expect(game.guild.standingGroups.length).toBe(0);
+    expect(game.guild.expeditions.length).toBe(0);
+  });
+});
