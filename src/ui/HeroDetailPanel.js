@@ -251,7 +251,10 @@ export class HeroDetailPanel {
       const slotElement = document.createElement('div');
       slotElement.className = 'equipment-slot';
       slotElement.classList.toggle('selected-slot', slot === this.selectedSlot);
-      slotElement.innerHTML = `<div class="slot-icon"></div><div class="slot-label">${SLOT_NAMES[slot]}</div>`;
+      // slot-name = Name des Items (auf dem Handy steht die Ausrüstung als Liste: Platz, Item, ›)
+      slotElement.innerHTML = `<div class="slot-icon"></div><div class="slot-label">${SLOT_NAMES[slot]}</div>` +
+        `<div class="slot-name rarity-text"></div><div class="slot-arrow">›</div>`;
+      slotElement.querySelector('.slot-name').textContent = item ? item.getDisplayName() : t('heroes.slotEmpty');
       // Neue, passende Ausrüstung im Inventar: grüne Markierung, bis man die Liste geöffnet hat
       if (slotsWithNewGear.includes(slot)) {
         slotElement.classList.add('has-new-gear');

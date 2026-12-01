@@ -305,6 +305,7 @@ export const TEXTS_DE = {
     nobodyThere: 'Gerade ist niemand da. Bald kommen neue Bewerber!',
     hire: ({ cost }) => ' Anheuern (' + cost + ')',
     wage: ({ wage }) => 'Sold: ' + wage + ' Gold pro Tag',
+    slotEmpty: 'frei',
     owned: 'Schon da: ',
     ownedNone: ({ className }) => 'Noch kein ' + className + ' in der Gilde',
     joins: ({ name }) => name + ' tritt der Gilde bei!',
