@@ -48,7 +48,7 @@ export const BALANCING = {
   // Wie viele Helden die Gilde höchstens haben kann (später erweiterbar durch die Kaserne)
   maxHeroes: 20,
 
-  // Wie viele Bewerber gleichzeitig in der Taverne warten
+  // Wie viele Bewerber gleichzeitig in der Taverne warten (das Gebäude Taverne bringt mehr, siehe data/buildings.js)
   candidateCount: 4,
 
   // Garantie in der Taverne: Fehlt dem Kader für die nächste vollständige Gruppe diese Position

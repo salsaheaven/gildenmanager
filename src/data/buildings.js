@@ -19,6 +19,9 @@
 //     trainingCostFactor  = Anteil der Trainingskosten (0.8 = 20 % billiger)
 //     scoutingRunDays     = für wie viele Kampftage eine Erkundung hält (Kartenraum; ohne Kartenraum 1)
 //     defeatForecast      = der Dungeon-Bildschirm zeigt vorab, woran die Gruppe wohl scheitern würde (Kartenraum)
+//     extraCandidates     = so viele Bewerber mehr in der Taverne (Taverne, siehe candidateCount in data/balancing.js)
+//     candidateRarityFactor = die Chancen auf seltene, epische und legendäre Bewerber mal diesen Faktor
+//                           (Taverne; die häufigste Seltenheit bleibt gleich, siehe recruitChance in data/heroRarities.js)
 //   text      = kurze Beschreibung der Stufe für die Anzeige
 //
 // Unterhalt: Reicht das Gold am Abend nicht für den ganzen Unterhalt, wird nichts bezahlt
@@ -82,6 +85,17 @@ export const BUILDINGS = {
       { cost: { gold: 940 }, buildDays: 3, upkeep: 10, effects: { scoutingRunDays: 3, defeatForecast: true }, text: 'Zeigt vorab, woran die Gruppe wohl scheitern würde' },
     ],
   },
+  // Mehr und bessere Bewerber (entschieden 2026-12-01). Seltene Helden kosten aber auch mehr Anheuern und Sold.
+  // Faktor 3 auf Stufe 3: etwa 57 % ungewöhnlich, 34 % selten, 7,5 % episch, 1 % legendär (statt 80/16/3,5/0,5).
+  tavern: {
+    name: 'Taverne',
+    description: 'Ein besserer Ruf lockt mehr und bessere Bewerber an',
+    levels: [
+      { cost: { gold: 200 }, buildDays: 2, upkeep: 3, effects: { extraCandidates: 1, candidateRarityFactor: 1.5 }, text: '+1 Bewerber, seltene Bewerber 1,5-mal so oft' },
+      { cost: { gold: 480 }, buildDays: 3, upkeep: 6, effects: { extraCandidates: 2, candidateRarityFactor: 2 }, text: '+2 Bewerber, seltene Bewerber doppelt so oft' },
+      { cost: { gold: 950 }, buildDays: 4, upkeep: 10, effects: { extraCandidates: 3, candidateRarityFactor: 3 }, text: '+3 Bewerber, seltene Bewerber 3-mal so oft' },
+    ],
+  },
   // Händler verdienen jeden Tag Gold (entschieden 2026-11-30): ein langsamer, sicherer Weg zu mehr Gold.
   // Lohnt sich erst nach vielen Tagen (siehe data/workshops.js, tradingPost), damit man das Spiel nicht zu schnell "kauft".
   tradingPost: {
@@ -96,7 +110,7 @@ export const BUILDINGS = {
 };
 
 // Reihenfolge der Gebäude in der Anzeige
-export const BUILDING_ORDER = ['barracks', 'infirmary', 'forge', 'alchemyLab', 'tradingPost', 'trainingHall', 'mapRoom'];
+export const BUILDING_ORDER = ['barracks', 'tavern', 'infirmary', 'forge', 'alchemyLab', 'tradingPost', 'trainingHall', 'mapRoom'];
 
 export function getBuilding(buildingId) {
   const building = BUILDINGS[buildingId];

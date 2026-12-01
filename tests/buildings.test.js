@@ -13,6 +13,7 @@ import { getDailyUpkeep } from '../src/systems/BuildingSystem.js';
 import { getTrainingXp, getTrainingCost } from '../src/systems/HeroTaskSystem.js';
 import { applyRunResults } from '../src/systems/ExperienceSystem.js';
 import { getUpgradeCost } from '../src/systems/CraftingSystem.js';
+import { getCandidateChances } from '../src/systems/RecruitmentSystem.js';
 
 const START_TEAM = ['paladin', 'rogue', 'mage', 'bard', 'druid'];
 
@@ -218,5 +219,38 @@ describe('Kartenraum-Vorhersage', () => {
     expect(game.hasDefeatForecast()).toBe(true);
     game.guild.hall.upkeepPaid = false;
     expect(game.hasDefeatForecast()).toBe(false);
+  });
+});
+
+describe('Taverne (Gebäude)', () => {
+  it('bringt mehr Bewerber, ab dem nächsten Morgen bzw. beim Neu-Rufen', () => {
+    const game = richGame();
+    expect(game.guild.candidates.length).toBe(BALANCING.candidateCount);
+    buildUpTo(game, 'tavern', 2);
+    expect(game.guild.candidates.length).toBe(BALANCING.candidateCount + BUILDINGS.tavern.levels[1].effects.extraCandidates);
+    // Ohne bezahlten Unterhalt wirkt die Taverne nicht
+    game.guild.hall.upkeepPaid = false;
+    game.rerollCandidates();
+    expect(game.guild.candidates.length).toBe(BALANCING.candidateCount);
+  });
+
+  it('macht seltene Bewerber häufiger, die häufigste Seltenheit bleibt gleich', () => {
+    const normal = getCandidateChances(1);
+    const better = getCandidateChances(BUILDINGS.tavern.levels[2].effects.candidateRarityFactor);
+    expect(better.uncommon).toBe(normal.uncommon);
+    expect(better.rare).toBeCloseTo(normal.rare * 3);
+    expect(better.legendary).toBeCloseTo(normal.legendary * 3);
+    // Viele Bewerber gewürfelt: mit Taverne Stufe 3 deutlich mehr seltene oder bessere
+    const game = richGame(7);
+    const countRare = (factor) => {
+      let rare = 0;
+      for (let i = 0; i < 2000; i++) {
+        if (game.recruitmentSystem.rollRarity(factor) !== 'uncommon') {
+          rare++;
+        }
+      }
+      return rare;
+    };
+    expect(countRare(3)).toBeGreaterThan(countRare(1) * 1.7);
   });
 });

@@ -46,8 +46,8 @@ src/entities/  Spielobjekte: Guild, Hero, Item, LootBox, CollectionBook (Sammelb
                StandingGroup (stehende Gruppe: Name, Dungeon, feste Mitglieder, Vorräte; wird jeden Morgen eingeplant),
                Workshop (Werkstatt von Schmiede, Alchemielabor bzw. Handelskontor: Arbeiter, Bestellung, Fortschritt),
                RaidPlan (Raid-Aufstellung in 4 Gruppen, Wochen-Sperre, heute ausgesetzt?)
-src/systems/   Regeln/Abläufe: LootSystem, RecruitmentSystem, ExperienceSystem (EP, Aufhol-Erfahrung, Verletzungen nach einem Run),
-               DayPlan (welcher Held hat heute welche Aufgabe), HeroTaskSystem (Training, Erkunden, Sold bei endDay Held für Held, unzufrieden ohne Sold),
+src/systems/   Regeln/Abläufe: LootSystem, RecruitmentSystem (Bewerber, Taverne-Gebäude, countOwnedByRarity), ExperienceSystem (EP, Aufhol-Erfahrung, Verletzungen nach einem Run),
+               DayPlan (welcher Held hat heute welche Aufgabe), HeroTaskSystem (Training, Gold verdienen, Erkunden, Sold bei endDay Held für Held, unzufrieden ohne Sold),
                RivalSystem (KI-Gilden kommen voran, Neuigkeiten-Ticker, Server-First, Rangliste; Raid-Rennen an Raid-Tagen),
                BuildingSystem (Bau starten, Bautag bei endDay, Unterhalt: alles oder nichts),
                NewGear (Markierung „neue Ausrüstung“: passende Items, die in der Liste des Platzes noch nicht gesehen wurden),
@@ -80,8 +80,8 @@ src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberflä
                dungeons (7 Level-Dungeons + 3 Set-Dungeons mit je 2 Bossen: Begegnungen, Stufe, Belohnung),
                scaling (Level-Obergrenze, Wachstum von Items und Gegnern pro Stufe, Rüstungs-Konstante),
                experience (EP pro Begegnung, EP-Kurve, Aufhol-Erfahrung, Dauer von Verletzungen),
-               heroTasks (Aufgaben pro Tag: Dungeon, Kuriert sich aus, Ruht sich aus, Training, Erkunden; Zahlen in TASK_RULES),
-               buildings (7 Gebäude à 3 Stufen inkl. Handelskontor: Kosten nur Gold, Bauzeit, Unterhalt, Wirkungen inkl. Arbeiterplätze),
+               heroTasks (Aufgaben pro Tag: Dungeon, Kuriert sich aus, Ruht sich aus, Training, Gold verdienen (≈ eigener Sold), Erkunden; Zahlen in TASK_RULES),
+               buildings (8 Gebäude à 3 Stufen inkl. Handelskontor und Taverne (mehr und seltenere Bewerber): Kosten nur Gold, Bauzeit, Unterhalt, Wirkungen inkl. Arbeiterplätze),
                startTeam (feste Starttruppe aus 5 Klassen, Pflicht-Rüstungsarten, Standard-Gildenname),
                groupRules (5 Positionen Tank/Heiler/Nahkampf/Fernkampf/Unterstützer, Reihenfolge der Heldenliste, was eine vollständige Gruppe braucht, Namen der stehenden Gruppen),
                riskLevels (Risiko-Einschätzung in Worten: Grenzen, Wörter, Farben; grobe Stufen bei teilweise erkundeten Dungeons),
@@ -101,7 +101,7 @@ src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberflä
 src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute · Helden · Dungeons (Gruppen · Raid · Berichte) · Beute · Gilde mit Unterreitern (Liste SECTIONS in main.js).
                Bildschirme: DayPlanScreen (Tagesplan, Startseite, oben TodoBox = „Was gibt es heute zu tun?“), LootBoxScreen (Kisten öffnen, danach Verkaufen direkt im Ergebnis), ShopScreen (Händler + Vorratskammer),
                HeroScreen (+ RoleOverview = Kacheln nach Rolle (Tank, Schaden, Unterstützer, Heiler), darin Nahkampf/Fernkampf, mit Konter-Symbolen bzw. ⚡ Kraftpaket und Gruppen-Zähler; HeroDetailPanel = Plätze direkt unter dem Porträt, darunter Talente, Rest aufklappbar, Blättern ‹ ›; EquipPanel = Ausrüstungsliste für den angetippten Platz,
-               auf dem Handy als Fenster von unten, nach Item-Level sortiert, Vergleich pro Wert; „Bestes anlegen“ am Helden), TavernScreen, CombatLabScreen (Kampf-Labor, auch „Test-Raid“ mit 4 Gruppen),
+               auf dem Handy als Fenster von unten, nach Item-Level sortiert, Vergleich pro Wert; „Bestes anlegen“ am Helden), TavernScreen (Bewerber mit „Schon da: 2 Ungewöhnlich · 1 Selten“, Wirkung des Gebäudes Taverne), CombatLabScreen (Kampf-Labor, auch „Test-Raid“ mit 4 Gruppen),
                DungeonScreen (= Gruppen-Brett, Unterreiter „Gruppen“: eine Karte pro stehender Gruppe (GroupCard: Status-Farbe, Ziel, Porträts, Einschätzung,
                Bearbeiten/Aussetzen/Ausrüsten, Ersatz), Banner „Neu offen“, „+ Neue Gruppe“; Bearbeiten im GroupEditor = Vollbild mit Schritten
                1 Ziel (DungeonChooser = Liste der Dungeons mit Einschätzung für die Aufstellung) → 2 Aufstellung (5 Plätze, Auswahl von unten, Auto, Ausrüsten,

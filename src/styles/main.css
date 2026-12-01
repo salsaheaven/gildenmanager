@@ -5665,6 +5665,17 @@ body.locked-talents .talent-lock-hint {
   color: var(--text-dim);
 }
 
+/* Wirkung des Gebäudes Taverne bzw. Hinweis zum Ausbauen */
+.tavern-bonus {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--gold);
+}
+
+.tavern-bonus.unpaid {
+  color: #ff6b6b;
+}
+
 /* Bewerberkarte kompakter: Porträt links, Name/Klasse/Eigenschaften rechts, darunter Werte und Knopf */
 .candidate-card.hero-card {
   display: grid;

@@ -1,6 +1,7 @@
 // ============================================================
 // RECRUITMENTSYSTEM – erzeugt Bewerber für die Taverne
 // Würfelt Seltenheit, Klasse, Eigenschaften, Name und Aussehen aus.
+// Das Gebäude Taverne bringt mehr Bewerber und macht seltene häufiger (extraCandidates, candidateRarityFactor).
 // Garantie: Fehlt dem Kader für die nächste Gruppe ein Heiler, ist mindestens einer im Angebot
 // (BALANCING.candidateGuarantee). Vornamen gibt es in der Gilde (Helden und Bewerber) nur einmal.
 // ============================================================
@@ -22,10 +23,11 @@ export class RecruitmentSystem {
   // Ersetzt alle Bewerber der Gilde durch neue
   refreshCandidates(guild) {
     guild.candidates = [];
-    for (let i = 0; i < BALANCING.candidateCount; i++) {
+    const rarityFactor = guild.hall.getEffect('candidateRarityFactor', 1);
+    for (let i = 0; i < getCandidateCount(guild); i++) {
       // Vornamen, die es schon gibt (Helden der Gilde und die anderen Bewerber), werden nicht noch einmal vergeben
       const takenNames = guild.heroes.concat(guild.candidates).map((hero) => getFirstName(hero.name));
-      guild.candidates.push(this.createCandidate(guild.createHeroId(), null, takenNames));
+      guild.candidates.push(this.createCandidate(guild.createHeroId(), null, takenNames, rarityFactor));
     }
     this.applyGuarantee(guild);
     return guild.candidates;
@@ -63,8 +65,9 @@ export class RecruitmentSystem {
 
   // forcedRarityId = optional eine feste Seltenheit (für das Test-Menü)
   // takenNames     = Vornamen, die nicht noch einmal vorkommen sollen
-  createCandidate(heroId, forcedRarityId = null, takenNames = []) {
-    const rarityId = forcedRarityId || this.rollRarity();
+  // rarityFactor   = Faktor auf die Chancen seltener Bewerber (Gebäude Taverne, 1 = normal)
+  createCandidate(heroId, forcedRarityId = null, takenNames = [], rarityFactor = 1) {
+    const rarityId = forcedRarityId || this.rollRarity(rarityFactor);
     const heroClass = this.random.pick(HERO_CLASSES);
     return this.createHero(heroId, heroClass.id, rarityId, takenNames);
   }
@@ -83,12 +86,10 @@ export class RecruitmentSystem {
     return new Hero(heroId, name, classId, rarityId, traitIds, looks);
   }
 
-  rollRarity() {
-    const chances = {};
-    for (const rarityId in HERO_RARITIES) {
-      chances[rarityId] = HERO_RARITIES[rarityId].recruitChance;
-    }
-    return this.random.pickWeighted(chances);
+  // Würfelt die Seltenheit eines Bewerbers. rarityFactor = Faktor für alle Seltenheiten außer der häufigsten
+  // (der ersten in HERO_RARITIES): Mit Faktor 2 kommen seltene, epische und legendäre Bewerber doppelt so oft.
+  rollRarity(rarityFactor = 1) {
+    return this.random.pickWeighted(getCandidateChances(rarityFactor));
   }
 
   // Wählt verschiedene Eigenschaften aus (keine doppelt)
@@ -102,6 +103,22 @@ export class RecruitmentSystem {
     }
     return chosen;
   }
+}
+
+// Wie viele Bewerber warten in der Taverne? (Grundzahl + Gebäude Taverne)
+export function getCandidateCount(guild) {
+  return BALANCING.candidateCount + guild.hall.getEffect('extraCandidates', 0);
+}
+
+// Gewichte für die Seltenheit eines Bewerbers: { uncommon: 80, rare: 24, … } (siehe rollRarity)
+export function getCandidateChances(rarityFactor = 1) {
+  const chances = {};
+  let isFirst = true;
+  for (const rarityId in HERO_RARITIES) {
+    chances[rarityId] = HERO_RARITIES[rarityId].recruitChance * (isFirst ? 1 : rarityFactor);
+    isFirst = false;
+  }
+  return chances;
 }
 
 // Wie viele Helden dieser Klasse hat die Gilde schon, nach Seltenheit? (für die Bewerber-Karten der Taverne)

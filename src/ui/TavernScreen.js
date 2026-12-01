@@ -11,6 +11,7 @@ import { t } from '../core/Language.js';
 import { HERO_RARITIES } from '../data/heroRarities.js';
 import { getRarity } from '../data/rarities.js';
 import { countOwnedByRarity } from '../systems/RecruitmentSystem.js';
+import { getBuilding } from '../data/buildings.js';
 import { BALANCING } from '../data/balancing.js';
 import { ROLE_NAMES, ROW_NAMES } from '../data/heroClasses.js';
 import { ABILITIES } from '../data/abilities.js';
@@ -37,6 +38,7 @@ export class TavernScreen {
             <button class="reroll-button"></button>
           </div>
           <div class="tavern-needs"></div>
+          <div class="tavern-bonus"></div>
         </section>
         <section class="candidate-list"></section>
       </div>
@@ -78,6 +80,7 @@ export class TavernScreen {
     this.root.querySelector('.reroll-button').disabled = !guild.canAfford(BALANCING.candidateRerollCost);
 
     this.renderNeeds();
+    this.renderBuildingBonus();
 
     const missingPositions = getMissingRequiredPositions(guild);
     const list = this.root.querySelector('.candidate-list');
@@ -109,6 +112,25 @@ export class TavernScreen {
     }
     this.root.querySelector('.tavern-needs').textContent =
       t('heroes.tavernNeeds', { count: result.groups }) + t('heroes.forGroup', { missing: parts.join(', ') });
+  }
+
+  // Was das Gebäude Taverne bringt ("Taverne Stufe 2: +2 Bewerber, …"), oder ein Hinweis, dass man es bauen kann
+  // (erst, wenn die Gildenhalle freigeschaltet ist)
+  renderBuildingBonus() {
+    const box = this.root.querySelector('.tavern-bonus');
+    const level = this.game.guild.hall.getLevel('tavern');
+    box.classList.remove('unpaid');
+    if (level > 0 && this.game.guild.hall.getEffect('extraCandidates', 0) === 0) {
+      // Unterhalt nicht bezahlt: Das Gebäude wirkt heute nicht
+      box.classList.add('unpaid');
+      box.textContent = t('heroes.tavernUnpaid');
+    } else if (level > 0) {
+      box.textContent = t('heroes.tavernBonus', { level, text: getBuilding('tavern').levels[level - 1].text });
+    } else if (this.game.isFeatureUnlocked('guildHall')) {
+      box.textContent = t('heroes.tavernUpgradeHint');
+    } else {
+      box.textContent = '';
+    }
   }
 
   // missingPositions = Pflicht-Positionen, die dem Kader für die nächste Gruppe fehlen (Abzeichen "fehlt dir")
