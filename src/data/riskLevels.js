@@ -47,3 +47,12 @@ export function getRiskLevel(winRate) {
 export function getFallLevel(fallRate) {
   return FALL_LEVELS.find((level) => fallRate >= level.minFallRate);
 }
+
+// Eine Stufe anhand ihrer Kennung ('safe', 'easy', 'unknown' …), aus allen drei Listen
+// (für die Zielauswahl im Gruppen-Editor, die nur die Kennung ausrechnet)
+export function getRiskLevelById(riskId) {
+  if (riskId === UNKNOWN_RISK.id) {
+    return UNKNOWN_RISK;
+  }
+  return RISK_LEVELS.concat(PARTIAL_RISK_LEVELS).find((level) => level.id === riskId);
+}

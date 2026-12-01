@@ -3459,27 +3459,7 @@ h3 {
 
 /* ---------- Dungeons ---------- */
 
-.dungeon-screen {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 16px;
-  align-items: start;
-}
-
-.run-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 /* "Ein Dungeon = eine Karte": die aufgeklappte Planung direkt unter dem gewählten Dungeon */
-.dungeon-plan-card {
-  border: 2px solid var(--gold);
-  border-top: none;
-  margin-top: -6px;
-  padding: 8px 10px 0;
-  background: var(--panel-light);
-}
 
 .plan-section {
   border-top: 2px solid var(--border);
@@ -3498,27 +3478,6 @@ h3 {
 }
 
 /* Feste Leiste unten in der Karte: bleibt beim Scrollen sichtbar */
-.plan-sticky-bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 8px -10px 0;
-  padding: 8px 10px;
-  border-top: 2px solid var(--gold);
-  background: #1a1328;
-  box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.5);
-}
-
-.plan-live {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
 
 .plan-live-group {
   font-size: 16px;
@@ -3529,16 +3488,7 @@ h3 {
   color: #2ecc40;
 }
 
-.plan-live .risk-badge {
-  margin: 0;
-  padding: 2px 6px;
-  font-size: 16px;
-}
-
 /* In der Leiste reicht "Riskant · Gefallene: oft" ohne das Wort "Einschätzung:" */
-.plan-live .risk-label {
-  display: none;
-}
 
 .plan-live-counters {
   display: flex;
@@ -3564,35 +3514,6 @@ h3 {
 
 .counter-chip.unknown {
   color: var(--text-dim);
-}
-
-@media (max-width: 1000px) {
-  .dungeon-screen {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.dungeon-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.dungeon-card {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  padding: 8px 10px;
-  line-height: 1.15;
-}
-
-.dungeon-card.selected {
-  border-color: var(--gold);
-  background: #3d2f5c;
-}
-
-.dungeon-card.locked {
-  opacity: 0.55;
 }
 
 .dungeon-name {
@@ -4570,17 +4491,6 @@ body.locked-talents .talent-lock-hint {
 }
 
 /* Dungeon-Liste: zweite Zeile mit heutiger Gruppe und Sammelbuch-Stand */
-.dungeon-today {
-  display: block;
-  font-size: 16px;
-  color: var(--text-dim);
-}
-
-.dungeon-today .risk-badge {
-  display: block;
-  margin: 4px 0 0;
-  font-size: 15px;
-}
 
 /* "Weiter" zum nächsten offenen Punkt (NextTodoBar) */
 #next-todo {
@@ -4784,7 +4694,6 @@ body.locked-talents .talent-lock-hint {
   border-color: #1eff00;
   white-space: nowrap;
 }
-
 
 /* ---------- W5: Leisten, Navigation und Tagesplan entschlacken ---------- */
 
@@ -5387,9 +5296,6 @@ body.locked-talents .talent-lock-hint {
   }
 
   /* Feste Leiste der Dungeon-Karte über "Tag beenden" und den Abschnitten */
-  .plan-sticky-bar {
-    bottom: 128px;
-  }
 
   #sub-nav {
     padding: 8px 10px 0;
@@ -5683,35 +5589,6 @@ body.locked-talents .talent-lock-hint {
   max-width: 100%;
 }
 
-.dungeon-chips,
-.dungeon-today {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-.dungeon-locked-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  opacity: 0.6;
-  border: 2px solid var(--border);
-}
-
-.dungeon-locked-row .hint {
-  font-size: 15px;
-}
-
-.locked-more-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: center;
-  min-height: 44px;
-}
-
 .plan-head {
   display: flex;
   justify-content: flex-end;
@@ -5754,10 +5631,7 @@ body.locked-talents .talent-lock-hint {
   white-space: nowrap;
 }
 
-.slot-buttons,
-.plan-stats,
-.plan-row,
-.plan-live-row {
+.plan-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -5765,24 +5639,7 @@ body.locked-talents .talent-lock-hint {
   margin-top: 8px;
 }
 
-.slot-buttons button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  flex: 1;
-  width: auto;
-  margin: 0;
-}
-
 /* Name in der Dungeon-Zeile, daneben das ⓘ mit der Beschreibung */
-.dungeon-card .dungeon-name {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
 
 /* Kompakte Einschätzung: nur das Wort ("Riskant"), der Zusatz steht in der Info-Blase */
 .risk-badge.compact {
@@ -5822,16 +5679,6 @@ body.locked-talents .talent-lock-hint {
   min-width: 0;
 }
 
-.plan-live-row {
-  margin-top: 0;
-  gap: 4px;
-}
-
-.plan-live .icon-chip {
-  font-size: 15px;
-  padding: 0 4px;
-}
-
 /* Auswahl der Helden für einen Platz (am PC unter den Plätzen, auf dem Handy als Fenster von unten) */
 .hero-pick-sheet {
   margin-top: 8px;
@@ -5856,16 +5703,6 @@ body.locked-talents .talent-lock-hint {
 .hero-pick-remove,
 .hero-pick-all {
   margin: 4px 0;
-}
-
-.run-section > summary {
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  font-family: var(--font-title);
-  font-size: 11px;
-  color: var(--gold);
 }
 
 /* ---------- W4: Raid-Entschlossenheit, Taverne ---------- */
@@ -6051,20 +5888,7 @@ body.locked-talents .talent-lock-hint {
   flex: 1;
 }
 
-
 /* Stehende Gruppe aus einem anderen Dungeon hierher verlegen (Planungs-Karte) */
-.plan-move-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.move-group-button {
-  border-color: #ffd23f;
-  color: #ffd23f;
-}
 
 /* Gildenhalle: Hinweis, woher Staub kommt (mit "Schrott zerlegen") */
 .hall-dust-hint {
@@ -6106,53 +5930,396 @@ body.locked-talents .talent-lock-hint {
 }
 
 /* Dungeon-Zeile: Gruppen, die hierher ziehen (Name, Status, kleine Porträts) */
-.dungeon-today {
+
+/* ============================================================
+   Gruppen-Brett (Dungeon-Reiter, DungeonScreen.js + GroupCard.js) und Gruppen-Editor (GroupEditor.js)
+   Vorbild Planungsspiele: eine Karte pro Gruppe, Bearbeiten im eigenen Vollbild-Fenster.
+   ============================================================ */
+.group-board-top {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  width: 100%;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
-.dungeon-group-line {
+.group-board-list {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-card {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
-  padding: 4px 6px;
-  border-left: 3px solid #1eff00;
-  background: rgba(30, 255, 0, 0.07);
+  padding: 10px;
+  background: var(--panel-light);
+  border: 2px solid var(--border);
+  border-left: 6px solid var(--text-dim);
+  cursor: pointer;
 }
 
-.dungeon-group-line.waiting {
-  border-left-color: #9d9d9d;
-  background: rgba(157, 157, 157, 0.08);
+.group-card.status-going {
+  border-left-color: #1eff00;
 }
 
-.dungeon-group-name {
+.group-card.status-paused,
+.group-card.status-raid {
+  border-left-color: #ff9f43;
+}
+
+.group-card.status-injured {
+  border-left-color: #ff4d4d;
+}
+
+.group-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.group-card-name {
+  font-family: var(--font-title);
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.group-card-status {
+  font-size: 16px;
+  color: var(--text-dim);
+}
+
+.group-card.status-going .group-card-status {
   color: #1eff00;
 }
 
-.dungeon-group-line.waiting .dungeon-group-name {
-  color: #c8c8c8;
-}
-
-.dungeon-group-status {
-  color: #c8c8c8;
-  font-size: 0.85em;
-}
-
-.dungeon-group-heroes {
+.group-card-target {
   display: flex;
   align-items: center;
-  gap: 3px;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 18px;
 }
 
-.dungeon-group-hero.injured {
-  opacity: 0.35;
+.group-card-heroes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
-.dungeon-group-heroes .risk-badge {
-  display: inline-block;
-  margin: 0 0 0 4px;
+.group-card-hero {
+  position: relative;
+  display: inline-flex;
+}
+
+.group-card-hero.injured {
+  opacity: 0.4;
+}
+
+.group-card-hero.substitute::after {
+  content: '+';
+  position: absolute;
+  right: -4px;
+  top: -6px;
+  color: #1eff00;
+  font-size: 16px;
+}
+
+.group-card-note {
+  font-size: 15px;
+  color: #ff9f43;
+}
+
+.group-card-note:empty {
+  display: none;
+}
+
+.group-card-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.group-card-actions .primary {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.new-group-button {
+  min-height: 56px;
+  border: 2px dashed var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font-size: 20px;
+}
+
+.new-dungeon-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 2px solid var(--gold);
+  background: #3b2a12;
+}
+
+.new-dungeon-text {
+  font-size: 18px;
+  color: var(--gold);
+}
+
+.new-dungeon-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Gruppen-Editor: Vollbild-Fenster mit fester Fußleiste */
+.group-editor {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  overflow-y: auto;
+}
+
+.group-editor-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 2px solid var(--border);
+}
+
+.group-editor-header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+}
+
+.group-editor-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 16px 24px;
+}
+
+.editor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editor-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 11px;
+  color: var(--gold);
+}
+
+.editor-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--gold);
+  font-size: 10px;
+}
+
+.target-row,
+.chooser-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  text-align: left;
+  background: var(--panel-light);
+}
+
+.target-main,
+.chooser-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.target-name,
+.chooser-name {
+  font-size: 20px;
+  color: var(--text);
+}
+
+.target-facts,
+.chooser-facts {
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.target-change {
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.dungeon-chooser {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chooser-row.selected {
+  border-color: var(--gold);
+  background: #3b2a12;
+}
+
+.chooser-row.locked {
+  justify-content: flex-start;
+  opacity: 0.5;
+  cursor: default;
+}
+
+.chooser-risk {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.chooser-new {
+  font-size: 14px;
+  color: #1eff00;
+}
+
+.editor-slots .group-slot {
+  min-height: 92px;
+}
+
+.group-slot.injured {
+  opacity: 0.5;
+}
+
+.group-slot-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lineup-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.lineup-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+}
+
+.lineup-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+}
+
+.check-line {
+  display: flex;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.check-label {
+  color: var(--text-dim);
+  min-width: 70px;
+}
+
+.check.ok {
+  color: #1eff00;
+}
+
+.check.missing {
+  color: #ff6b6b;
+}
+
+.check.warn {
+  color: #ff9f43;
+}
+
+.prep-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.prep-label {
+  min-width: 80px;
+  color: var(--text-dim);
+}
+
+.hero-tile-note {
+  font-size: 11px;
+  color: var(--gold);
+}
+
+.group-editor-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-top: 2px solid var(--gold);
+}
+
+.group-save-button {
+  min-width: 140px;
+}
+
+.reports-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Breiter Bildschirm: Gruppen-Karten in zwei Spalten, "+ Neue Gruppe" über die ganze Breite */
+@media (min-width: 900px) {
+  .group-board-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .group-board-list .new-group-button,
+  .group-board-list .group-board-empty {
+    grid-column: 1 / -1;
+  }
 }

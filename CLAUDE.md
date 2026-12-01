@@ -98,14 +98,17 @@ src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberflä
                unlocks (Tutorial: welche Teile des Spiels wann freigeschaltet werden, mit Erklärungstext),
                sets (15 Klassen-Sets à 3 Teile, Boni bei 2 und 3 Teilen, 3er-Boni mit Encounter-Bonus je Rolle gegen Raid-Mechaniken, Set-Teile als Boss-Beute der 3 Set-Dungeons),
                collectionBook (Sammelbuch-Seiten pro Dungeon mit Titel und Mindest-Seltenheit der Boss-Items bei voller Seite; die Items kommen aus `bossLoot` in lootBoxes)
-src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute · Helden · Dungeons · Beute · Gilde mit Unterreitern (Liste SECTIONS in main.js).
+src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute · Helden · Dungeons (Gruppen · Raid · Berichte) · Beute · Gilde mit Unterreitern (Liste SECTIONS in main.js).
                Bildschirme: DayPlanScreen (Tagesplan, Startseite, oben TodoBox = „Was gibt es heute zu tun?“), LootBoxScreen (Kisten öffnen, danach Verkaufen direkt im Ergebnis), ShopScreen (Händler + Vorratskammer),
                HeroScreen (+ RoleOverview = Kacheln nach Rolle (Tank, Schaden, Unterstützer, Heiler), darin Nahkampf/Fernkampf, mit Konter-Symbolen bzw. ⚡ Kraftpaket und Gruppen-Zähler; HeroDetailPanel = Plätze direkt unter dem Porträt, darunter Talente, Rest aufklappbar, Blättern ‹ ›; EquipPanel = Ausrüstungsliste für den angetippten Platz,
                auf dem Handy als Fenster von unten, nach Item-Level sortiert, Vergleich pro Wert; „Bestes anlegen“ am Helden), TavernScreen, CombatLabScreen (Kampf-Labor, auch „Test-Raid“ mit 4 Gruppen),
-               DungeonScreen („Ein Dungeon = eine Karte“, wenig Text: Dungeon-Zeilen mit Symbolen und einer Zeile pro Gruppe dort (Name, Status, Porträts), Planungs-Karte mit 5 Plätzen + Auswahl von unten, feste Leiste mit Symbolen für Gruppe, Konter ✓/✗ und Einschätzung live;
-               + DungeonGuide = Dungeonführer: Niveau, Gegner und Bosse im Detail, Beute mit Sammelbuch-Sternen;
-               Gruppenwahl mit Kacheln nach Position, Statuszeile, „Auto-Gruppe“ und „Gruppe ausrüsten“; + RunViewer = Bericht eines beendeten Runs zeigen),
-               GuildHallScreen (Gildenhalle: Karte pro Gebäude, Bauen, Baustelle mit Balken; unter Schmiede und Labor das WorkshopPanel),
+               DungeonScreen (= Gruppen-Brett, Unterreiter „Gruppen“: eine Karte pro stehender Gruppe (GroupCard: Status-Farbe, Ziel, Porträts, Einschätzung,
+               Bearbeiten/Aussetzen/Ausrüsten, Ersatz), Banner „Neu offen“, „+ Neue Gruppe“; Bearbeiten im GroupEditor = Vollbild mit Schritten
+               1 Ziel (DungeonChooser = Liste der Dungeons mit Einschätzung für die Aufstellung) → 2 Aufstellung (5 Plätze, Auswahl von unten, Auto, Ausrüsten,
+               Häkchen in Worten) → 3 Vorbereitung (Vorräte, Rückzug, Anweisungen) + Dungeonführer, unten Einschätzung und „Einplanen“/„Speichern“;
+               DungeonGuide = Dungeonführer: Niveau, Gegner und Bosse im Detail, Beute mit Sammelbuch-Sternen),
+               ReportsScreen (Unterreiter „Berichte“: beendete Runs, RunViewer = ganzen Bericht zeigen),
+               GuildHallScreen (Gildenhalle: Karte pro Gebäude, Bauen, Baustelle mit Balken; unter Schmiede, Labor und Kontor das WorkshopPanel),
                RaidScreen (Raid: Raid-Tag, Bosse der Woche, Auto-Raid, 4 Gruppen tauschen, Bosse mit Phasen).
                DayEndOverlay = Tagesabschluss nach „Tag beenden“: Kämpfe (auch der Raid) als Szene (Wahl: Alle / Nur Bosse / Keine), danach Zusammenfassung mit Bilanz oben und Beute; „Bericht von gestern“ zeigt sie noch einmal.
                XpBar = animierter EP-Balken pro Held in der Zusammenfassung (Überlauf beim Level-Up).

@@ -14,6 +14,7 @@ import { HeroScreen } from './ui/HeroScreen.js';
 import { TavernScreen } from './ui/TavernScreen.js';
 import { CombatLabScreen } from './ui/CombatLabScreen.js';
 import { DungeonScreen } from './ui/DungeonScreen.js';
+import { ReportsScreen } from './ui/ReportsScreen.js';
 import { GuildHallScreen } from './ui/GuildHallScreen.js';
 import { ShopScreen } from './ui/ShopScreen.js';
 import { NextTodoBar } from './ui/NextTodoBar.js';
@@ -47,7 +48,7 @@ const AUTOSAVE_SECONDS = 5;
 const SECTIONS = [
   { id: 'today', name: t('nav.today'), screens: [{ id: 'plan', name: t('nav.plan') }] },
   { id: 'heroesSection', name: t('nav.heroesSection'), screens: [{ id: 'heroes', name: t('nav.heroes') }, { id: 'tavern', name: t('nav.tavern') }] },
-  { id: 'dungeonsSection', name: t('nav.dungeonsSection'), screens: [{ id: 'dungeons', name: t('nav.dungeons') }, { id: 'raid', name: t('nav.raid') }] },
+  { id: 'dungeonsSection', name: t('nav.dungeonsSection'), screens: [{ id: 'dungeons', name: t('nav.dungeons') }, { id: 'raid', name: t('nav.raid') }, { id: 'reports', name: t('nav.reports') }] },
   { id: 'loot', name: t('nav.loot'), screens: [{ id: 'treasury', name: t('nav.treasury') }] },
   { id: 'guildSection', name: t('nav.guildSection'), screens: [{ id: 'hall', name: t('nav.hall') }, { id: 'shop', name: t('nav.shop') }] },
 ];
@@ -154,6 +155,7 @@ new TavernScreen(screenElements.tavern, game);
 const combatLabScreen = new CombatLabScreen(screenElements.lab, game);
 const dungeonScreen = new DungeonScreen(screenElements.dungeons, game);
 new RaidScreen(screenElements.raid, game);
+new ReportsScreen(screenElements.reports, game);
 new GuildHallScreen(screenElements.hall, game);
 new ShopScreen(screenElements.shop, game);
 // "Bericht von gestern" im Tagesplan: fragt den Tagesabschluss (der erst weiter unten entsteht)
@@ -171,7 +173,7 @@ new DebugPanel(game, () => showScreen('lab'));
 
 let currentScreen = null;
 let tavernHasNews = false;
-let dungeonHasNews = false;
+let reportsHaveNews = false; // neue Berichte seit dem letzten Besuch im Unterreiter "Berichte"
 
 function showScreen(screenId) {
   currentScreen = screenId;
@@ -183,8 +185,8 @@ function showScreen(screenId) {
   if (screenId === 'tavern') {
     tavernHasNews = false;
   }
-  if (screenId === 'dungeons') {
-    dungeonHasNews = false;
+  if (screenId === 'reports') {
+    reportsHaveNews = false;
   }
   updateBadges();
 }
@@ -207,7 +209,8 @@ function updateBadges() {
   navBar.setBadge('heroes', freeTalents > 0 ? '★' : (newGear > 0 ? '▲' : ''));
   const planned = guild.expeditions.length;
   // Neue Berichte und eingeplante Gruppen sind nur eine Info (leise)
-  navBar.setBadge('dungeons', dungeonHasNews ? '!' : (planned > 0 ? String(planned) : ''), true);
+  navBar.setBadge('dungeons', planned > 0 ? String(planned) : '', true);
+  navBar.setBadge('reports', reportsHaveNews ? '!' : '', true);
   // Gildenhalle: Hammer, solange gebaut wird; "!", wenn der Unterhalt fehlt
   const hall = guild.hall;
   // Fehlender Unterhalt braucht eine Entscheidung (rot), eine laufende Baustelle ist nur Info (leise)
@@ -256,8 +259,8 @@ game.on('candidatesRefreshed', () => {
 
 // Ergebnisse zeigt der Tagesabschluss. Hier nur das Abzeichen für neue Berichte.
 game.on('expeditionFinished', () => {
-  if (currentScreen !== 'dungeons') {
-    dungeonHasNews = true;
+  if (currentScreen !== 'reports') {
+    reportsHaveNews = true;
     updateBadges();
   }
 });

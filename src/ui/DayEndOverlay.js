@@ -37,7 +37,7 @@ import { getConsumable } from '../data/consumables.js';
 import { getLootBoxType } from '../data/lootBoxes.js';
 import { BattleScene } from './BattleScene.js';
 import { createHeroCanvas, createSpriteCanvas, createChestCanvas } from './PixelArt.js';
-import { outcomeText } from './DungeonScreen.js';
+import { outcomeText } from './ReportsScreen.js';
 import { Sound } from './Sound.js';
 import { createXpBar } from './XpBar.js';
 import { isHighlightRun, isHighlightEncounter } from '../systems/DayHighlights.js';

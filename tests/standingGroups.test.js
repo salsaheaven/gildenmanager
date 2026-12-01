@@ -105,3 +105,63 @@ describe('Stehende Gruppen', () => {
     expect(newDungeon()).toBeUndefined();
   });
 });
+
+describe('Gruppe bearbeiten (Gruppen-Editor)', () => {
+  it('ändert Ziel, Mitglieder, Rückzug und Vorräte; der heutige Run wird neu eingeplant', () => {
+    const game = gameWithHeroes(7);
+    game.guild.firstClearDays.bearCave = 1;
+    game.guild.dungeonClears.bearCave = 1;
+    const ids = game.guild.heroes.map((hero) => hero.id);
+    expect(game.createStandingGroup('bearCave', ids.slice(0, 5), 'never')).toBe('ok');
+    const group = game.guild.standingGroups[0];
+    const newIds = [ids[0], ids[1], ids[2], ids[5], ids[6]];
+    expect(game.updateStandingGroup(group.id, { dungeonId: 'ruinedChapel', heroIds: newIds, retreatRuleId: 'afterOne', supplies: [] })).toBe('ok');
+    expect(group.dungeonId).toBe('ruinedChapel');
+    expect(group.heroIds).toEqual(newIds);
+    expect(group.retreatRuleId).toBe('afterOne');
+    const run = game.getTodaysExpedition(group.id);
+    expect(run.dungeonId).toBe('ruinedChapel');
+    expect(run.getHeroIds().sort()).toEqual(newIds.slice().sort());
+    // Herausgenommene Helden sind wieder frei
+    expect(game.guild.isHeroBusy(ids[3])).toBe(false);
+  });
+
+  it('holt Helden aus einer anderen Gruppe; gesperrte Dungeons und leere Gruppen gehen nicht', () => {
+    const game = gameWithHeroes(10);
+    const ids = game.guild.heroes.map((hero) => hero.id);
+    game.createStandingGroup('bearCave', ids.slice(0, 5), 'never');
+    game.createStandingGroup('bearCave', ids.slice(5, 10), 'never');
+    const [groupA, groupB] = game.guild.standingGroups;
+    expect(game.updateStandingGroup(groupA.id, { dungeonId: 'bearCave', heroIds: [], retreatRuleId: 'never', supplies: [] })).toBe('invalid');
+    expect(game.updateStandingGroup(groupA.id, { dungeonId: 'frostPeak', heroIds: ids.slice(0, 5), retreatRuleId: 'never', supplies: [] })).toBe('locked');
+    const swapped = [ids[0], ids[1], ids[2], ids[3], ids[9]];
+    expect(game.updateStandingGroup(groupA.id, { dungeonId: 'bearCave', heroIds: swapped, retreatRuleId: 'never', supplies: [] })).toBe('ok');
+    expect(groupB.heroIds).not.toContain(ids[9]);
+    expect(game.getTodaysExpedition(groupB.id).getHeroIds()).not.toContain(ids[9]);
+    expect(game.getTodaysExpedition(groupA.id).getHeroIds()).toContain(ids[9]);
+  });
+
+  it('eine bewusst ausgesetzte Gruppe bleibt heute ausgesetzt', () => {
+    const game = gameWithHeroes(5);
+    const ids = startTeamIds(game);
+    game.createStandingGroup('bearCave', ids, 'never');
+    const group = game.guild.standingGroups[0];
+    game.skipStandingGroupToday(group.id);
+    expect(game.updateStandingGroup(group.id, { dungeonId: 'bearCave', heroIds: ids, retreatRuleId: 'afterTwo', supplies: [] })).toBe('ok');
+    expect(game.getTodaysExpedition(group.id)).toBeNull();
+  });
+});
+
+describe('Ein Held gehört zu einer Gruppe', () => {
+  it('eine neue Gruppe holt Helden aus einer bestehenden Gruppe heraus', () => {
+    const game = gameWithHeroes(7);
+    const ids = game.guild.heroes.map((hero) => hero.id);
+    game.createStandingGroup('bearCave', ids.slice(0, 5), 'never');
+    const groupA = game.guild.standingGroups[0];
+    expect(game.createStandingGroup('bearCave', [ids[4], ids[5], ids[6]], 'never')).toBe('ok');
+    expect(groupA.heroIds).not.toContain(ids[4]);
+    expect(game.getTodaysExpedition(groupA.id).getHeroIds()).not.toContain(ids[4]);
+    const groupB = game.guild.standingGroups[1];
+    expect(game.getTodaysExpedition(groupB.id).getHeroIds()).toContain(ids[4]);
+  });
+});

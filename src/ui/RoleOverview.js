@@ -78,7 +78,8 @@ export function renderRoleOverview(container, game, selectedHeroId, onSelect) {
 
 // Ein Block pro Rolle, darin eine Zeile pro Reihe (Nahkampf, Fernkampf) mit Kacheln, angehängt an container.
 // options = { isSelected(hero), isDisabled(hero), onSelect(heroId),
-//             onlyPosition (freiwillig: nur Helden dieser Position zeigen, z.B. 'healer' oder 'melee') }
+//             onlyPosition (freiwillig: nur Helden dieser Position zeigen, z.B. 'healer' oder 'melee'),
+//             getNote(hero) (freiwillig: kurzer Hinweis auf der Kachel, z.B. "Gr. B" für die Gruppe des Helden) }
 // Leere Reihen werden weggelassen; eine Rolle ganz ohne Helden zeigt "niemand".
 export function renderRoleTiles(container, game, options) {
   for (const group of getHeroListGroups(game.guild.heroes)) {
@@ -208,6 +209,11 @@ function createHeroTile(game, hero, options) {
   tile.querySelector('.hero-tile-name').textContent = hero.name.split(' ')[0];
   tile.querySelector('.hero-tile-level').textContent = 'Lv ' + hero.level;
   tile.appendChild(createCounterIcons(hero));
+  const note = options.getNote ? options.getNote(hero) : '';
+  if (note) {
+    tile.insertAdjacentHTML('beforeend', '<span class="hero-tile-note"></span>');
+    tile.querySelector('.hero-tile-note').textContent = note;
+  }
 
   const marks = tile.querySelector('.hero-tile-marks');
   if (game.getSlotsWithNewGear(hero.id).length > 0) {

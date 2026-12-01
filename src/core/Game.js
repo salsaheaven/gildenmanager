@@ -1035,6 +1035,10 @@ export class Game {
   // An Raid-Tagen wird die Gruppe nur angelegt und zieht ab dem nächsten Dungeon-Tag los.
   createStandingGroup(dungeonId, heroIds, retreatRuleId, supplyIds = []) {
     const closedToday = this.areDungeonsClosedToday();
+    // Helden aus anderen Gruppen kommen mit (Gruppen-Editor): erst dort herausnehmen, dann einplanen
+    if (this.isDungeonUnlocked(dungeonId) && heroIds.length > 0 && heroIds.length <= 5) {
+      this.releaseHeroesFromGroups(heroIds);
+    }
     if (closedToday) {
       const allThere = heroIds.length > 0 && heroIds.length <= 5 && heroIds.every((heroId) => this.guild.findHero(heroId));
       if (!this.isDungeonUnlocked(dungeonId) || !allThere) {
@@ -1221,6 +1225,66 @@ export class Game {
     }
     this.emit('changed');
     return 'ok';
+  }
+
+  // Bearbeiten: Ziel, Mitglieder, Rückzug und Vorräte einer stehenden Gruppe auf einmal ändern (Gruppen-Editor).
+  // changes = { dungeonId, heroIds, retreatRuleId, supplies } (alle Angaben nötig).
+  // Neue Mitglieder verlassen ihre bisherige stehende Gruppe (wie beim Bilden). Der heutige Run wird mit den
+  // neuen Angaben neu eingeplant, wenn die Gruppe heute losgezogen wäre oder nur von selbst ausgesetzt hat
+  // (z.B. Tank verletzt: Wer einen neuen Tank einsetzt, will, dass sie heute loszieht).
+  // Hat der Spieler sie bewusst "heute aussetzen" lassen, bleibt es dabei.
+  // Gibt 'ok', 'locked' (Dungeon noch gesperrt) oder 'invalid' (Gruppe fehlt, 0 oder mehr als 5 Helden) zurück.
+  updateStandingGroup(groupId, changes) {
+    const group = this.findStandingGroup(groupId);
+    const heroIds = changes.heroIds || [];
+    if (!group || heroIds.length === 0 || heroIds.length > 5 || !heroIds.every((heroId) => this.guild.findHero(heroId))) {
+      return 'invalid';
+    }
+    if (!this.isDungeonUnlocked(changes.dungeonId)) {
+      return 'locked';
+    }
+    const shouldPlan = this.getTodaysExpedition(groupId) !== null || group.skipReason !== null;
+    this.skipStandingGroupToday(groupId);
+    this.releaseHeroesFromGroups(heroIds, groupId);
+    group.dungeonId = changes.dungeonId;
+    group.heroIds = heroIds.slice();
+    group.retreatRuleId = changes.retreatRuleId;
+    group.supplies = (changes.supplies || []).slice();
+    group.skipReason = null;
+    if (shouldPlan && !this.areDungeonsClosedToday()) {
+      this.planStandingGroup(groupId);
+    }
+    this.emit('changed');
+    return 'ok';
+  }
+
+  // Ein Held gehört immer nur zu einer Gruppe: Nimmt diese Helden aus allen anderen stehenden Gruppen
+  // (und aus deren heutigem Run) heraus. Gruppen, die dadurch leer werden, lösen sich auf; ein heutiger Run
+  // ohne Helden fällt aus. exceptGroupId = diese Gruppe bleibt unberührt (oder null).
+  releaseHeroesFromGroups(heroIds, exceptGroupId = null) {
+    for (const other of this.guild.standingGroups) {
+      if (other.id === exceptGroupId || !other.heroIds.some((heroId) => heroIds.includes(heroId))) {
+        continue;
+      }
+      other.heroIds = other.heroIds.filter((heroId) => !heroIds.includes(heroId));
+      const otherRun = this.getTodaysExpedition(other.id);
+      if (otherRun) {
+        otherRun.heroIds = otherRun.heroIds.filter((heroId) => !heroIds.includes(heroId));
+      }
+    }
+    // Heutige Runs, in denen diese Helden stecken (ohne stehende Gruppe oder als Ersatz): Helden heraus
+    for (const expedition of this.guild.expeditions) {
+      if (expedition.standingGroupId === exceptGroupId && exceptGroupId !== null) {
+        continue;
+      }
+      expedition.heroIds = expedition.heroIds.filter((heroId) => !heroIds.includes(heroId));
+    }
+    for (const expedition of this.guild.expeditions.slice()) {
+      if (expedition.getHeroIds().length === 0) {
+        this.cancelExpedition(expedition.id);
+      }
+    }
+    this.guild.standingGroups = this.guild.standingGroups.filter((other) => other.id === exceptGroupId || other.heroIds.length > 0);
   }
 
   // Auflösen: Die Gruppe gibt es nicht mehr, ihr heutiger Run fällt aus.
