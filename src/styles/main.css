@@ -183,6 +183,27 @@ button:disabled {
   border-color: #8a6a3a;
 }
 
+/* Dunkle Flächen, die im Pergament liegen können (Kisten-Bühne, Kampfszene, Einblendungen):
+   dort gelten wieder die hellen Leder-Farben, sonst stünde dunkle Tinte auf dunklem Grund. */
+.stage,
+.battle-scene,
+.skill-tooltip,
+.skill-callout,
+.run-result-flash,
+.xp-bar-flash {
+  --text: #f2e6cc;
+  --text-dim: #c9ab7a;
+  --gold: #e3b45a;
+  --good: #9ad17a;
+  --bad: #ff8a7a;
+  --warn: #f0a050;
+  --border: #8a6a3a;
+  --inset: #1e140e;
+  --highlight: #3b2a12;
+  --ink-mix: 100%;
+  color: var(--text);
+}
+
 /* Hauptaktion einer Karte: wachsrot */
 .panel button.primary {
   background: var(--wax);
@@ -3378,9 +3399,15 @@ h3 {
   top: 18%;
   transform: translateX(-50%);
   z-index: 5;
-  padding: 10px 18px;
-  border: 3px solid var(--gold);
-  background: rgba(12, 9, 20, 0.92);
+  /* Wachsrotes Siegel mit Messing-Rand; feste helle Schrift, weil die Bühne innerhalb des Pergaments liegt */
+  width: max-content;
+  max-width: 88%;
+  padding: 12px 22px;
+  border: 2px solid #e3b45a;
+  border-radius: 14px;
+  background: #9e2b25;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  color: #fbeee0;
   text-align: center;
   animation: collection-chip-pop 0.6s ease-out;
 }
@@ -3391,13 +3418,14 @@ h3 {
 
 .collection-banner-title {
   font-family: var(--font-title);
-  font-size: 22px;
-  color: var(--gold);
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffe2a0;
 }
 
 .collection-banner-text {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* ---------- Woran es lag (Ursachen nach Niederlage oder Gefallenen) ---------- */
