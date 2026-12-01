@@ -293,6 +293,8 @@ export const TEXTS_EN = {
     nobodyThere: 'Nobody here right now. New applicants will come soon!',
     hire: ({ cost }) => ' Hire (' + cost + ')',
     wage: ({ wage }) => 'Wages: ' + wage + ' gold per day',
+    owned: 'Already have: ',
+    ownedNone: ({ className }) => 'No ' + className + ' in the guild yet',
     joins: ({ name }) => name + ' joins the guild!',
   },
 

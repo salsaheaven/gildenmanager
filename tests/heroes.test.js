@@ -6,7 +6,7 @@ import { Game } from '../src/core/Game.js';
 import { Hero } from '../src/entities/Hero.js';
 import { Item } from '../src/entities/Item.js';
 import { Guild } from '../src/entities/Guild.js';
-import { RecruitmentSystem } from '../src/systems/RecruitmentSystem.js';
+import { RecruitmentSystem, countOwnedByRarity } from '../src/systems/RecruitmentSystem.js';
 import { HERO_CLASSES, getSuitableClasses } from '../src/data/heroClasses.js';
 import { HERO_RARITIES } from '../src/data/heroRarities.js';
 import { ABILITIES } from '../src/data/abilities.js';
@@ -157,6 +157,17 @@ describe('RecruitmentSystem', () => {
     const guild = new Guild();
     new RecruitmentSystem(new Random(4)).refreshCandidates(guild);
     expect(guild.candidates.length).toBe(BALANCING.candidateCount);
+  });
+
+  it('countOwnedByRarity zählt Helden einer Klasse nach Seltenheit (für die Taverne)', () => {
+    const guild = new Guild();
+    const recruitment = new RecruitmentSystem(new Random(5));
+    guild.heroes.push(recruitment.createHero(1, 'priest', 'uncommon'));
+    guild.heroes.push(recruitment.createHero(2, 'priest', 'epic'));
+    guild.heroes.push(recruitment.createHero(3, 'priest', 'uncommon'));
+    guild.heroes.push(recruitment.createHero(4, 'mage', 'rare'));
+    expect(countOwnedByRarity(guild, 'priest')).toEqual([{ rarityId: 'uncommon', count: 2 }, { rarityId: 'epic', count: 1 }]);
+    expect(countOwnedByRarity(guild, 'warrior')).toEqual([]);
   });
 });
 

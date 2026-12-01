@@ -104,6 +104,20 @@ export class RecruitmentSystem {
   }
 }
 
+// Wie viele Helden dieser Klasse hat die Gilde schon, nach Seltenheit? (für die Bewerber-Karten der Taverne)
+// Gibt eine Liste in der Reihenfolge von HERO_RARITIES zurück, nur Seltenheiten mit mindestens einem Helden:
+// z.B. [{ rarityId: 'uncommon', count: 2 }, { rarityId: 'epic', count: 1 }]. Leer = noch keiner.
+export function countOwnedByRarity(guild, classId) {
+  const owned = [];
+  for (const rarityId in HERO_RARITIES) {
+    const count = guild.heroes.filter((hero) => hero.classId === classId && hero.rarityId === rarityId).length;
+    if (count > 0) {
+      owned.push({ rarityId: rarityId, count: count });
+    }
+  }
+  return owned;
+}
+
 // Der Vorname eines Helden ("Rurik Kupferkessel" → "Rurik")
 function getFirstName(fullName) {
   return fullName.split(' ')[0];

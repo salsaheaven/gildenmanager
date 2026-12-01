@@ -4,10 +4,13 @@
 // Seltene Bewerber werden mit Sound und Leuchten angekündigt.
 // Orientierung: oben, wie viele Gruppen der Kader ergibt und was für die nächste fehlt;
 // Bewerber, deren Position für die nächste Gruppe fehlt, tragen das Abzeichen "fehlt dir".
+// Jede Karte zeigt, wie viele Helden dieser Klasse man schon hat, nach Seltenheit ("Schon da: 2 Ungewöhnlich · 1 Selten").
 // ============================================================
 
 import { t } from '../core/Language.js';
 import { HERO_RARITIES } from '../data/heroRarities.js';
+import { getRarity } from '../data/rarities.js';
+import { countOwnedByRarity } from '../systems/RecruitmentSystem.js';
 import { BALANCING } from '../data/balancing.js';
 import { ROLE_NAMES, ROW_NAMES } from '../data/heroClasses.js';
 import { ABILITIES } from '../data/abilities.js';
@@ -122,6 +125,7 @@ export class TavernScreen {
         <div class="hero-card-name"></div>
         <div class="hero-card-rarity">${rarity.name}</div>
         <div class="hero-card-class">${heroClass.name} · ${ROLE_NAMES[heroClass.role]} · ${ROW_NAMES[heroClass.row]}</div>
+        <div class="candidate-owned"></div>
         <div class="trait-list"></div>
       </div>
       <div class="hero-card-stats"></div>
@@ -136,6 +140,7 @@ export class TavernScreen {
       card.querySelector('.candidate-info').prepend(badge);
       card.classList.add('needed');
     }
+    this.renderOwned(card.querySelector('.candidate-owned'), heroClass);
     card.querySelector('.hero-card-portrait').appendChild(createHeroCanvas(candidate, 5));
     card.querySelector('.hero-card-name').textContent = candidate.name;
     card.querySelector('.hero-card-stats').textContent = formatStats(candidate.getStats());
@@ -164,6 +169,27 @@ export class TavernScreen {
       }
     });
     return card;
+  }
+
+  // "Schon da: 2 Ungewöhnlich · 1 Selten" (in der Farbe der Seltenheit) oder "Noch kein Priester in der Gilde"
+  renderOwned(box, heroClass) {
+    const owned = countOwnedByRarity(this.game.guild, heroClass.id);
+    if (owned.length === 0) {
+      box.classList.add('none');
+      box.textContent = t('heroes.ownedNone', { className: heroClass.name });
+      return;
+    }
+    box.textContent = t('heroes.owned');
+    owned.forEach((entry, index) => {
+      if (index > 0) {
+        box.append(' · ');
+      }
+      const part = document.createElement('span');
+      part.className = 'candidate-owned-count';
+      part.style.color = getRarity(entry.rarityId).color;
+      part.textContent = entry.count + ' ' + getRarity(entry.rarityId).name;
+      box.appendChild(part);
+    });
   }
 }
 

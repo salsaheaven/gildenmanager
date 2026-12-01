@@ -5710,6 +5710,20 @@ body.locked-talents .talent-lock-hint {
   margin-bottom: 0;
 }
 
+/* "Schon da: 2 Ungewöhnlich · 1 Selten" bzw. "Noch kein Priester in der Gilde" (gold: neue Klasse) */
+.candidate-owned {
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.candidate-owned.none {
+  color: var(--gold);
+}
+
+.candidate-owned-count {
+  font-weight: bold;
+}
+
 .candidate-card .hire-button {
   justify-self: stretch;
   justify-content: center;
