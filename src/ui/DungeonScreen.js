@@ -37,7 +37,24 @@ export class DungeonScreen {
         </section>
       </div>
     `;
-    game.on('changed', () => this.render());
+    // Unsichtbar wird nicht neu gezeichnet: Die Einschätzungen der Gruppen kosten viele Simulationen.
+    // Das Neuzeichnen kommt, sobald der Bildschirm gezeigt wird (Ereignis 'screenshown' aus main.js).
+    this.needsRender = false;
+    game.on('changed', () => this.renderIfVisible());
+    rootElement.addEventListener('screenshown', () => {
+      if (this.needsRender) {
+        this.render();
+      }
+    });
+    this.render();
+  }
+
+  // Zeichnet neu, wenn der Bildschirm gerade zu sehen ist, sonst erst beim nächsten Zeigen
+  renderIfVisible() {
+    if (this.root.hidden) {
+      this.needsRender = true;
+      return;
+    }
     this.render();
   }
 
@@ -53,6 +70,7 @@ export class DungeonScreen {
   }
 
   render() {
+    this.needsRender = false;
     const top = this.root.querySelector('.group-board-top');
     top.innerHTML = '';
     if (this.game.areDungeonsClosedToday()) {

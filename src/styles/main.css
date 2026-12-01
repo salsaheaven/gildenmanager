@@ -6603,3 +6603,9 @@ body.locked-talents .talent-lock-hint {
     background: var(--highlight);
   }
 }
+
+/* Platzhalter, solange eine Einschätzung im Hintergrund gerechnet wird (RiskBadge.js, createDeferredRiskBadge) */
+.risk-holder {
+  font-size: 13px;
+  color: var(--text-dim);
+}

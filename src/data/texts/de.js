@@ -171,6 +171,7 @@ export const TEXTS_DE = {
     riskFallen: ({ level }) => '· Gefallene: ' + level,
     riskWithSupplies: ({ names }) => 'Mit ' + names + ':',
     riskForecast: ({ name }) => 'Größte Gefahr: „' + name + '“',
+    riskCalculating: 'Einschätzung …',
     riskBiggest: ({ name }) => ' Größte Gefahr: ' + name + '.',
     riskInfo: ({ name, detail, title, forecast }) => 'Einschätzung: ' + name + ' ' + detail + '. ' + title + forecast,
     empty: '– leer –',

@@ -71,6 +71,7 @@ export class Game {
     this.lootSystem = new LootSystem(this.random);
     this.recruitmentSystem = new RecruitmentSystem(this.random);
     this.listeners = {};
+    this.isEndingDay = false; // läuft gerade "Tag beenden"? (dann wird 'changed' erst am Ende gemeldet)
 
     this.recruitmentSystem.refreshCandidates(this.guild);
     this.refreshDailyOffer();
@@ -87,6 +88,11 @@ export class Game {
   }
 
   emit(eventName, data) {
+    // Während "Tag beenden" läuft, wird die Oberfläche nicht nach jeder kleinen Änderung neu gezeichnet
+    // (z.B. einmal pro stehender Gruppe), sondern nur einmal am Ende (siehe endDay).
+    if (eventName === 'changed' && this.isEndingDay) {
+      return;
+    }
     // Bei jeder Änderung neu ausrechnen, ob der Raid heute loszieht (Verletzte, neue Helden, Aufstellung …)
     if (eventName === 'changed') {
       this.refreshRaidToday();
@@ -104,6 +110,17 @@ export class Game {
   // Gibt die Berichte der heutigen Runs zurück (in der Reihenfolge, in der sie geplant wurden).
   // Was die Aufgaben und der Sold ergeben haben, steht danach in this.lastDaySummary.
   endDay() {
+    this.isEndingDay = true;
+    try {
+      return this.runEndDay();
+    } finally {
+      this.isEndingDay = false;
+      this.emit('changed'); // jetzt einmal alles neu zeichnen
+    }
+  }
+
+  // Der eigentliche Ablauf von "Tag beenden" (siehe endDay)
+  runEndDay() {
     const endedDay = this.day;
     const goldBefore = this.guild.gold; // für die Bilanz im Tagesabschluss
     this.emit('dayEnding');
@@ -170,7 +187,6 @@ export class Game {
     this.updateUnlocks();
 
     this.emit('dayEnded', { day: endedDay, reports: reports, summary: this.lastDaySummary, raidReport: this.lastRaidReport });
-    this.emit('changed');
     return reports;
   }
 

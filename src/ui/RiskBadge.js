@@ -12,6 +12,14 @@ import { attachInfo } from './InfoTip.js';
 import { getRiskLevel, getFallLevel, UNKNOWN_RISK, RISK_SIMULATION_COUNT, SUPPLY_ADVICE_MIN_GAIN } from '../data/riskLevels.js';
 import { suggestSupplies } from '../systems/SupplyAdvice.js';
 import { getConsumable } from '../data/consumables.js';
+import { EQUIPMENT_SLOTS } from '../entities/Hero.js';
+
+// Zwischenspeicher für Einschätzungen: Jede Einschätzung simuliert den Dungeon viele Male (RISK_SIMULATION_COUNT).
+// Das Ergebnis hängt nur von den Helden (Level, Ausrüstung, Talente …), dem Dungeon und den Vorräten ab
+// und ist mit festem Zufall immer gleich. Deshalb wird es gemerkt, bis sich eins davon ändert.
+// Ohne Zwischenspeicher rechnete jedes Neuzeichnen alle Gruppen neu (im Endgame mehrere Sekunden).
+const chanceCache = new Map();
+const CHANCE_CACHE_LIMIT = 300; // danach wird der Speicher geleert, damit er nicht endlos wächst
 
 // Die Einschätzung als Daten (für den Kasten unten und für den Knopf "Auto-Gruppe"):
 // { id, name, color, detail, title, likelyCause, withSupplies }. id = Kennung der Stufe ('hopeless', 'unknown', 'risky' …). detail = Zusatz wie "· Gefallene: oft".
@@ -48,9 +56,49 @@ export function getRiskLevelId(game, heroes, dungeonId, supplies = []) {
   return getRiskLevel(estimateChancesFor(heroes, dungeonId, supplies).winRate).id;
 }
 
-// Siegchance der Gruppe mit diesen Vorräten
+// Schlüssel für den Zwischenspeicher: Dungeon, Vorräte und alle Helden
+function getCacheKey(heroes, dungeonId, supplies) {
+  return dungeonId + '|' + supplies.join(',') + '|' + heroes.map(describeHeroForCache).join('|');
+}
+
+// Ist die ganze Einschätzung (samt Tränke-Ratgeber) schon ausgerechnet? Dann kann sie sofort angezeigt werden.
+function isSummaryCached(game, heroes, dungeonId, supplies) {
+  if (heroes.length === 0) {
+    return true;
+  }
+  const key = getCacheKey(heroes, dungeonId, supplies);
+  if (!chanceCache.has(key)) {
+    return false;
+  }
+  if (supplies.length > 0) {
+    return true;
+  }
+  // Ohne Vorräte rechnet der Tränke-Ratgeber noch eine zweite Einschätzung aus
+  const likelyCause = chanceCache.get(key).likelyCause;
+  const suggestion = suggestSupplies(game.guild, dungeonId, likelyCause ? [likelyCause.type] : []);
+  return suggestion.length === 0 || chanceCache.has(getCacheKey(heroes, dungeonId, suggestion));
+}
+
+// Siegchance der Gruppe mit diesen Vorräten (aus dem Zwischenspeicher, wenn schon einmal ausgerechnet)
 function estimateChancesFor(heroes, dungeonId, supplies) {
-  return estimateRunChances({ heroes, dungeonId, supplies, count: RISK_SIMULATION_COUNT });
+  const key = getCacheKey(heroes, dungeonId, supplies);
+  if (!chanceCache.has(key)) {
+    if (chanceCache.size >= CHANCE_CACHE_LIMIT) {
+      chanceCache.clear();
+    }
+    chanceCache.set(key, estimateRunChances({ heroes, dungeonId, supplies, count: RISK_SIMULATION_COUNT }));
+  }
+  return chanceCache.get(key);
+}
+
+// Alles an einem Helden, was den Kampf verändert, als kurzer Text:
+// id, Level, unzufrieden?, Talente und jedes getragene Item mit Verbesserungsstufe
+function describeHeroForCache(hero) {
+  const gear = EQUIPMENT_SLOTS.map((slot) => {
+    const item = hero.equipment[slot];
+    return item ? item.id + '+' + item.upgradeLevel : '-';
+  });
+  return hero.id + ':' + hero.level + ':' + hero.isUnhappy() + ':' + hero.talentIds.join(',') + ':' + gear.join(',');
 }
 
 // "Mit Wutelixier + Steinhaut: Machbar" – nur wenn die Tränke die Siegchance deutlich heben, sonst null
@@ -111,4 +159,42 @@ export function createCompactRiskBadge(game, heroes, dungeonId, supplies = []) {
   const supplyText = summary.withSupplies ? ' ' + t('parts.riskWithSupplies', { names: summary.withSupplies.names }) + ' ' + summary.withSupplies.name + '.' : '';
   attachInfo(badge, t('parts.riskInfo', { name: summary.name, detail: summary.detail, title: summary.title, forecast }) + supplyText);
   return badge;
+}
+
+// ---------- Einschätzung im Hintergrund ----------
+// Auf dem Gruppen-Brett und im Tagesplan stehen viele Einschätzungen auf einmal. Was noch nicht ausgerechnet ist,
+// zeigt erst "…" und wird danach Gruppe für Gruppe nachgerechnet (je eine pro Durchlauf, damit die Seite
+// dazwischen reagiert). Ist die Seite inzwischen neu gezeichnet, wird die alte Einschätzung übersprungen.
+const pendingBadges = [];
+let isWorking = false;
+
+// Wie createCompactRiskBadge, aber ohne zu warten: gibt sofort einen Platzhalter zurück, wenn gerechnet werden muss
+export function createDeferredRiskBadge(game, heroes, dungeonId, supplies = []) {
+  const holder = document.createElement('span');
+  holder.className = 'risk-holder';
+  if (isSummaryCached(game, heroes, dungeonId, supplies)) {
+    holder.appendChild(createCompactRiskBadge(game, heroes, dungeonId, supplies));
+    return holder;
+  }
+  holder.textContent = t('parts.riskCalculating');
+  pendingBadges.push({ holder, game, heroes, dungeonId, supplies });
+  if (!isWorking) {
+    isWorking = true;
+    setTimeout(workOnNextBadge, 0);
+  }
+  return holder;
+}
+
+// Rechnet die nächste wartende Einschätzung aus und setzt sie an ihren Platz
+function workOnNextBadge() {
+  const job = pendingBadges.shift();
+  if (!job) {
+    isWorking = false;
+    return;
+  }
+  if (job.holder.isConnected) {
+    job.holder.textContent = '';
+    job.holder.appendChild(createCompactRiskBadge(job.game, job.heroes, job.dungeonId, job.supplies));
+  }
+  setTimeout(workOnNextBadge, 0);
 }

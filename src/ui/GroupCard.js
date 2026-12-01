@@ -10,7 +10,7 @@ import { t } from '../core/Language.js';
 import { getDungeon } from '../data/dungeons.js';
 import { getPositionName } from '../data/groupRules.js';
 import { createHeroCanvas } from './PixelArt.js';
-import { createCompactRiskBadge } from './RiskBadge.js';
+import { createDeferredRiskBadge } from './RiskBadge.js';
 import { describeSkipReason } from './TodoBox.js';
 import { announceEquipBest } from './HeroDetailPanel.js';
 import { Sound } from './Sound.js';
@@ -47,7 +47,7 @@ export function createGroupCard(game, group, onEdit) {
   }
   if (expedition) {
     card.querySelector('.group-card-risk').appendChild(
-      createCompactRiskBadge(game, heroes, group.dungeonId, expedition.supplies));
+      createDeferredRiskBadge(game, heroes, group.dungeonId, expedition.supplies));
   }
 
   // Wer fehlt heute? (verletzte Mitglieder) und ggf. "Ersatz einsetzen"

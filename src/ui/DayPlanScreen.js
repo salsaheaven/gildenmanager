@@ -19,7 +19,7 @@ import { getDayPlan } from '../systems/DayPlan.js';
 import { HERO_TASKS } from '../data/heroTasks.js';
 import { getTrainingCost, getGoldJobEarning } from '../systems/HeroTaskSystem.js';
 import { createHeroCanvas } from './PixelArt.js';
-import { createCompactRiskBadge } from './RiskBadge.js';
+import { createDeferredRiskBadge } from './RiskBadge.js';
 import { createIconChip } from './UiIcons.js';
 import { createInfoIcon } from './InfoTip.js';
 import { createNewsLine } from './NewsLine.js';
@@ -279,7 +279,7 @@ export class DayPlanScreen {
     }
     row.classList.toggle('has-empty-slot', heroes.length < GROUP_SIZE);
     row.querySelector('.day-plan-group-risk').appendChild(
-      createCompactRiskBadge(this.game, heroes, expedition.dungeonId, expedition.supplies));
+      createDeferredRiskBadge(this.game, heroes, expedition.dungeonId, expedition.supplies));
 
     const body = row.querySelector('.day-plan-group-body');
     body.appendChild(this.createSupplySection(expedition));

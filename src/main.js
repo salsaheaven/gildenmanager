@@ -180,6 +180,8 @@ function showScreen(screenId) {
   for (const id in screenElements) {
     screenElements[id].hidden = id !== screenId;
   }
+  // Bildschirme, die im Hintergrund nicht neu zeichnen (z.B. das Gruppen-Brett), holen das jetzt nach
+  screenElements[screenId].dispatchEvent(new Event('screenshown'));
   navBar.setActive(screenId);
   nextTodoBar.setScreen(screenId);
   if (screenId === 'tavern') {

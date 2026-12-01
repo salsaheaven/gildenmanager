@@ -134,7 +134,7 @@ src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute 
                WorkshopPanel = Werkstatt unter Schmiede, Alchemielabor bzw. Handelskontor: Arbeiter −/+, Lohn, Fortschrittsbalken, Bestellung (Schmiede: zufällig/Vorlage/Klasse/Meisterstück mit Qualität; Labor: Trank, Vorrat; Kontor: Einnahmen und Gewinn).
                UpgradeControls = Verbessern in der Oberfläche (Knopf mit Gold-Kosten und Chance, Funken/Riss, Leuchten und „+3“ an verbesserten Items; Inventar + Ausrüstungsliste).
                TalentPanel = die 3 Talentreihen eines Helden zum Auswählen (Heldenbildschirm + Kampf-Labor).
-               RiskBadge = Einschätzung eines Runs in Worten („Riskant · Gefallene: oft“, größte Gefahr), ohne Helden „Unbekannt“.
+               RiskBadge = Einschätzung eines Runs in Worten („Riskant · Gefallene: oft“, größte Gefahr), ohne Helden „Unbekannt“. Ergebnisse werden zwischengespeichert (Schlüssel: Helden, Dungeon, Vorräte); createDeferredRiskBadge rechnet Fehlendes im Hintergrund nach (Gruppen-Brett, Tagesplan).
                Gesperrtes (Tutorial) blendet applyUnlocks in main.js aus: Reiter über NavBar.setHidden, sonst CSS-Klassen locked-… am <body>.
                LanguageSetting = Sprache im Browser merken (erst Browser-Sprache), Umschalter DE/EN oben und auf dem Gründungs-Bildschirm lädt die Seite neu.
                Leisten: TopBar (Gildenname, Gold, Tag; Ton/Sprache/Neues Spiel im ⚙-Menü), NavBar (Abschnitte + Unterreiter, auf dem Handy unten). Helfer: PixelArt, Sound, Toast, format, TraitChip.
@@ -144,7 +144,7 @@ tests/         Vitest-Tests (prüfen auch, ob die Daten gültig sind)
 tools/         Mess-Werkzeuge für Balancing (Node-Skripte mit der echten Spiellogik, siehe tools/README.md)
 ```
 - Die Logik (`core/`, `entities/`, `systems/`) kennt **keine** UI und kein `document`.
-- Die UI ruft Methoden von `Game` auf und hört auf `game.on('changed')` bzw. auf weitere Events.
+- Die UI ruft Methoden von `Game` auf und hört auf `game.on('changed')` bzw. auf weitere Events. Während `endDay` wird `changed` erst am Ende einmal gemeldet. Teure Bildschirme zeichnen unsichtbar nicht neu (Ereignis `screenshown` aus `main.js`, z.B. DungeonScreen).
 - Jede Klasse, die gespeichert wird, hat `toSaveData()` und `static fromSaveData()`.
 - Zufall läuft immer über `Random`, nie direkt über `Math.random()`. So bleibt er testbar und wird mitgespeichert.
 - Balancing: Kampf-Labor und Mess-Werkzeuge in `tools/`. Leitlinie unter „Schwierigkeit“ in KONZEPT.md.
