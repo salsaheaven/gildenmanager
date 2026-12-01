@@ -438,7 +438,7 @@ export class DayEndOverlay {
   // in der Reihenfolge, in der sie passiert sind (deine Runs zuerst)
   createNewsCard(newsList) {
     const card = document.createElement('div');
-    card.className = 'day-run-card day-news-card';
+    card.className = 'panel day-run-card day-news-card';
     card.innerHTML = '<div class="day-run-head"><b class="day-run-name">' + t('dayEnd.serverNews') + '</b></div><div class="day-news-lines"></div>';
     for (const news of newsList.slice().reverse()) {
       card.querySelector('.day-news-lines').appendChild(createNewsLine(news));
@@ -450,7 +450,7 @@ export class DayEndOverlay {
   createBuildingCard(finished) {
     const building = getBuilding(finished.buildingId);
     const card = document.createElement('div');
-    card.className = 'day-run-card day-building-card';
+    card.className = 'panel day-run-card day-building-card';
     card.innerHTML = '<div class="day-run-head"><b class="day-run-name"></b><span class="day-run-outcome"></span></div>' +
       '<div class="day-building-effect"></div>';
     card.querySelector('.day-run-name').textContent = t('dayEnd.buildingDone', { name: building.name, level: finished.level });
@@ -464,7 +464,7 @@ export class DayEndOverlay {
   // Karte "Daheim": was die Helden ohne Kampf erledigt haben, und der Sold
   createHomeCard(daySummary) {
     const card = document.createElement('div');
-    card.className = 'day-run-card day-home-card';
+    card.className = 'panel day-run-card day-home-card';
     card.innerHTML = '<div class="day-run-head"><b class="day-run-name">' + t('dayEnd.home') + '</b></div><div class="day-home-lines"></div>';
     const lines = card.querySelector('.day-home-lines');
     for (const task of daySummary.tasks) {
@@ -510,7 +510,7 @@ export class DayEndOverlay {
   createRaidCard(report) {
     const raid = getRaid(report.raidId);
     const card = document.createElement('div');
-    card.className = 'day-run-card day-raid-card outcome-' + (report.defeatedBossIds.length > 0 ? 'success' : 'defeat');
+    card.className = 'panel day-run-card day-raid-card outcome-' + (report.defeatedBossIds.length > 0 ? 'success' : 'defeat');
     card.innerHTML = `
       <div class="day-run-head">
         <b class="day-run-name"></b>
@@ -580,7 +580,7 @@ export class DayEndOverlay {
   createRunCard(report) {
     const dungeon = getDungeon(report.dungeonId);
     const card = document.createElement('div');
-    card.className = 'day-run-card outcome-' + report.outcome;
+    card.className = 'panel day-run-card outcome-' + report.outcome;
     card.innerHTML = `
       <div class="day-run-head">
         <b class="day-run-name"></b>
