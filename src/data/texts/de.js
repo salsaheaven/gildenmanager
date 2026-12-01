@@ -63,6 +63,7 @@ export const TEXTS_DE = {
     allDone: 'Alles erledigt. Zeit, den Tag zu beenden!',
     unlockNew: ({ name }) => 'Neu: ' + name,
     look: 'Ansehen ›',
+    action: { substitute: 'Ersatz', setUp: 'Aufstellen', look: 'Ansehen', choose: 'Wählen', open: 'Öffnen', build: 'Bauen', plan: 'Planen', go: 'Los' },
     groupMissing: ({ count }) => count === 1 ? 'Einer Gruppe fehlt heute jemand (Ersatz einsetzen?)' : count + ' Gruppen fehlt heute jemand (Ersatz einsetzen?)',
     raidNotReady: 'Heute ist Raid-Tag, aber die Raid-Aufstellung reicht noch nicht',
     boxes: ({ count }) => count === 1 ? '1 Kiste wartet aufs Öffnen' : count + ' Kisten warten aufs Öffnen',

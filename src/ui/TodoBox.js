@@ -1,7 +1,8 @@
 // ============================================================
 // TODOBOX – Kasten "Was gibt es heute zu tun?" ganz oben im Tagesplan
 // Zeigt nur Dinge, die eine Entscheidung brauchen (siehe systems/DailyTodo.js).
-// Jede Zeile ist ein Knopf, der direkt an die richtige Stelle springt.
+// Jede Zeile ist eine Karte wie im Gildenbuch: Symbol links, Text, rechts ein runder Knopf ("Öffnen", "Ersatz" …).
+// Die ganze Zeile und der Knopf springen direkt an die richtige Stelle.
 // Ist nichts zu tun, steht dort "Alles erledigt", und man kann den Tag beenden.
 // Neu freigeschaltete Teile des Spiels stehen ganz oben mit kurzer Erklärung (das Tutorial).
 // Der Eintrag "X Helden haben neue Ausrüstung" hat zusätzlich den Knopf "Alle ausrüsten" (Game.equipAllHeroes).
@@ -13,6 +14,8 @@ import { getUnlock } from '../data/unlocks.js';
 import { getDungeon } from '../data/dungeons.js';
 import { getPositionName } from '../data/groupRules.js';
 import { showToast } from './Toast.js';
+import { createSpriteCanvas, createChestCanvas } from './PixelArt.js';
+import { getLootBoxType } from '../data/lootBoxes.js';
 
 // Text pro Eintrag, abhängig von der Anzahl
 // (die Sätze stehen in data/texts unter "todo", z.B. t('todo.boxes', { count: 3 }))
@@ -28,6 +31,23 @@ function getTodoText(todo) {
 
 // Wichtige Einträge (rot statt gold)
 const WARNING_IDS = ['groupSkipped', 'groupMissing', 'raidNotReady', 'upkeep', 'unhappy'];
+
+// Symbol (Pixel-Bild aus data/sprites.js) und Knopf-Text (todo.action… in data/texts) pro Eintrag
+const TODO_LOOKS = {
+  groupSkipped: { sprite: 'iconShield', action: 'substitute' },
+  groupMissing: { sprite: 'iconHero', action: 'substitute' },
+  raidNotReady: { sprite: 'iconSkull', action: 'setUp' },
+  newDungeon: { sprite: 'iconSkull', action: 'look' },
+  talents: { sprite: 'iconStar', action: 'choose' },
+  boxes: { sprite: 'chestClosed', action: 'open' },
+  newGear: { sprite: 'iconArmor', action: 'look' },
+  building: { sprite: 'iconHammer', action: 'build' },
+  upkeep: { sprite: 'coin', action: 'look' },
+  unhappy: { sprite: 'coin', action: 'look' },
+  groups: { sprite: 'iconSword', action: 'plan' },
+  candidate: { sprite: 'iconHero', action: 'look' },
+};
+const DEFAULT_LOOK = { sprite: 'iconNote', action: 'go' };
 
 // onGoTo(screenId) = zu einem Bildschirm springen
 export function createTodoBox(game, onGoTo) {
@@ -48,20 +68,38 @@ export function createTodoBox(game, onGoTo) {
       list.appendChild(createUnlockEntry(game, todo, onGoTo));
       continue;
     }
-    const button = document.createElement('button');
-    button.className = 'todo-entry' + (WARNING_IDS.includes(todo.id) ? ' warning' : '');
-    button.textContent = getTodoText(todo) + ' ›';
-    button.addEventListener('click', () => {
+    const card = createTodoCard(todo, () => {
       Sound.click();
       onGoTo(todo.screenId, todo);
     });
     if (todo.id === 'newGear') {
-      list.appendChild(createNewGearEntry(game, button));
-      continue;
+      card.querySelector('.todo-actions').appendChild(createEquipAllButton(game));
     }
-    list.appendChild(button);
+    list.appendChild(card);
   }
   return box;
+}
+
+// Eine Zeile: Symbol, Text und Knopf. onGo = springt an die richtige Stelle.
+function createTodoCard(todo, onGo) {
+  const look = TODO_LOOKS[todo.id] || DEFAULT_LOOK;
+  const card = document.createElement('div');
+  card.className = 'todo-card' + (WARNING_IDS.includes(todo.id) ? ' warning' : '');
+  card.innerHTML = '<span class="todo-icon"></span><span class="todo-text"></span><span class="todo-actions"><button class="todo-action"></button></span>';
+  // Kisten in den Farben der Holzkiste, sonst ein Symbol
+  const icon = todo.id === 'boxes' ? createChestCanvas(getLootBoxType('wood'), 2) : createSpriteCanvas(look.sprite, 2);
+  card.querySelector('.todo-icon').appendChild(icon);
+  card.querySelector('.todo-text').textContent = getTodoText(todo);
+  card.querySelector('.todo-action').textContent = t('todo.action.' + look.action);
+  // Antippen der Zeile wirkt wie der Knopf (außer auf einem anderen Knopf, z.B. "Alle ausrüsten")
+  card.addEventListener('click', (event) => {
+    const clickedButton = event.target.closest('button');
+    if (clickedButton && !clickedButton.classList.contains('todo-action')) {
+      return;
+    }
+    onGo();
+  });
+  return card;
 }
 
 // Grund, warum eine Gruppe heute aussetzt, in Worten: "Tank verletzt", "nur 2 Helden einsatzbereit"
@@ -74,12 +112,9 @@ export function describeSkipReason(reason) {
   return t(key, { position: getPositionName(reason.positionId) });
 }
 
-// "X Helden haben neue Ausrüstung" mit dem Knopf "Alle ausrüsten" daneben.
+// Knopf "Alle ausrüsten" für den Eintrag "X Helden haben neue Ausrüstung".
 // Die Rückmeldung zeigt, wie viele Upgrades angelegt wurden, und hat "Rückgängig".
-function createNewGearEntry(game, entryButton) {
-  const row = document.createElement('div');
-  row.className = 'todo-row';
-  row.appendChild(entryButton);
+function createEquipAllButton(game) {
   const equipButton = document.createElement('button');
   equipButton.className = 'todo-equip-all';
   equipButton.textContent = t('todo.equipAll');
@@ -102,8 +137,7 @@ function createNewGearEntry(game, entryButton) {
     }
     game.emit('changed'); // auch ohne Tausch: die "neu"-Markierungen sind weg
   });
-  row.appendChild(equipButton);
-  return row;
+  return equipButton;
 }
 
 // Neu freigeschaltet (Tutorial): Name, kurze Erklärung und "Ansehen ›".

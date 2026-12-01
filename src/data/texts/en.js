@@ -57,6 +57,7 @@ export const TEXTS_EN = {
     allDone: 'All done. Time to end the day!',
     unlockNew: ({ name }) => 'New: ' + name,
     look: 'Show me ›',
+    action: { substitute: 'Substitute', setUp: 'Set up', look: 'View', choose: 'Choose', open: 'Open', build: 'Build', plan: 'Plan', go: 'Go' },
     groupMissing: ({ count }) => count === 1 ? 'A group is missing someone today (use a substitute?)' : count + ' groups are missing someone today (use a substitute?)',
     raidNotReady: 'It\'s raid day, but the raid lineup isn\'t ready yet',
     boxes: ({ count }) => count === 1 ? '1 chest waiting to be opened' : count + ' chests waiting to be opened',

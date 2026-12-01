@@ -4362,17 +4362,58 @@ h3 {
 .todo-list {
   display: flex;
   flex-direction: column;
+}
+
+/* Eine Zeile wie im Gildenbuch: Symbol, fetter Text, rechts ein runder Knopf; Trennlinie gestrichelt */
+.todo-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border);
+  cursor: pointer;
+}
+
+.todo-card:last-child {
+  border-bottom: none;
+}
+
+.todo-icon {
+  flex: none;
+  width: 32px;
+  display: flex;
+  justify-content: center;
+}
+
+.todo-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.todo-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
+  align-items: stretch;
 }
 
-.todo-entry {
-  text-align: left;
-  color: var(--gold);
+.todo-action {
+  min-height: 40px;
+  padding: 0 16px;
 }
 
-.todo-entry.warning {
+/* Wichtig (z.B. Gruppe setzt aus): Text und Knopf in Wachsrot */
+.todo-card.warning .todo-text {
   color: var(--bad);
-  border-color: var(--bad);
+}
+
+.panel .todo-card.warning .todo-action {
+  background: var(--wax);
+  border-color: var(--wax);
 }
 
 .todo-done {
@@ -4734,21 +4775,17 @@ body.locked-talents .talent-lock-hint {
 /* ---------- W1: Gruppen-Sicherheit und Morgen-Routine ---------- */
 
 /* Aufgaben-Eintrag "X Helden haben neue Ausrüstung" mit dem Knopf "Alle ausrüsten" daneben */
-.todo-row {
-  display: flex;
-  gap: 6px;
-  align-items: stretch;
+/* Zeilen-Knopf in der Nachfrage bei "Tag beenden" (EndDayCheck.js) */
+.todo-entry {
+  text-align: left;
 }
 
-.todo-row .todo-entry {
-  flex: 1;
-  min-width: 0;
+.todo-entry.warning {
+  color: var(--bad);
 }
 
 .todo-equip-all {
-  flex: none;
-  color: var(--good);
-  border-color: var(--good);
+  min-height: 40px;
   white-space: nowrap;
 }
 
