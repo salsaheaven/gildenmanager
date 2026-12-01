@@ -51,14 +51,12 @@ function createRow(game, dungeon, options) {
   if (clears === 0) {
     row.querySelector('.chooser-name').insertAdjacentHTML('beforeend', ' <span class="chooser-new">' + t('common.new') + '</span>');
   }
-  const knowledge = game.getDungeonKnowledge(dungeon.id);
   const facts = [t('groups.level', { level: dungeon.level })];
   facts.push(clears > 0 ? t('groups.clears', { count: clears }) : t('groups.neverCleared'));
-  facts.push(t('groups.knowledge', { known: knowledge.known, total: knowledge.total }));
   row.querySelector('.chooser-facts').textContent = facts.join(' · ');
 
-  // Einschätzung für die gewählte Aufstellung (ohne Helden oder ohne Wissen: nichts)
-  if (options.heroes.length > 0 && knowledge.level !== 'none') {
+  // Einschätzung für die gewählte Aufstellung (ohne Helden: nichts)
+  if (options.heroes.length > 0) {
     const level = getRiskLevelById(getRiskLevelId(game, options.heroes, dungeon.id, options.supplies));
     const risk = row.querySelector('.chooser-risk');
     risk.textContent = level.name;

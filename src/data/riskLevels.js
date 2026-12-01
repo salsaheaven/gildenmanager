@@ -25,18 +25,9 @@ export const RISK_SIMULATION_COUNT = 100;
 // Tränke-Ratgeber: "Mit Tränken: …" erscheint nur, wenn die Tränke die Siegchance um mindestens so viel heben (0.1 = 10 Prozentpunkte)
 export const SUPPLY_ADVICE_MIN_GAIN = 0.1;
 
-// Dungeonwissen (siehe systems/DungeonKnowledge.js): Ohne Erkunden gibt es keine Einschätzung,
-// teilweise erkundet nur eine grobe. Erst vollständig erkundet gilt RISK_LEVELS mit "Gefallene: …".
-export const UNKNOWN_RISK = { id: 'unknown', name: 'Unbekannt', hint: 'erst erkunden', color: '#8f86a3' };
-export const PARTIAL_RISK_LEVELS = [
-  { id: 'easy', name: 'Eher leicht', minWinRate: 0.5, color: '#9be15d' },
-  { id: 'hard', name: 'Eher schwer', minWinRate: 0,   color: '#ff9f43' },
-];
-
-// Grobe Stufe für teilweise erkundete Dungeons
-export function getPartialRiskLevel(winRate) {
-  return PARTIAL_RISK_LEVELS.find((level) => winRate >= level.minWinRate);
-}
+// Ohne Helden in der Gruppe gibt es keine Einschätzung
+// (Dungeonwissen durch Erkunden gibt es seit 2026-12-01 nicht mehr: Jeder Dungeon ist von Anfang an bekannt.)
+export const UNKNOWN_RISK = { id: 'unknown', name: 'Unbekannt', hint: 'erst Helden wählen', color: '#8f86a3' };
 
 // Risiko-Stufe für eine Siegchance (0 bis 1)
 export function getRiskLevel(winRate) {
@@ -48,11 +39,11 @@ export function getFallLevel(fallRate) {
   return FALL_LEVELS.find((level) => fallRate >= level.minFallRate);
 }
 
-// Eine Stufe anhand ihrer Kennung ('safe', 'easy', 'unknown' …), aus allen drei Listen
+// Eine Stufe anhand ihrer Kennung ('safe', 'risky', 'unknown' …)
 // (für die Zielauswahl im Gruppen-Editor, die nur die Kennung ausrechnet)
 export function getRiskLevelById(riskId) {
   if (riskId === UNKNOWN_RISK.id) {
     return UNKNOWN_RISK;
   }
-  return RISK_LEVELS.concat(PARTIAL_RISK_LEVELS).find((level) => level.id === riskId);
+  return RISK_LEVELS.find((level) => level.id === riskId);
 }

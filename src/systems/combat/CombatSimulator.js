@@ -35,7 +35,6 @@ import { getBoss, MINIONS } from '../../data/enemies.js';
 import { getHeroClass } from '../../data/heroClasses.js';
 import { getDungeon } from '../../data/dungeons.js';
 import { getRaid, RAID_RULES } from '../../data/raids.js';
-import { TASK_RULES } from '../../data/heroTasks.js';
 import { combineSupplyEffects, applySupplyEffects, applyManaAtStart, applyRestHealth, drinkEmergencyPotions } from './SupplyEffects.js';
 
 // Macht aus einem Helden (entities/Hero.js) einen Kämpfer
@@ -183,8 +182,6 @@ export function simulateRaidRun(options) {
 // Ein ganzer Dungeon-Run.
 // options = { heroes, dungeonId, seed, recordLog, supplies }
 //   supplies = freiwillig: mitgenommene Verbrauchsgüter (Liste von ids, siehe data/consumables.js)
-//   scouting = freiwillig: Der Run ist durch Erkunden vorbereitet. 'partial' oder 'full' (Wissensstand, siehe
-//              systems/DungeonKnowledge.js) bestimmt den Vorteil (scoutingBonus in data/heroTasks.js), null = kein Vorteil
 // Gibt { dungeonId, outcome, encounters, heroes } zurück.
 //   outcome = 'success', 'defeat' oder 'timeout'
 // Einen Rückzug gibt es seit 2026-12-01 nicht mehr: Die Gruppe kämpft, bis sie gewinnt oder alle gefallen sind.
@@ -194,11 +191,6 @@ export function simulateRun(options) {
   const heroes = options.heroes.map((hero) => createHeroCombatant(hero));
   applyGroupAuras(heroes);
   const supplyEffects = combineSupplyEffects(options.supplies || []);
-  if (options.scouting) {
-    const bonus = TASK_RULES.scoutingBonus[options.scouting];
-    supplyEffects.damageDone += bonus.damageDone || 0;
-    supplyEffects.damageTaken += bonus.damageTaken || 0;
-  }
   applySupplyEffects(heroes, supplyEffects);
 
   const encounters = [];

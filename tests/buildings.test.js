@@ -81,11 +81,11 @@ describe('Bauen', () => {
     expect(poor.buildBuilding('forge')).toBe('notEnough');
 
     const game = richGame(33);
-    buildUpTo(game, 'mapRoom', 3);
-    expect(game.buildBuilding('mapRoom')).toBe('maxLevel');
+    buildUpTo(game, 'trainingHall', 3);
+    expect(game.buildBuilding('trainingHall')).toBe('maxLevel');
     game.buildBuilding('forge');
     const loaded = Game.fromSaveData(JSON.parse(JSON.stringify(game.toSaveData())));
-    expect(loaded.guild.hall.getLevel('mapRoom')).toBe(3);
+    expect(loaded.guild.hall.getLevel('trainingHall')).toBe(3);
     expect(loaded.guild.hall.construction.buildingId).toBe('forge');
   });
 });
@@ -154,27 +154,6 @@ describe('Wirkungen der Gebäude', () => {
     const withForge = getUpgradeCost(item, game.guild.hall.getEffect('upgradeChanceBonus', 0)).chance;
     expect(withForge).toBeCloseTo(without + BUILDINGS.forge.levels[0].effects.upgradeChanceBonus);
   });
-
-  it('Kartenraum: eine Erkundung hält mehrere Kampftage', () => {
-    const game = richGame(39);
-    buildUpTo(game, 'mapRoom', 1);
-    const [scout, ...fighters] = game.guild.heroes;
-    game.setHeroTask(scout.id, 'scouting', 'bearCave');
-    game.endDay();
-    game.setHeroTask(scout.id, 'rest');
-    expect(game.guild.scoutedDungeons.bearCave).toBe(2);
-
-    for (let fightDay = 1; fightDay <= 2; fightDay++) {
-      // Wer im ersten Run gefallen ist, wird für den Test sofort geheilt
-      for (const hero of fighters) {
-        hero.injuryDays = 0;
-      }
-      expect(game.startExpedition('bearCave', fighters.map((hero) => hero.id))).toBe('ok');
-      const reports = game.endDay();
-      expect(reports[0].scouted).toBe(true);
-    }
-    expect(game.isDungeonScouted('bearCave')).toBe(false);
-  });
 });
 
 describe('Unbezahlter Sold', () => {
@@ -205,20 +184,6 @@ describe('Unbezahlter Sold', () => {
     game.guild.gold = 1000;
     game.endDay();
     expect(game.guild.heroes.every((hero) => !hero.isUnhappy())).toBe(true);
-  });
-});
-
-describe('Kartenraum-Vorhersage', () => {
-  it('erst mit Kartenraum Stufe 3 und bezahltem Unterhalt', () => {
-    const game = new Game(42);
-    game.foundGuild('', START_TEAM);
-    expect(game.hasDefeatForecast()).toBe(false);
-    game.guild.hall.levels.mapRoom = 2;
-    expect(game.hasDefeatForecast()).toBe(false);
-    game.guild.hall.levels.mapRoom = 3;
-    expect(game.hasDefeatForecast()).toBe(true);
-    game.guild.hall.upkeepPaid = false;
-    expect(game.hasDefeatForecast()).toBe(false);
   });
 });
 

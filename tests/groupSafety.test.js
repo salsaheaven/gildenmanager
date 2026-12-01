@@ -196,21 +196,19 @@ describe('Warnung bei "Tag beenden" vor riskanten Runs', () => {
     expect(risky[0].groupName).toBe('Gruppe A');
   });
 
-  it('unerkundet: nur bei noch nie geschafften Dungeons, nicht beim ersten Dungeon', () => {
+  it('nur "Aussichtslos" wird gewarnt, andere Einschätzungen nicht', () => {
     const game = gameWith(START_TEAM);
-    const unknown = (dungeonId) => game.getEndDayWarnings([{ groupName: 'Gruppe A', dungeonId, riskId: 'unknown' }])
+    const warn = (riskId) => game.getEndDayWarnings([{ groupName: 'Gruppe A', dungeonId: 'ruinedChapel', riskId }])
       .filter((warning) => warning.id === 'riskyRun');
-    expect(unknown('bearCave')).toHaveLength(0);
-    expect(unknown('ruinedChapel')).toHaveLength(1);
-    game.guild.dungeonClears.ruinedChapel = 1;
-    expect(unknown('ruinedChapel')).toHaveLength(0);
+    expect(warn('hopeless')).toHaveLength(1);
+    expect(warn('unknown')).toHaveLength(0);
+    expect(warn('risky')).toHaveLength(0);
   });
 
   it('getRiskLevelId passt zur Einschätzung der Anzeige', () => {
     const game = gameWith(START_TEAM);
     const heroes = game.guild.heroes;
-    expect(getRiskLevelId(game, heroes, 'bearCave')).toBe('unknown');
-    game.guild.dungeonKnowledge.bearCave = 99;
+    expect(getRiskLevelId(game, [], 'bearCave')).toBe('unknown');
     expect(getRiskLevelId(game, heroes, 'bearCave')).toBe(getRiskSummary(game, heroes, 'bearCave').id);
   });
 });

@@ -39,7 +39,7 @@ export class Hero {
     this.injuryDays = 0;      // > 0 = verletzt, noch so viele Tage (kann nicht in Dungeons)
     // Gewählte Tagesaufgabe, wenn er nicht kämpft (siehe data/heroTasks.js). Bleibt stehen, bis man sie ändert.
     // dungeonId nur beim Erkunden: welcher Dungeon erkundet wird
-    this.task = { taskId: 'rest', dungeonId: null };
+    this.task = { taskId: 'rest' };
     // Gewählte Talente (Liste von Talent-ids, siehe data/talents.js)
     this.talentIds = [];
     this.unpaidDays = 0; // Tage hintereinander ohne Sold (ab 1 unzufrieden, siehe WAGE_RULES)

@@ -2,8 +2,8 @@
 // AUTOGROUP – "Auto-Gruppe": füllt die leeren Plätze einer Gruppe mit passenden freien Helden
 // Schon gewählte Helden bleiben drin. Reihenfolge beim Auffüllen:
 //   1. fehlende Pflicht-Positionen (Tank, Heiler, siehe data/groupRules.js)
-//   2. Konter für bekannte Mechaniken des Dungeons, die noch niemand in der Gruppe abdeckt
-//      (nur erkundete Bosse zählen, siehe DungeonKnowledge.js; wer was kontert: data/counters.js)
+//   2. Konter für die Mechaniken des Dungeons, die noch niemand in der Gruppe abdeckt
+//      (wer was kontert: data/counters.js)
 //   3. die übrigen Plätze
 // Innerhalb jeder Stufe gewinnt der Held mit dem höchsten Level, bei Gleichstand der höhere Ausrüstungswert.
 // "Frei" heißt: nicht verletzt, heute nicht eingeplant und in keiner stehenden Gruppe.
@@ -13,7 +13,6 @@ import { GROUP_RULES, getPositionId } from '../data/groupRules.js';
 import { COUNTERS, getCounterIds } from '../data/counters.js';
 import { getDungeon } from '../data/dungeons.js';
 import { getBoss } from '../data/enemies.js';
-import { isEncounterKnown } from './DungeonKnowledge.js';
 
 // Helden, die die Auto-Gruppe nehmen darf
 export function getAutoGroupCandidates(guild) {
@@ -21,11 +20,11 @@ export function getAutoGroupCandidates(guild) {
   return guild.heroes.filter((hero) => !hero.isInjured() && !guild.isHeroBusy(hero.id) && !inStandingGroup(hero.id));
 }
 
-// Welche Konter brauchen die bekannten Mechaniken dieses Dungeons? (ids aus data/counters.js)
+// Welche Konter brauchen die Mechaniken dieses Dungeons? (ids aus data/counters.js)
 export function getNeededCounterIds(guild, dungeonId) {
   const needed = [];
-  getDungeon(dungeonId).encounters.forEach((encounter, index) => {
-    if (encounter.type !== 'boss' || !isEncounterKnown(guild, dungeonId, index)) {
+  getDungeon(dungeonId).encounters.forEach((encounter) => {
+    if (encounter.type !== 'boss') {
       return;
     }
     for (const mechanic of getBoss(encounter.bossId).mechanics) {
@@ -95,8 +94,8 @@ export function suggestAutoGroup(guild, dungeonId, selectedHeroIds) {
 }
 
 // Konter-Stand einer Gruppe für die Anzeige "Konter ✓/✗" (Risiko live):
-// Welche Konter brauchen die bekannten Mechaniken, und kann sie jemand in der Gruppe?
-// Ergebnis: { counters: [{ id, name, covered }], unknownBosses } (unknownBosses = noch nicht erkundete Bosse)
+// Welche Konter brauchen die Mechaniken, und kann sie jemand in der Gruppe?
+// Ergebnis: { counters: [{ id, name, covered }] }
 export function getCounterStatus(guild, dungeonId, heroes) {
   const needed = getNeededCounterIds(guild, dungeonId);
   const counters = COUNTERS.filter((counter) => needed.includes(counter.id)).map((counter) => ({
@@ -104,11 +103,5 @@ export function getCounterStatus(guild, dungeonId, heroes) {
     name: counter.name,
     covered: heroes.some((hero) => heroProvidesCounter(hero, counter)),
   }));
-  let unknownBosses = 0;
-  getDungeon(dungeonId).encounters.forEach((encounter, index) => {
-    if (encounter.type === 'boss' && !isEncounterKnown(guild, dungeonId, index)) {
-      unknownBosses++;
-    }
-  });
-  return { counters: counters, unknownBosses: unknownBosses };
+  return { counters: counters };
 }

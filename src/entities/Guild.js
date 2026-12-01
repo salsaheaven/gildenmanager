@@ -40,8 +40,6 @@ export class Guild {
     this.collection = new CollectionBook(); // Sammelbuch: welche Boss-Items schon gefunden wurden
     this.supplies = {};        // Vorratskammer: Verbrauchsgut-id → Anzahl (siehe data/consumables.js)
     this.dailyOffer = [];      // heutiges Tagesangebot des Händlers (Liste von Verbrauchsgut-ids)
-    this.scoutedDungeons = {}; // vorbereitete Dungeons: Dungeon-id → wie viele Kampftage die Erkundung noch hält
-    this.dungeonKnowledge = {}; // Dungeonwissen: Dungeon-id → wie viele Bosse aufgedeckt sind (siehe systems/DungeonKnowledge.js)
     this.standingGroups = [];  // stehende Gruppen, ziehen jeden Tag los (StandingGroup-Objekte)
     this.raidPlan = new RaidPlan(RAIDS[0].id); // Raid-Aufstellung, gewählter Raid, Wochen-Sperre pro Raid (siehe RaidPlan.js)
     this.unlockedFeatures = [];   // freigeschaltete Teile des Spiels (ids aus data/unlocks.js)
@@ -313,8 +311,6 @@ export class Guild {
       collection: this.collection.toSaveData(),
       supplies: this.supplies,
       dailyOffer: this.dailyOffer,
-      scoutedDungeons: this.scoutedDungeons,
-      dungeonKnowledge: this.dungeonKnowledge,
       standingGroups: this.standingGroups.map((group) => group.toSaveData()),
       raidPlan: this.raidPlan.toSaveData(),
       nextStandingGroupId: this.nextStandingGroupId,
@@ -361,8 +357,6 @@ export class Guild {
     guild.collection = CollectionBook.fromSaveData(data.collection);
     guild.supplies = data.supplies;
     guild.dailyOffer = data.dailyOffer;
-    guild.scoutedDungeons = data.scoutedDungeons;
-    guild.dungeonKnowledge = data.dungeonKnowledge;
     guild.standingGroups = data.standingGroups.map((groupData) => StandingGroup.fromSaveData(groupData));
     guild.raidPlan = RaidPlan.fromSaveData(data.raidPlan);
     guild.nextStandingGroupId = data.nextStandingGroupId;

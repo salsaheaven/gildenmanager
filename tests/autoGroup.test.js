@@ -44,41 +44,33 @@ describe('Auto-Gruppe', () => {
     expect(next.some((heroId) => ids.includes(heroId))).toBe(false);
   });
 
-  it('bevorzugt einen Konter, wenn der Dungeon erkundet ist', () => {
+  it('bevorzugt einen Konter für die Mechaniken des Dungeons', () => {
     // Kapelle: Morvas Schattenwoge ist unterbrechbar, der Schurke kann unterbrechen.
     // Alle anderen sind stärker, also kommt er nur wegen des Konters mit.
     const game = gameWithHeroes(12);
     for (const hero of game.guild.heroes) {
       hero.level = hero.classId === 'rogue' ? 1 : 10;
     }
-    const withoutKnowledge = game.suggestAutoGroup('ruinedChapel', []).map((heroId) => game.guild.findHero(heroId).classId);
-    expect(withoutKnowledge).not.toContain('rogue');
-
-    game.guild.dungeonKnowledge.ruinedChapel = 1;
-    const withKnowledge = game.suggestAutoGroup('ruinedChapel', []).map((heroId) => game.guild.findHero(heroId).classId);
-    expect(withKnowledge).toContain('rogue');
+    // Bärenhöhle ohne Unterbrechen-Mechanik: der schwache Schurke bleibt draußen
+    const bearCave = game.suggestAutoGroup('bearCave', []).map((heroId) => game.guild.findHero(heroId).classId);
+    expect(bearCave).not.toContain('rogue');
+    const chapel = game.suggestAutoGroup('ruinedChapel', []).map((heroId) => game.guild.findHero(heroId).classId);
+    expect(chapel).toContain('rogue');
   });
 });
 
 describe('Konter-Stand (Risiko live)', () => {
-  it('zeigt pro bekanntem Konter, ob jemand in der Gruppe ihn kann', async () => {
+  it('zeigt pro nötigem Konter, ob jemand in der Gruppe ihn kann', async () => {
     const { Game } = await import('../src/core/Game.js');
     const { Hero } = await import('../src/entities/Hero.js');
-    const { getKnowledgeTotal } = await import('../src/systems/DungeonKnowledge.js');
     const game = new Game(4);
     const rogue = new Hero(1, 'Schurke', 'rogue', 'uncommon', [], { skin: '#fff', hair: '#000' });
     const mage = new Hero(2, 'Magier', 'mage', 'uncommon', [], { skin: '#fff', hair: '#000' });
     game.guild.heroes.push(rogue, mage);
-    // Unerkundet: keine Konter bekannt, aber verdeckte Bosse
+    // Morva braucht Unterbrechen (und Fluch lösen)
     let status = game.getCounterStatus('ruinedChapel', [mage.id]);
-    expect(status.counters).toEqual([]);
-    expect(status.unknownBosses).toBeGreaterThan(0);
-    // Erkundet: Morva braucht Unterbrechen (und Fluch lösen)
-    game.guild.dungeonKnowledge.ruinedChapel = getKnowledgeTotal('ruinedChapel');
-    status = game.getCounterStatus('ruinedChapel', [mage.id]);
     expect(status.counters.find((counter) => counter.id === 'interrupt').covered).toBe(false);
     status = game.getCounterStatus('ruinedChapel', [mage.id, rogue.id]);
     expect(status.counters.find((counter) => counter.id === 'interrupt').covered).toBe(true);
-    expect(status.unknownBosses).toBe(0);
   });
 });

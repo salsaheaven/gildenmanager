@@ -1,8 +1,7 @@
 // ============================================================
 // DUNGEONGUIDE – der Dungeonführer: alles, was man zum Planen eines Dungeons wissen muss
-//   - Niveau: Stufe, empfohlenes Level und Ausrüstungswert, Item-Level der Beute, Wissensstand, bekannte Schadensarten
-//   - Gegner (aufklappbar): Trash-Gruppen und Bosse. Details (Leben, Raserei, Fähigkeiten mit Tipps)
-//     nur für erkundete Bosse, sonst nur Bild und Name (siehe systems/DungeonKnowledge.js).
+//   - Niveau: Stufe, empfohlenes Level und Ausrüstungswert, Item-Level der Beute, Schadensarten
+//   - Gegner (aufklappbar): Trash-Gruppen und Bosse mit allen Details (Leben, Raserei, Fähigkeiten mit Tipps).
 //   - Beute (aufklappbar): Gold, Boss-Kiste und die besonderen Boss-Items mit Platz, Rüstungsart,
 //     passenden Klassen und Sammelbuch-Sternen
 // Benutzt vom Dungeon-Bildschirm. Die Daten kommen aus data/dungeons.js, enemies.js und lootBoxes.js.
@@ -31,8 +30,7 @@ export function renderDungeonGuide(container, game, dungeon, openSections) {
   const enemies = createSection('enemies', t('guide.enemies', { count: dungeon.encounters.length }), openSections);
   dungeon.encounters.forEach((encounter, index) => {
     if (encounter.type === 'boss') {
-      const known = game.isEncounterKnown(dungeon.id, index);
-      enemies.body.appendChild(createBossCard(getBoss(encounter.bossId), dungeon.level, index, known));
+      enemies.body.appendChild(createBossCard(getBoss(encounter.bossId), dungeon.level, index));
     } else {
       enemies.body.appendChild(createTrashRow(encounter, index));
     }
@@ -58,30 +56,22 @@ function createSection(name, title, openSections) {
   return { section, body: section.querySelector('.guide-body') };
 }
 
-// Kasten "Niveau": Stufe, Empfehlung, Item-Level der Beute, Wissensstand, bekannte Schadensarten
+// Kasten "Niveau": Stufe, Empfehlung, Item-Level der Beute, Schadensarten
 function createLevelBox(game, dungeon) {
-  const knowledge = game.getDungeonKnowledge(dungeon.id);
   const box = document.createElement('div');
   box.className = 'guide-level';
   box.innerHTML = `
     <div>${t('guide.level', { level: dungeon.level, gear: dungeon.recommendedGearScore })}</div>
     <div class="hint">${t('guide2.lootLevel', { level: dungeon.level })}</div>
-    <div class="guide-knowledge knowledge-${knowledge.level}"></div>
     <div class="guide-damage-types"></div>
   `;
-  box.querySelector('.guide-knowledge').textContent = knowledge.level === 'full'
-    ? t('guide.fullyScouted', { known: knowledge.known, total: knowledge.total })
-    : t('guide.scouted', { known: knowledge.known, total: knowledge.total });
-
-  const damageTypes = game.getKnownDamageTypes(dungeon.id);
+  const damageTypes = game.getDungeonDamageTypes(dungeon.id);
   const line = box.querySelector('.guide-damage-types');
   if (damageTypes.length > 0) {
     line.innerHTML = '<span class="hint">' + t('guide.knownDamage') + '</span> ';
     for (const damageTypeId of damageTypes) {
       line.appendChild(createDamageTypeChip(damageTypeId));
     }
-  } else if (knowledge.level !== 'full') {
-    line.innerHTML = '<span class="hint">' + t('guide.damageUnknown') + '</span>';
   }
   return box;
 }
@@ -110,8 +100,7 @@ function createTrashRow(encounter, index) {
 }
 
 // Boss im Detail: Bild, Name, Leben (auf der Stufe des Dungeons), Raserei, Angriffsart, Fähigkeiten mit Tipps.
-// known = false: Nur Bild und Name, der Rest ist noch nicht erkundet.
-function createBossCard(boss, level, index, known) {
+function createBossCard(boss, level, index) {
   const card = document.createElement('div');
   card.className = 'boss-card';
   card.innerHTML = `
@@ -126,12 +115,6 @@ function createBossCard(boss, level, index, known) {
   `;
   card.querySelector('.boss-card-icon').appendChild(createSpriteCanvas(boss.sprite, 4, boss.colors || {}));
   card.querySelector('.boss-card-name').textContent = t('misc.bossCard', { number: index + 1, name: boss.name, title: boss.title });
-  if (!known) {
-    card.classList.add('unknown');
-    card.querySelector('.boss-card-stats').textContent = t('misc.notScouted');
-    return card;
-  }
-
   const health = Math.round(boss.stats.health * getEnemyLevelFactors(level).health);
   const stats = [t('guide.health', { health })];
   if (boss.enrageRound) {

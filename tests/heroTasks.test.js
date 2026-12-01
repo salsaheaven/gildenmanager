@@ -1,4 +1,4 @@
-// Tests für Tagesaufgaben, Sold, Erkunden und "Wie gestern" (P7).
+// Tests für Tagesaufgaben, Sold und "Wie gestern" (P7).
 
 import { describe, it, expect } from 'vitest';
 import { Game } from '../src/core/Game.js';
@@ -33,12 +33,11 @@ describe('Aufgaben-Daten', () => {
 });
 
 describe('Aufgaben verteilen', () => {
-  it('nur wählbare Aufgaben, Erkunden nur für freigeschaltete Dungeons, Aufgabe bleibt stehen', () => {
+  it('nur wählbare Aufgaben, Erkunden gibt es nicht mehr, Aufgabe bleibt stehen', () => {
     const { game, heroes } = gameWithHeroes(1);
     const hero = heroes[0];
     expect(game.setHeroTask(hero.id, 'dungeon')).toBe('notChoosable');
-    expect(game.setHeroTask(hero.id, 'scouting', 'ruinedChapel')).toBe('locked');
-    expect(game.setHeroTask(hero.id, 'scouting')).toBe('locked');
+    expect(game.setHeroTask(hero.id, 'scouting')).toBe('notChoosable');
     expect(game.setHeroTask(hero.id, 'training')).toBe('ok');
     game.endDay();
     expect(hero.task.taskId).toBe('training');
@@ -110,23 +109,3 @@ describe('Sold', () => {
     expect(heroes[1].isUnhappy()).toBe(true);
   });
 });
-
-describe('Erkunden', () => {
-  it('der erkundete Dungeon ist für genau einen Run vorbereitet', () => {
-    const { game, heroes } = gameWithHeroes(2);
-    game.setHeroTask(heroes[0].id, 'scouting', 'bearCave');
-    game.endDay();
-    expect(game.lastDaySummary.tasks[0].scoutedDungeonId).toBe('bearCave');
-    expect(game.isDungeonScouted('bearCave')).toBe(true);
-
-    game.setHeroTask(heroes[0].id, 'rest');
-    game.startExpedition('bearCave', [heroes[1].id]);
-    const report = game.endDay()[0];
-    expect(report.scouted).toBe(true);
-    expect(game.isDungeonScouted('bearCave')).toBe(false);
-    // Der gespeicherte Run weiß, dass er erkundet war (gleiches Ergebnis beim erneuten Ansehen)
-    const loaded = Game.fromSaveData(JSON.parse(JSON.stringify(game.toSaveData())));
-    expect(loaded.guild.reports[0].expedition.scouting).toBe('full');
-  });
-});
-

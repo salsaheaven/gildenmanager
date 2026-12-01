@@ -30,7 +30,7 @@ import { updateUnlocks, getUnannouncedUnlocks } from '../systems/Unlocks.js';
 import { UNLOCKS } from '../data/unlocks.js';
 import { chooseBestItems } from '../systems/BestGear.js';
 import { getItemName } from '../systems/ItemNames.js';
-import { getKnownCount, getKnowledgeTotal, getKnowledgeLevel, isEncounterKnown, getKnownDamageTypes, getHiddenMechanicNames, revealDefeatedBosses } from '../systems/DungeonKnowledge.js';
+import { getDungeonDamageTypes } from '../systems/DungeonDamageTypes.js';
 import { START_TEAM_RULES, START_TEAM_CLASSES } from '../data/startTeam.js';
 import { advanceRivals, recordPlayerClear, recordPlayerRaidKill, getLeaderboard } from '../systems/RivalSystem.js';
 import { getDayPlan } from '../systems/DayPlan.js';
@@ -130,19 +130,8 @@ export class Game {
       reports.push(this.finishExpedition(expedition));
     }
     this.lastRaidReport = raidToday ? this.finishRaid() : null;
-    // Erkundungen der Dungeons, in denen heute gekämpft wurde: ein Kampftag ist verbraucht
-    // (mit Kartenraum hält eine Erkundung mehrere Kampftage)
-    const foughtDungeonIds = new Set(reports.map((report) => report.dungeonId));
-    for (const dungeonId of foughtDungeonIds) {
-      if (this.guild.scoutedDungeons[dungeonId]) {
-        this.guild.scoutedDungeons[dungeonId]--;
-        if (this.guild.scoutedDungeons[dungeonId] <= 0) {
-          delete this.guild.scoutedDungeons[dungeonId];
-        }
-      }
-    }
 
-    // 3. Aufgaben der anderen Helden (Training, Gold verdienen, Erkunden), danach der Sold für alle
+    // 3. Aufgaben der anderen Helden (Training, Gold verdienen), danach der Sold für alle
     const taskResults = resolveHeroTasks(this.guild, taskEntries, this.random);
     for (const taskResult of taskResults) {
       if (taskResult.levelsGained > 0) {
@@ -471,16 +460,9 @@ export class Game {
   // Die Helden kämpfen so, wie sie jetzt ausgerüstet sind.
   finishExpedition(expedition) {
     const heroes = expedition.getHeroIds().map((heroId) => this.guild.findHero(heroId)).filter((hero) => hero);
-    // Erkundet? Dann ist dieser Run vorbereitet, der Vorteil hängt vom Wissen ab. Verbraucht wird die
-    // Vorbereitung erst in endDay, wenn alle Gruppen des Tages gekämpft haben (alle Gruppen im selben Dungeon profitieren).
-    expedition.scouting = this.getScoutingLevel(expedition.dungeonId);
     const result = expedition.resolve(heroes);
     const dungeon = getDungeon(expedition.dungeonId);
     const success = result.outcome === 'success';
-    // Besiegte Bosse gelten als aufgedeckt (Dungeonwissen, auch ohne Erkunden)
-    const defeatedBosses = result.encounters.filter((encounterResult, index) =>
-      dungeon.encounters[index].type === 'boss' && encounterResult.outcome === 'victory').length;
-    revealDefeatedBosses(this.guild, dungeon.id, defeatedBosses);
 
     const report = {
       expeditionId: expedition.id,
@@ -492,8 +474,6 @@ export class Game {
       gold: 0,
       trashGold: 0,
       supplies: expedition.supplies.slice(), // verbrauchte Vorräte
-      scouted: expedition.scouting !== null,  // war der Run durch Erkunden vorbereitet?
-      scouting: expedition.scouting,          // Vorteil: null, 'partial' oder 'full' (siehe data/heroTasks.js)
       chest: null,
       chestBonusItems: 0,   // Extra-Items durch "Glückspilz"
       chestBonusHero: null,
@@ -502,8 +482,7 @@ export class Game {
       firstAttempt: this.guild.getAttempts(dungeon.id) === 0, // der erste Versuch in diesem Dungeon? (für "Höhepunkte")
       serverFirst: false,   // als erste Gilde des Servers geschafft?
       // "Woran es lag": Top-Ursachen, Tipp und Hinweise (nur bei Niederlage oder Gefallenen, sonst null)
-      // Mechaniken noch nicht erkundeter Bosse bleiben dabei vage
-      analysis: needsDefeatAnalysis(result) ? analyzeRun(result, getHiddenMechanicNames(this.guild, dungeon.id)) : null,
+      analysis: needsDefeatAnalysis(result) ? analyzeRun(result) : null,
       expedition: expedition.toSaveData(), // zum erneuten Ansehen
     };
 
@@ -572,8 +551,7 @@ export class Game {
       return null;
     }
     const chances = estimateRunChances({
-      heroes, dungeonId: expedition.dungeonId, supplies: suggestion,
-      scouting: expedition.scouting, count: RISK_SIMULATION_COUNT,
+      heroes, dungeonId: expedition.dungeonId, supplies: suggestion, count: RISK_SIMULATION_COUNT,
     });
     if (chances.winRate <= 0) {
       return null;
@@ -886,8 +864,8 @@ export class Game {
   // ---------- Aktionen: Tagesaufgaben (siehe data/heroTasks.js) ----------
 
   // Gibt einem Helden eine Aufgabe für die Tage, an denen er nicht kämpft.
-  // dungeonId nur beim Erkunden (muss freigeschaltet sein). Gibt 'ok' oder einen Grund zurück.
-  setHeroTask(heroId, taskId, dungeonId = null) {
+  // Gibt 'ok' oder einen Grund zurück ('notFound', 'notChoosable').
+  setHeroTask(heroId, taskId) {
     const hero = this.guild.findHero(heroId);
     if (!hero) {
       return 'notFound';
@@ -895,45 +873,14 @@ export class Game {
     if (!HERO_TASKS[taskId] || !HERO_TASKS[taskId].choosable) {
       return 'notChoosable';
     }
-    if (taskId === 'scouting' && (!dungeonId || !this.isDungeonUnlocked(dungeonId))) {
-      return 'locked';
-    }
-    hero.task = { taskId: taskId, dungeonId: taskId === 'scouting' ? dungeonId : null };
+    hero.task = { taskId: taskId };
     this.emit('changed');
     return 'ok';
   }
 
-  // Ist dieser Dungeon für den nächsten Run erkundet?
-  isDungeonScouted(dungeonId) {
-    return (this.guild.scoutedDungeons[dungeonId] || 0) > 0;
-  }
-
-  // Dungeonwissen: { known, total, level } mit level 'none', 'partial' oder 'full' (siehe systems/DungeonKnowledge.js)
-  getDungeonKnowledge(dungeonId) {
-    return {
-      known: getKnownCount(this.guild, dungeonId),
-      total: getKnowledgeTotal(dungeonId),
-      level: getKnowledgeLevel(this.guild, dungeonId),
-    };
-  }
-
-  // Ist diese Begegnung (Index in dungeon.encounters) schon erkundet?
-  isEncounterKnown(dungeonId, encounterIndex) {
-    return isEncounterKnown(this.guild, dungeonId, encounterIndex);
-  }
-
-  // Schadensarten, die man schon kennt (nur aus erkundeten Begegnungen)
-  getKnownDamageTypes(dungeonId) {
-    return getKnownDamageTypes(this.guild, dungeonId);
-  }
-
-  // Vorteil eines Runs dort heute: null (nicht vorbereitet), sonst der Wissensstand 'partial' oder 'full'
-  getScoutingLevel(dungeonId) {
-    if (!this.isDungeonScouted(dungeonId)) {
-      return null;
-    }
-    const level = getKnowledgeLevel(this.guild, dungeonId);
-    return level === 'none' ? null : level;
+  // Schadensarten eines Dungeons (ohne körperlichen Schaden), z.B. für den Dungeonführer
+  getDungeonDamageTypes(dungeonId) {
+    return getDungeonDamageTypes(dungeonId);
   }
 
   // Sold, den die Gilde jeden Abend zahlt
@@ -994,11 +941,6 @@ export class Game {
       this.emit('changed');
     }
     return result;
-  }
-
-  // Zeigt die Einschätzung, woran eine Gruppe wohl scheitern würde? (Kartenraum Stufe 3)
-  hasDefeatForecast() {
-    return this.guild.hall.getEffect('defeatForecast', false);
   }
 
   // ---------- Schrittweises Freischalten (siehe data/unlocks.js) ----------

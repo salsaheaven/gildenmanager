@@ -328,12 +328,6 @@ export class GroupEditor {
       box.appendChild(createCheckLine(t('groups.checkCounters'),
         counterStatus.counters.map((counter) => createCheck(counter.covered, counter.name))));
     }
-    if (counterStatus.unknownBosses > 0) {
-      const unknown = document.createElement('div');
-      unknown.className = 'hint';
-      unknown.textContent = t('groups.unknownBosses', { count: counterStatus.unknownBosses });
-      box.appendChild(unknown);
-    }
     // Ø Level und Ø Ausrüstung im Vergleich zum Dungeon
     const heroes = this.getHeroes();
     if (heroes.length > 0) {

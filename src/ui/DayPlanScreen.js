@@ -508,37 +508,9 @@ export class DayPlanScreen {
     select.title = HERO_TASKS[hero.task.taskId].description;
     select.addEventListener('change', () => {
       Sound.click();
-      // Erkunden braucht einen Dungeon: zuerst den höchsten freigeschalteten nehmen
-      const dungeonId = select.value === 'scouting' ? this.getHighestUnlockedDungeonId() : null;
-      this.game.setHeroTask(hero.id, select.value, dungeonId);
+      this.game.setHeroTask(hero.id, select.value);
     });
     picker.appendChild(select);
-
-    if (hero.task.taskId === 'scouting') {
-      const dungeonSelect = document.createElement('select');
-      for (const dungeon of DUNGEONS) {
-        if (!this.game.isDungeonUnlocked(dungeon.id)) {
-          continue;
-        }
-        const option = document.createElement('option');
-        option.value = dungeon.id;
-        // Wissensstand, z.B. "Sonnentempel (1/2)", damit man sieht, wo es noch etwas aufzudecken gibt
-        const knowledge = this.game.getDungeonKnowledge(dungeon.id);
-        option.textContent = dungeon.name + ' (' + knowledge.known + '/' + knowledge.total + ')';
-        dungeonSelect.appendChild(option);
-      }
-      dungeonSelect.value = hero.task.dungeonId;
-      dungeonSelect.addEventListener('change', () => {
-        Sound.click();
-        this.game.setHeroTask(hero.id, 'scouting', dungeonSelect.value);
-      });
-      picker.appendChild(dungeonSelect);
-    }
     return picker;
-  }
-
-  getHighestUnlockedDungeonId() {
-    const unlocked = DUNGEONS.filter((dungeon) => this.game.isDungeonUnlocked(dungeon.id));
-    return unlocked[unlocked.length - 1].id;
   }
 }

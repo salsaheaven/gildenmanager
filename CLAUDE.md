@@ -30,7 +30,7 @@ Eine Option, die immer die beste ist, ist keine Wahl. Geprüft wird das per Simu
 - **Modular, auch um Token zu sparen:** Kleine Dateien mit einer klaren Aufgabe. Für eine Änderung nur die betroffenen Dateien lesen, nicht das ganze Projekt. Die Übersicht unten zeigt, wo was liegt.
 - Testhilfen wie ein Test-Menü oder ein Kampf-Labor sind ausdrücklich erwünscht, damit spätere Inhalte schnell prüfbar sind
 - **Balancing läuft (seit 2026-11-19).** Ziel ist eine **spürbare Progression ohne Mauern**: Jeder Dungeon ist etwas schwerer als der vorige
-  und mit Level, Ausrüstung und Vorbereitung (Tränke, Erkunden) aus dem vorigen Dungeon erreichbar. Feste Prozent-Zielwerte gelten nicht starr.
+  und mit Level, Ausrüstung und Vorbereitung (Tränke) aus dem vorigen Dungeon erreichbar. Feste Prozent-Zielwerte gelten nicht starr.
   Gemessen wird mit den Werkzeugen in `tools/` (vor allem `zielwerte.mjs` für die Kurve und `bot-durchlauf.mjs` für Tage bis zu jedem Dungeon).
   Zahlen bleiben in `src/data/`; bei jeder Balancing-Änderung vorher und nachher messen.
 - **Keine Abwärtskompatibilität während der Entwicklung:** Alte Spielstände müssen nicht weiter funktionieren. Kein Umrechnungs-Code für alte Speicherformate; stattdessen `SAVE_VERSION` in `SaveManager.js` erhöhen, dann werden alte Stände ignoriert. Beim Testen einfach „Neu“ drücken.
@@ -47,14 +47,14 @@ src/entities/  Spielobjekte: Guild, Hero, Item, LootBox, CollectionBook (Sammelb
                Workshop (Werkstatt von Schmiede, Alchemielabor bzw. Handelskontor: Arbeiter, Bestellung, Fortschritt),
                RaidPlan (Raid-Aufstellung in 4 Gruppen, Wochen-Sperre, heute ausgesetzt?)
 src/systems/   Regeln/Abläufe: LootSystem, RecruitmentSystem (Bewerber, Taverne-Gebäude, countOwnedByRarity), ExperienceSystem (EP, Aufhol-Erfahrung, Verletzungen nach einem Run),
-               DayPlan (welcher Held hat heute welche Aufgabe), HeroTaskSystem (Training, Gold verdienen, Erkunden, Sold bei endDay Held für Held, unzufrieden ohne Sold),
+               DayPlan (welcher Held hat heute welche Aufgabe), HeroTaskSystem (Training, Gold verdienen, Sold bei endDay Held für Held, unzufrieden ohne Sold),
                RivalSystem (KI-Gilden kommen voran, Neuigkeiten-Ticker, Server-First, Rangliste; Raid-Rennen an Raid-Tagen),
                BuildingSystem (Bau starten, Bautag bei endDay, Unterhalt: alles oder nichts),
                NewGear (Markierung „neue Ausrüstung“: passende Items, die in der Liste des Platzes noch nicht gesehen wurden),
                DailyTodo („Was gibt es heute zu tun?“: Einträge mit Anzahl und Ziel-Bildschirm, neu Freigeschaltetes zuerst, „Neuer Dungeon offen“),
                Unlocks (schrittweises Freischalten = Tutorial: höchstens eins pro Tag, Bedingungen prüfen, Freigeschaltetes und gesehene Hinweise merken),
                StandingGroups (stehende Gruppen: Name, fehlende Mitglieder, Ersatz derselben Position, verfügbare Vorräte),
-               DungeonKnowledge (Dungeonwissen: Erkunden deckt Boss für Boss auf; none/partial/full; bekannte Schadensarten, verdeckte Mechaniken),
+               DungeonDamageTypes (welche Schadensarten in einem Dungeon vorkommen; Erkunden/Dungeonwissen gibt es nicht mehr, alles ist bekannt),
                AutoGroup („Auto-Gruppe“: füllt leere Plätze mit freien Helden, Tank/Heiler zuerst, dann Konter für bekannte Mechaniken; getCounterStatus = Konter ✓/✗ einer Gruppe),
                RaidRules (Wochentag, Raid-Tage, Raid offen?, Aufstellung prüfen, wo es nach der Wochen-Sperre weitergeht), AutoRaid („Auto-Raid“: Helden auf 4 Gruppen verteilen),
                HeroCounters (welche Konter ein Held kann bzw. ob er ein Kraftpaket ist; für die Symbole der Heldenliste),
@@ -80,11 +80,11 @@ src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberflä
                dungeons (7 Level-Dungeons + 3 Set-Dungeons mit je 2 Bossen: Begegnungen, Stufe, Belohnung),
                scaling (Level-Obergrenze, Wachstum von Items und Gegnern pro Stufe, Rüstungs-Konstante),
                experience (EP pro Begegnung, EP-Kurve, Aufhol-Erfahrung, Dauer von Verletzungen),
-               heroTasks (Aufgaben pro Tag: Dungeon, Kuriert sich aus, Ruht sich aus, Training, Gold verdienen (≈ eigener Sold), Erkunden; Zahlen in TASK_RULES),
-               buildings (8 Gebäude à 3 Stufen inkl. Handelskontor und Taverne (mehr und seltenere Bewerber): Kosten nur Gold, Bauzeit, Unterhalt, Wirkungen inkl. Arbeiterplätze),
+               heroTasks (Aufgaben pro Tag: Dungeon, Kuriert sich aus, Ruht sich aus, Training, Gold verdienen (≈ eigener Sold); Zahlen in TASK_RULES),
+               buildings (7 Gebäude à 3 Stufen inkl. Handelskontor und Taverne (mehr und seltenere Bewerber): Kosten nur Gold, Bauzeit, Unterhalt, Wirkungen inkl. Arbeiterplätze),
                startTeam (feste Starttruppe aus 5 Klassen, Pflicht-Rüstungsarten, Standard-Gildenname),
                groupRules (5 Positionen Tank/Heiler/Nahkampf/Fernkampf/Unterstützer, Reihenfolge der Heldenliste, was eine vollständige Gruppe braucht, Namen der stehenden Gruppen),
-               riskLevels (Risiko-Einschätzung in Worten: Grenzen, Wörter, Farben; grobe Stufen bei teilweise erkundeten Dungeons),
+               riskLevels (Risiko-Einschätzung in Worten: Grenzen, Wörter, Farben; „Unbekannt“ nur ohne Helden),
                damageTypes (Schadensarten mit Farbe, Obergrenze für Resistenzen),
                defeatCauses (Tipps, Hinweise und Klassen-Tipps für „Woran es lag“),
                crafting (Verbessern: Gold-Kosten und Chancen; seit 2026-11-30 kein Material mehr),
@@ -134,7 +134,7 @@ src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute 
                WorkshopPanel = Werkstatt unter Schmiede, Alchemielabor bzw. Handelskontor: Arbeiter −/+, Lohn, Fortschrittsbalken, Bestellung (Schmiede: zufällig/Vorlage/Klasse/Meisterstück mit Qualität; Labor: Trank, Vorrat; Kontor: Einnahmen und Gewinn).
                UpgradeControls = Verbessern in der Oberfläche (Knopf mit Gold-Kosten und Chance, Funken/Riss, Leuchten und „+3“ an verbesserten Items; Inventar + Ausrüstungsliste).
                TalentPanel = die 3 Talentreihen eines Helden zum Auswählen (Heldenbildschirm + Kampf-Labor).
-               RiskBadge = Einschätzung eines Runs in Worten, je nach Dungeonwissen „Unbekannt“, „Eher leicht/schwer“ oder genau („Riskant · Gefallene: oft“).
+               RiskBadge = Einschätzung eines Runs in Worten („Riskant · Gefallene: oft“, größte Gefahr), ohne Helden „Unbekannt“.
                Gesperrtes (Tutorial) blendet applyUnlocks in main.js aus: Reiter über NavBar.setHidden, sonst CSS-Klassen locked-… am <body>.
                LanguageSetting = Sprache im Browser merken (erst Browser-Sprache), Umschalter DE/EN oben und auf dem Gründungs-Bildschirm lädt die Seite neu.
                Leisten: TopBar (Gildenname, Gold, Tag; Ton/Sprache/Neues Spiel im ⚙-Menü), NavBar (Abschnitte + Unterreiter, auf dem Handy unten). Helfer: PixelArt, Sound, Toast, format, TraitChip.

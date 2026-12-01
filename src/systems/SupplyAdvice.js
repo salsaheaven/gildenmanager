@@ -6,11 +6,11 @@
 // (Grundware und Tagesangebot). Bewertet wird mit "advice" aus data/consumables.js:
 //   value         = allgemeine Stärke
 //   helpsAgainst  = +2, wenn die Ware gegen eine der genannten Ursachen hilft
-//   Schutztränke  = zählen nur, wenn ihre Schadensart im Dungeon bekannt ist (Erkunden)
+//   Schutztränke  = zählen nur, wenn ihre Schadensart im Dungeon vorkommt
 // ============================================================
 
 import { CONSUMABLES, SUPPLY_SLOTS } from '../data/consumables.js';
-import { getKnownDamageTypes } from './DungeonKnowledge.js';
+import { getDungeonDamageTypes } from './DungeonDamageTypes.js';
 
 // Bonus, wenn eine Ware gegen eine der Ursachen hilft
 const CAUSE_MATCH_BONUS = 2;
@@ -24,7 +24,7 @@ export function isSupplyObtainable(guild, consumable) {
 function scoreSupply(consumable, knownDamageTypes, causeTypes) {
   const resistanceTypes = Object.keys(consumable.effects.resistance || {});
   if (resistanceTypes.length > 0 && !resistanceTypes.some((type) => knownDamageTypes.includes(type))) {
-    return 0; // Schutztrank gegen eine Schadensart, die hier (soweit bekannt) nicht vorkommt
+    return 0; // Schutztrank gegen eine Schadensart, die hier nicht vorkommt
   }
   let score = consumable.advice.value;
   for (const causeType of causeTypes) {
@@ -38,7 +38,7 @@ function scoreSupply(consumable, knownDamageTypes, causeTypes) {
 // Die besten Vorräte für einen Run (höchstens SUPPLY_SLOTS ids, ohne doppelte).
 // causeTypes = z.B. ['enrage'] aus einer Niederlage; leer = nur allgemeine Stärke
 export function suggestSupplies(guild, dungeonId, causeTypes = []) {
-  const knownDamageTypes = getKnownDamageTypes(guild, dungeonId);
+  const knownDamageTypes = getDungeonDamageTypes(dungeonId);
   const scored = [];
   for (const consumable of CONSUMABLES) {
     if (consumable.use !== 'run' || !isSupplyObtainable(guild, consumable)) {

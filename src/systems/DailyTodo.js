@@ -26,7 +26,6 @@ import { getDayPlan } from './DayPlan.js';
 import { getUnannouncedUnlocks } from './Unlocks.js';
 import { getUnlock } from '../data/unlocks.js';
 import { DUNGEONS } from '../data/dungeons.js';
-import { getKnownCount } from './DungeonKnowledge.js';
 
 // Ab diesem Rang ist ein Bewerber eine Meldung wert (4 = Episch, siehe rarities.js)
 const NOTABLE_CANDIDATE_RANK = 4;
@@ -119,10 +118,9 @@ function countGroupsWithMissingMembers(guild) {
 // Ungeöffnete Kisten fehlen bewusst: Sie warten einfach bis morgen.
 //   idleHeroes   = Helden, die sich nur ausruhen (ein Tag ohne Nutzen)
 //   groupMissing = losziehende Gruppen, denen jemand fehlt (ohne Ersatz)
-//   riskyRun     = ein geplanter Run ist "Aussichtslos" oder geht in einen unerkundeten Dungeon (ein Eintrag pro Run)
+//   riskyRun     = ein geplanter Run ist "Aussichtslos" (ein Eintrag pro Run)
 // riskNotes = Einschätzungen der geplanten Runs, die die Oberfläche ausgerechnet hat (die Logik simuliert hier nichts):
-//   [{ groupName, dungeonId, riskId }]; gewarnt wird bei riskId 'hopeless' (Aussichtslos) und bei 'unknown' (unerkundet,
-//   siehe shouldWarnUnscouted), andere Einschätzungen werden übergangen.
+//   [{ groupName, dungeonId, riskId }]; gewarnt wird nur bei riskId 'hopeless' (Aussichtslos).
 // Gibt eine Liste von { id, count, screenId } zurück (leer = nichts Wichtiges offen).
 export function getEndDayWarnings(guild, riskNotes = []) {
   const warnings = [];
@@ -138,22 +136,9 @@ export function getEndDayWarnings(guild, riskNotes = []) {
     warnings.push({ id: 'raidNotReady', count: 1, screenId: 'raid' });
   }
   for (const note of riskNotes) {
-    const warn = note.riskId === 'hopeless' || (note.riskId === 'unknown' && shouldWarnUnscouted(guild, note.dungeonId));
-    if (warn) {
+    if (note.riskId === 'hopeless') {
       warnings.push({ id: 'riskyRun', count: 1, screenId: 'dungeons', groupName: note.groupName, dungeonId: note.dungeonId, riskId: note.riskId });
     }
   }
   return warnings;
-}
-
-// Soll ein Run in diesen Dungeon als "unerkundet" gewarnt werden?
-// Nur, wenn nichts erkundet ist und die Gilde ihn noch nie geschafft hat.
-// Der erste Dungeon (Tutorial) zählt nicht: Die Starttruppe schafft ihn, und man soll am ersten Tag nicht gleich gewarnt werden.
-export function shouldWarnUnscouted(guild, dungeonId) {
-  const dungeon = DUNGEONS.find((entry) => entry.id === dungeonId);
-  if (!dungeon || dungeon.unlockAfter === null) {
-    return false;
-  }
-  const scouted = getKnownCount(guild, dungeonId) > 0;
-  return !scouted && guild.getClears(dungeonId) === 0;
 }

@@ -5,7 +5,7 @@
 //   'dungeon' = er ist für einen Dungeon-Run eingeplant
 //   'raid'    = heute ist Raid-Tag, der Raid zieht los, und er steht in der Raid-Aufstellung
 //   'injured' = er ist verletzt und kuriert sich aus
-//   sonst seine gewählte Aufgabe (hero.task): z.B. 'rest', 'training' oder 'scouting'
+//   sonst seine gewählte Aufgabe (hero.task): z.B. 'rest', 'training' oder 'goldJob'
 // Diese Datei rechnet nur nach, sie ändert nichts am Spielstand.
 // ============================================================
 

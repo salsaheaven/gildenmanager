@@ -80,9 +80,8 @@ function getRiskNotes(game) {
 // Text einer Zeile, z.B. "Gruppe A: Aussichtslos in Die Brutnester"
 function getWarningText(warning) {
   if (warning.id === 'riskyRun') {
-    const key = warning.riskId === 'unknown' ? 'endDayCheck.riskUnknown' : 'endDayCheck.riskHopeless';
     const risk = RISK_LEVELS.find((level) => level.id === 'hopeless').name;
-    return t(key, { group: warning.groupName, risk, dungeon: getDungeon(warning.dungeonId).name });
+    return t('endDayCheck.riskHopeless', { group: warning.groupName, risk, dungeon: getDungeon(warning.dungeonId).name });
   }
   return t('endDayCheck.' + warning.id, { count: warning.count });
 }

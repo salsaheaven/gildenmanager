@@ -24,7 +24,6 @@ export class Expedition {
     this.seed = seed;
     this.supplies = supplies;
     this.standingGroupId = null; // gehört der Run zu einer stehenden Gruppe? (id, sonst null für einen einmaligen Run)
-    this.scouting = null;      // durch Erkunden vorbereitet? null, 'partial' oder 'full' (wird beim Auskämpfen festgelegt, siehe Game.finishExpedition)
     this.heroSnapshots = null; // Abbild der Helden beim Auskämpfen (null = noch nicht ausgekämpft)
     this.result = null;        // berechnetes Ergebnis (wird nicht gespeichert, sondern neu berechnet)
   }
@@ -52,7 +51,6 @@ export class Expedition {
         seed: this.seed,
         recordLog: true,
         supplies: this.supplies,
-        scouting: this.scouting,
       });
     }
     return this.result;
@@ -65,7 +63,6 @@ export class Expedition {
       heroIds: this.heroIds,
       seed: this.seed,
       supplies: this.supplies,
-      scouting: this.scouting,
       standingGroupId: this.standingGroupId,
       heroSnapshots: this.heroSnapshots,
     };
@@ -78,7 +75,6 @@ export class Expedition {
     // Ein alter, noch laufender Run steht jetzt einfach in der Planung und wird am Tagesende
     // neu ausgekämpft (resolve). Alte Berichte behalten ihr Abbild, damit man sie weiter ansehen kann.
     expedition.heroSnapshots = data.heroSnapshots || null;
-    expedition.scouting = data.scouting;
     expedition.standingGroupId = data.standingGroupId;
     return expedition;
   }

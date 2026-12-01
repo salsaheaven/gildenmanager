@@ -293,6 +293,13 @@ Spieltest: „Entferne die Kampfanweisungen und das Zurückziehen nach einem ode
 - **Neues Gebäude „Taverne“** (8. Gebäude der Gildenhalle): Stufe 1/2/3 bringt +1/+2/+3 Bewerber und macht seltene, epische und legendäre Bewerber 1,5-/2-/3-mal so häufig (die häufigste Seltenheit bleibt gleich; Stufe 3 ≈ 57 % ungewöhnlich, 34 % selten, 7,5 % episch, 1 % legendär). Kosten 200/480/950 Gold, Unterhalt 3/6/10. **Nachteil:** Seltene Helden kosten mehr Anheuern und Sold, und der Unterhalt läuft jeden Tag. Wirkt ab dem nächsten Morgen bzw. beim Neu-Rufen; ohne bezahlten Unterhalt nicht. Die Taverne zeigt oben, was das Gebäude bringt, bzw. den Hinweis zum Ausbauen.
 - **Noch nicht gemessen:** Die Bots wählen „Gold verdienen“ und die Taverne bisher nicht. Wenn die Wirtschaft zu leicht wird, an `goldJobShareOfWage` und den Taverne-Kosten drehen.
 
+## Kein Erkunden mehr (entschieden 2026-12-01)
+Spieltest: „Und die komplette Mechanik mit Dungeon erforschen und den Boni auch raus.“
+- **Gestrichen:** die Tagesaufgabe „Erkunden“, das Dungeonwissen (Bosse Stück für Stück aufdecken, „???“ im Dungeonführer, grobe Einschätzung „Eher leicht/schwer“, „Etwas Unbekanntes“ in „Woran es lag“), der Kampfvorteil durch Erkunden (+5 % Schaden, −5 % erlittener Schaden) und das Gebäude **Kartenraum** (Erkundung hält länger, Vorhersage der größten Gefahr).
+- **Jetzt:** Jeder Dungeon ist von Anfang an ganz bekannt: Bosse mit Leben, Fähigkeiten und Tipps, Schadensarten, genaue Einschätzung mit der größten Gefahr (früher erst mit Kartenraum Stufe 3). Die Auto-Gruppe sucht immer Konter für alle Mechaniken.
+- **Balancing:** unverändert gemessen, die Bots haben nie erkundet. Wer vorher erkundet hat, verliert nur den kleinen Vorteil von 5 %; Vorbereitung läuft jetzt über Tränke, Ausrüstung und die Wahl der Klassen.
+- Ältere Einträge zu Erkunden und Dungeonwissen weiter oben gelten nicht mehr.
+
 ## Aussehen „Gildenbuch“ (entschieden 2026-12-01)
 Spieltest: „Vielleicht müssen wir ein komplett neues Design entwickeln.“ Drei Richtungen als Handy-Entwürfe (A Raid-Rahmen dunkel, B Gildenbuch, C Freundlich hell); gewählt wurde **B · Gildenbuch**.
 - **Look:** dunkles Leder als Hintergrund, Karten aus Pergament mit doppeltem Rahmen, Messing-Gold, wachsrote Hauptknöpfe (z.B. „Tag beenden“), runde Knöpfe. Leisten oben und unten in dunklem Leder mit Messing-Linie, aktiver Reiter unterstrichen.

@@ -5,7 +5,7 @@
 // Texte und Anzahl stehen in data/defeatCauses.js.
 // ============================================================
 
-import { DEFEAT_ANALYSIS, CAUSE_TIPS, CAUSE_NOTES, UNKNOWN_CAUSE } from '../../data/defeatCauses.js';
+import { DEFEAT_ANALYSIS, CAUSE_TIPS, CAUSE_NOTES } from '../../data/defeatCauses.js';
 import { getClassTip } from '../ClassTips.js';
 
 // Lohnt sich die Auswertung? Bei einer Niederlage und bei einem Sieg mit Gefallenen.
@@ -14,12 +14,10 @@ export function needsDefeatAnalysis(runResult) {
 }
 
 // runResult = Ergebnis von simulateRun.
-// hiddenMechanicNames = Mechaniken noch nicht erkundeter Bosse (siehe systems/DungeonKnowledge.js):
-//   Sie erscheinen nur als "Etwas Unbekanntes" mit vagem Tipp (Texte in UNKNOWN_CAUSE).
 // Gibt zurück: { causes: [{ name, type, share }], tip, classTip, notes: [Text] }
 //   classTip = welche Klassen gegen die größte Ursache helfen würden (siehe systems/ClassTips.js), oder null
 //   share = Anteil am gesamten Schaden an den Helden (0 bis 1)
-export function analyzeRun(runResult, hiddenMechanicNames = []) {
+export function analyzeRun(runResult) {
   const bySource = {};
   const missedInterrupts = {};
   const outOfMana = [];
@@ -29,19 +27,14 @@ export function analyzeRun(runResult, hiddenMechanicNames = []) {
     if (!causes) {
       continue;
     }
-    for (const original of causes.damageBySource) {
-      // Unerkundete Mechaniken werden zu einer gemeinsamen, vagen Ursache zusammengefasst
-      const hidden = original.type === 'mechanic' && hiddenMechanicNames.includes(original.name);
-      const source = hidden ? { ...original, key: 'unknown', name: UNKNOWN_CAUSE.name, hint: UNKNOWN_CAUSE.tip } : original;
+    for (const source of causes.damageBySource) {
       if (!bySource[source.key]) {
         bySource[source.key] = { ...source, damage: 0 };
       }
       bySource[source.key].damage += source.damage;
     }
     for (const name in causes.missedInterrupts) {
-      // Unerkundete Zauber ohne Namen ("Ein unbekannter Zauber …")
-      const key = hiddenMechanicNames.includes(name) ? UNKNOWN_CAUSE.name : name;
-      missedInterrupts[key] = (missedInterrupts[key] || 0) + causes.missedInterrupts[name];
+      missedInterrupts[name] = (missedInterrupts[name] || 0) + causes.missedInterrupts[name];
     }
     for (const name of causes.outOfMana) {
       if (!outOfMana.includes(name)) {
@@ -49,9 +42,6 @@ export function analyzeRun(runResult, hiddenMechanicNames = []) {
       }
     }
     for (const entry of causes.uncountered || []) {
-      if (hiddenMechanicNames.includes(entry.name)) {
-        continue;
-      }
       if (!uncountered[entry.name]) {
         uncountered[entry.name] = { count: 0, mechanicType: entry.mechanicType };
       }
@@ -75,14 +65,12 @@ export function analyzeRun(runResult, hiddenMechanicNames = []) {
   let classTip = null;
   if (top.length > 0) {
     tip = top[0].hint || CAUSE_TIPS[top[0].type] || null;
-    // Unerkundete Mechaniken verraten nichts
-    classTip = top[0].key === 'unknown' ? null : getClassTip(top[0]);
+    classTip = getClassTip(top[0]);
   }
 
   const notes = [];
   for (const name in missedInterrupts) {
-    const text = name === UNKNOWN_CAUSE.name ? UNKNOWN_CAUSE.missedInterrupt : CAUSE_NOTES.missedInterrupt;
-    notes.push(fillIn(text, { name: name, count: missedInterrupts[name] }));
+    notes.push(fillIn(CAUSE_NOTES.missedInterrupt, { name: name, count: missedInterrupts[name] }));
   }
   for (const name of outOfMana) {
     notes.push(fillIn(CAUSE_NOTES.outOfMana, { name: name }));

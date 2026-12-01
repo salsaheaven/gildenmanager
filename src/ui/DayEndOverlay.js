@@ -624,9 +624,6 @@ export class DayEndOverlay {
     if (report.supplies && report.supplies.length > 0) {
       container.appendChild(createTraitBonusLine(t('dayEnd.suppliesUsed', { list: describeSupplies(report.supplies) })));
     }
-    if (report.scouted) {
-      container.appendChild(createTraitBonusLine(report.scouting === 'full' ? t('dayEnd.scoutedFull') : t('dayEnd.scoutedPartial')));
-    }
 
     if (report.chest) {
       container.appendChild(this.createChestLine(report.chest));
@@ -744,11 +741,6 @@ function describeTaskResult(task) {
   }
   if (task.taskId === 'goldJob') {
     return t('dayEnd.goldJob', { name: task.name, gold: task.gold });
-  }
-  if (task.taskId === 'scouting' && task.scoutedDungeonId) {
-    const found = task.revealedBossId ? t('dayEnd.revealed', { name: getBoss(task.revealedBossId).name }) : t('dayEnd.allKnown');
-    // Hinweis, wenn der Held ab morgen woanders erkundet oder trainiert (siehe HeroTaskSystem.js)
-    return t('dayEnd.scouting', { name: task.name, dungeon: getDungeon(task.scoutedDungeonId).name, found }) + (task.note ? ' ' + task.note : '');
   }
   return null;
 }

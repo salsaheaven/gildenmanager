@@ -56,12 +56,7 @@ export const FALL_LEVELS_EN = {
   rarely: { name: 'rarely' },
 };
 
-export const UNKNOWN_RISK_EN = { name: 'Unknown', hint: 'scout first' };
-
-export const PARTIAL_RISK_LEVELS_EN = {
-  easy: { name: 'Rather easy' },
-  hard: { name: 'Rather hard' },
-};
+export const UNKNOWN_RISK_EN = { name: 'Unknown', hint: 'pick heroes first' };
 
 export const RIVAL_GUILDS_EN = {
   ironFists: { name: 'The Iron Fists', personality: 'Daredevils: try their luck almost every day, but often fail' },

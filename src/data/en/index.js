@@ -8,7 +8,7 @@ import { RARITIES } from '../rarities.js';
 import { TRAITS } from '../traits.js';
 import { DAMAGE_TYPES } from '../damageTypes.js';
 import { POSITIONS, GROUP_NAMES } from '../groupRules.js';
-import { RISK_LEVELS, FALL_LEVELS, UNKNOWN_RISK, PARTIAL_RISK_LEVELS } from '../riskLevels.js';
+import { RISK_LEVELS, FALL_LEVELS, UNKNOWN_RISK } from '../riskLevels.js';
 import { RIVAL_GUILDS } from '../rivalGuilds.js';
 import { RANKS } from '../endEvaluation.js';
 import { START_TEAM_RULES } from '../startTeam.js';
@@ -21,7 +21,7 @@ import { UNLOCKS } from '../unlocks.js';
 import { COUNTERS } from '../counters.js';
 import { COLLECTION_PAGES } from '../collectionBook.js';
 import { RAIDS } from '../raids.js';
-import { CAUSE_TIPS, UNKNOWN_CAUSE, CAUSE_NOTES, CLASS_TIPS } from '../defeatCauses.js';
+import { CAUSE_TIPS, CAUSE_NOTES, CLASS_TIPS } from '../defeatCauses.js';
 import { SETS, ROLE_BONUSES } from '../sets.js';
 import { DUNGEONS } from '../dungeons.js';
 import { HERO_CLASSES } from '../heroClasses.js';
@@ -48,7 +48,6 @@ export const DATA_TRANSLATIONS_EN = [
   { name: 'RISK_LEVELS', target: RISK_LEVELS, texts: BASICS.RISK_LEVELS_EN },
   { name: 'FALL_LEVELS', target: FALL_LEVELS, texts: BASICS.FALL_LEVELS_EN },
   { name: 'UNKNOWN_RISK', target: UNKNOWN_RISK, texts: BASICS.UNKNOWN_RISK_EN },
-  { name: 'PARTIAL_RISK_LEVELS', target: PARTIAL_RISK_LEVELS, texts: BASICS.PARTIAL_RISK_LEVELS_EN },
   { name: 'RIVAL_GUILDS', target: RIVAL_GUILDS, texts: BASICS.RIVAL_GUILDS_EN },
   { name: 'RANKS', target: RANKS, texts: BASICS.RANKS_EN },
   { name: 'START_TEAM_RULES', target: START_TEAM_RULES, texts: BASICS.START_TEAM_RULES_EN },
@@ -69,7 +68,6 @@ export const DATA_TRANSLATIONS_EN = [
   { name: 'CAUSE_NOTES', target: CAUSE_NOTES, texts: WORLD.CAUSE_NOTES_EN },
   { name: 'CAUSE_TIPS', target: CAUSE_TIPS, texts: WORLD.CAUSE_TIPS_EN },
   { name: 'CLASS_TIPS', target: CLASS_TIPS, texts: WORLD.CLASS_TIPS_EN },
-  { name: 'UNKNOWN_CAUSE', target: UNKNOWN_CAUSE, texts: WORLD.UNKNOWN_CAUSE_EN },
   { name: 'SETS', target: SETS, texts: WORLD.SETS_EN },
   { name: 'ROLE_BONUSES', target: ROLE_BONUSES, texts: WORLD.ROLE_BONUSES_EN },
   { name: 'DUNGEONS', target: DUNGEONS, texts: WORLD.DUNGEONS_EN },

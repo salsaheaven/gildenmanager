@@ -59,8 +59,8 @@ describe('Gestrichene Aufgaben (2026-11-29)', () => {
   });
 });
 
-describe('Erkunden mit mehreren Gruppen', () => {
-  it('eine Erkundung gilt für alle Gruppen eines Tages im selben Dungeon, danach ist sie verbraucht', () => {
+describe('Mehrere Gruppen', () => {
+  it('zwei Gruppen können am selben Tag in denselben Dungeon', () => {
     const game = new Game(26);
     game.guild.gold = 100000;
     while (game.guild.heroes.length < 8) {
@@ -70,14 +70,11 @@ describe('Erkunden mit mehreren Gruppen', () => {
       game.hireHero(game.guild.candidates[0].id);
     }
     const ids = game.guild.heroes.map((hero) => hero.id);
-    game.guild.scoutedDungeons.bearCave = 1;
-    game.guild.dungeonKnowledge.bearCave = 1; // Vorteil gibt es nur mit Wissen
     expect(game.startExpedition('bearCave', ids.slice(0, 4))).toBe('ok');
     expect(game.startExpedition('bearCave', ids.slice(4, 8))).toBe('ok');
     const reports = game.endDay();
     expect(reports).toHaveLength(2);
-    expect(reports.every((report) => report.scouted)).toBe(true);
-    expect(game.isDungeonScouted('bearCave')).toBe(false);
+    expect(reports.every((report) => report.dungeonId === 'bearCave')).toBe(true);
   });
 });
 

@@ -17,8 +17,6 @@
 //     brewTier            = welche Tränke die Alchemisten brauen können (Alchemielabor, siehe data/workshops.js)
 //     trainingXpBonus     = mehr EP beim Training (Trainingshalle, 0.25 = +25 %)
 //     trainingCostFactor  = Anteil der Trainingskosten (0.8 = 20 % billiger)
-//     scoutingRunDays     = für wie viele Kampftage eine Erkundung hält (Kartenraum; ohne Kartenraum 1)
-//     defeatForecast      = der Dungeon-Bildschirm zeigt vorab, woran die Gruppe wohl scheitern würde (Kartenraum)
 //     extraCandidates     = so viele Bewerber mehr in der Taverne (Taverne, siehe candidateCount in data/balancing.js)
 //     candidateRarityFactor = die Chancen auf seltene, epische und legendäre Bewerber mal diesen Faktor
 //                           (Taverne; die häufigste Seltenheit bleibt gleich, siehe recruitChance in data/heroRarities.js)
@@ -76,15 +74,7 @@ export const BUILDINGS = {
       { cost: { gold: 990 }, buildDays: 4, upkeep: 12, effects: { trainingXpBonus: 0.75, trainingCostFactor: 0.4 }, text: 'Training +75 % EP, 60 % billiger' },
     ],
   },
-  mapRoom: {
-    name: 'Kartenraum',
-    description: 'Karten und Berichte machen Erkundungen wertvoller',
-    levels: [
-      { cost: { gold: 170 }, buildDays: 1, upkeep: 3, effects: { scoutingRunDays: 2 }, text: 'Eine Erkundung hält 2 Kampftage' },
-      { cost: { gold: 460 }, buildDays: 2, upkeep: 6, effects: { scoutingRunDays: 3 }, text: 'Eine Erkundung hält 3 Kampftage' },
-      { cost: { gold: 940 }, buildDays: 3, upkeep: 10, effects: { scoutingRunDays: 3, defeatForecast: true }, text: 'Zeigt vorab, woran die Gruppe wohl scheitern würde' },
-    ],
-  },
+
   // Mehr und bessere Bewerber (entschieden 2026-12-01). Seltene Helden kosten aber auch mehr Anheuern und Sold.
   // Faktor 3 auf Stufe 3: etwa 57 % ungewöhnlich, 34 % selten, 7,5 % episch, 1 % legendär (statt 80/16/3,5/0,5).
   tavern: {
@@ -110,7 +100,7 @@ export const BUILDINGS = {
 };
 
 // Reihenfolge der Gebäude in der Anzeige
-export const BUILDING_ORDER = ['barracks', 'tavern', 'infirmary', 'forge', 'alchemyLab', 'tradingPost', 'trainingHall', 'mapRoom'];
+export const BUILDING_ORDER = ['barracks', 'tavern', 'infirmary', 'forge', 'alchemyLab', 'tradingPost', 'trainingHall'];
 
 export function getBuilding(buildingId) {
   const building = BUILDINGS[buildingId];

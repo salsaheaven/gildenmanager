@@ -10,7 +10,6 @@ export const HERO_TASKS_EN = {
   rest: { name: 'Resting', description: 'Has no task today' },
   training: { name: 'Training', description: 'Gains experience without risk; the trainer costs gold' },
   goldJob: { name: 'Earn gold', description: 'Takes odd jobs in town and earns about their own wage' },
-  scouting: { name: 'Scout', description: 'Scouts a dungeon: reveals the next boss and prepares the next runs there' },
 };
 
 export const BUILDINGS_EN = {
@@ -27,8 +26,6 @@ export const BUILDINGS_EN = {
     levels: { 0: { text: '+1 applicant, rare applicants 1.5 times as often' }, 1: { text: '+2 applicants, rare applicants twice as often' }, 2: { text: '+3 applicants, rare applicants 3 times as often' } } },
   tradingPost: { name: 'Trading post', description: 'Traders do business every day and bring in gold',
     levels: { 0: { text: 'Up to 2 traders' }, 1: { text: 'Up to 4 traders, better deals' }, 2: { text: 'Up to 6 traders, the best deals' } } },
-  mapRoom: { name: 'Map room', description: 'Maps and reports make scouting more valuable',
-    levels: { 0: { text: 'Scouting lasts 2 fighting days' }, 1: { text: 'Scouting lasts 3 fighting days' }, 2: { text: 'Shows in advance what the group would probably fail at' } } },
 };
 
 export const CONSUMABLES_EN = {
@@ -101,9 +98,9 @@ export const CAUSE_NOTES_EN = {
 
 export const CAUSE_TIPS_EN = {
   mechanic: 'This mechanic can be countered: check the dungeon guide for which class or resistance helps.',
-  attack: 'The tank can\'t take enough: better armor, a second healer or the stance "Bulwark" help.',
-  minion: 'The minions deal too much damage: area damage clears them faster, "All on me" keeps them on the tank.',
-  enrage: 'The fight takes too long and the boss enrages: bring more damage, e.g. the stance "Overload" or another damage dealer.',
+  attack: 'The tank can\'t take enough: better armor, a second healer or a tougher tank help.',
+  minion: 'The minions deal too much damage: area damage clears them faster, a strong tank keeps them on itself.',
+  enrage: 'The fight takes too long and the boss enrages: bring more damage, e.g. better weapons or another damage dealer.',
 };
 
 export const CLASS_TIPS_EN = {
@@ -114,12 +111,6 @@ export const CLASS_TIPS_EN = {
   frontWave: { text: 'ranged fighters instead of melee' },
   groupCast: { text: 'group healing and protection' },
   groupStrike: { text: 'group healing and protection' },
-};
-
-export const UNKNOWN_CAUSE_EN = {
-  name: 'Something unknown',
-  tip: 'Something took your group by surprise. Scouting helps.',
-  missedInterrupt: 'An unknown spell was not interrupted {count}×.',
 };
 
 export const SETS_EN = {

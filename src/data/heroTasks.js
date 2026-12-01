@@ -10,6 +10,7 @@
 //
 // Gestrichen 2026-11-29: "Aufträge erledigen" und "Rohstoffe sammeln" (laut Messung wirkungslos, siehe KONZEPT.md).
 // Neu 2026-12-01: "Gold verdienen" bringt etwa den eigenen Sold (ein Held, der nicht kämpft, kostet dann nichts).
+// Gestrichen 2026-12-01: "Erkunden" (Dungeonwissen und Kampfvorteil gibt es nicht mehr, alles ist von Anfang an bekannt).
 //
 // Gewählte Aufgaben bleiben stehen, bis man sie ändert (wer heute trainiert, trainiert morgen weiter).
 // Erledigt werden sie bei "Tag beenden" (systems/HeroTaskSystem.js).
@@ -52,12 +53,6 @@ export const HERO_TASKS = {
     color: '#ffb000',
     choosable: true,
   },
-  scouting: {
-    name: 'Erkunden',
-    description: 'Erkundet einen Dungeon: deckt den nächsten Boss auf und bereitet die nächsten Runs dort vor',
-    color: '#c77dff',
-    choosable: true,
-  },
 };
 
 // Zahlen für die Aufgaben (grob gesetzt, gebalanced wird am Ende)
@@ -70,14 +65,4 @@ export const TASK_RULES = {
   // Gold verdienen: bringt diesen Anteil des eigenen Solds (1 = genau der Sold, siehe dailyWage in heroRarities.js).
   // Seltene Helden verdienen also mehr, kosten aber auch mehr Sold.
   goldJobShareOfWage: 1,
-
-  // Erkunden: Jede Erkundung deckt einen weiteren Teil des Dungeons auf (einen Boss samt den Gegnern davor,
-  // siehe systems/DungeonKnowledge.js) und bereitet den nächsten Kampftag dort vor
-  // (gilt für alle Gruppen dieses Tages, danach ist die Erkundung verbraucht).
-  // Der Kampfvorteil wächst mit dem Wissen: teilweise erkundet (partial) oder vollständig (full).
-  // Wirkungen wie bei den Vorräten: damageDone = Schaden (+0.05 = +5 %), damageTaken = erlittener Schaden (−0.05 = −5 %)
-  scoutingBonus: {
-    partial: { damageDone: 0.05 },
-    full: { damageDone: 0.05, damageTaken: -0.05 },
-  },
 };
