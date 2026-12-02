@@ -6711,3 +6711,103 @@ body.locked-talents .talent-lock-hint {
 .detail-unhappy.motivated {
   color: var(--good);
 }
+
+/* ---------- Gildenarchiv (ResearchScreen) ---------- */
+
+.research-current {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.research-branches {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.research-tier {
+  margin-top: 10px;
+}
+
+.research-tier-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+/* Zwei Projekte nebeneinander (auf dem Handy untereinander, siehe unten) */
+.research-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.research-project {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-light);
+}
+
+.research-project.chosen {
+  border: 2px solid var(--good);
+  background: color-mix(in srgb, var(--good) 12%, var(--parchment));
+}
+
+.research-project.running {
+  border: 2px dashed var(--gold);
+}
+
+.research-project.locked {
+  opacity: 0.6;
+}
+
+.research-project-name {
+  font-family: var(--font-title);
+  font-size: 16px;
+}
+
+.research-project-text {
+  font-size: 14px;
+}
+
+.research-project-action {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.research-project.chosen .research-project-action {
+  color: var(--good);
+}
+
+.research-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* Meisterschaft: über die ganze Breite, golden umrandet */
+.research-mastery {
+  margin-top: 12px;
+}
+
+.research-mastery-box {
+  border: 2px solid var(--gold);
+}
+
+@media (max-width: 700px) {
+  .research-options {
+    grid-template-columns: 1fr;
+  }
+}

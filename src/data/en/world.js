@@ -50,6 +50,22 @@ export const UNLOCKS_EN = {
   collection: { name: 'Collection', text: 'Every boss item goes into the collection. A full page gives a title, and from then on that dungeon\'s boss items drop at least in purple.' },
   raid: { name: 'Raid', text: 'The Ash Halls are open! On days 6 and 7 of every week your raid (10 to 20 heroes) sets out; there are no dungeons on those days. Put together the lineup in the Raid tab.' },
   guildHall: { name: 'Guild hall', text: 'Expand the guild hall: barracks, infirmary, forge and more. In the forge and alchemy lab, hired workers work for you every day.' },
+  research: { name: 'Guild archive', text: 'In the guild archive you research permanent advantages for gold: art of war, raid tactics and crafting. On every tier you pick one of two projects; at the end endless masteries await.' },
+};
+
+export const RESEARCH_BRANCHES_EN = {
+  combat: { name: 'Art of war', description: 'Experience, recovery and striking power in dungeons',
+    tiers: { 0: { 0: { name: 'Field surgeon\'s manual', text: 'Injuries last 1 day shorter' }, 1: { name: 'Battle chronicles', text: '+15 % XP from dungeons and raids' } },
+      1: { 0: { name: 'Assault drill', text: '+5 % damage in dungeons' }, 1: { name: 'Shield wall drill', text: '−5 % damage taken in dungeons' } } },
+    mastery: { name: 'Weapon mastery', text: '+1 % damage in dungeons per level' } },
+  raid: { name: 'Raid tactics', description: 'Endurance, loot and protection in raids',
+    tiers: { 0: { 0: { name: 'Stubborn resolve', text: 'Raid determination is 50 % stronger' }, 1: { name: 'Loot glory', text: 'Motivated heroes deal +5 % more damage' } },
+      1: { 0: { name: 'Veil lore', text: 'The Veil of Night is 25 % weaker' }, 1: { name: 'Raid formation', text: '−5 % damage taken in raids' } } },
+    mastery: { name: 'Raid mastery', text: '+1 % damage in raids per level' } },
+  craft: { name: 'Crafting', description: 'Workshops, merchant and upgrading',
+    tiers: { 0: { 0: { name: 'Workshop order', text: 'Workers in forge and lab achieve 25 % more' }, 1: { name: 'Merchant network', text: 'Goods at the merchant 20 % cheaper' } },
+      1: { 0: { name: 'Fine smithing', text: '+5 % chance when upgrading from +6' }, 1: { name: 'Thrifty smithing', text: 'Upgrading costs 20 % less gold' } } },
+    mastery: { name: 'Master workshop', text: 'Workers achieve 5 % more per level' } },
 };
 
 export const COUNTERS_EN = {

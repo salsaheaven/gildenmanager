@@ -45,6 +45,7 @@ export const TEXTS_DE = {
     guildSection: 'Gilde',
     hall: 'Gildenhalle',
     shop: 'Händler',
+    research: 'Archiv',
   },
 
   // Startbildschirm "Gründe deine Gilde"
@@ -85,6 +86,26 @@ export const TEXTS_DE = {
     equipAllDone: ({ count }) => count === 1 ? '1 Upgrade angelegt' : count + ' Upgrades angelegt',
     equipAllNothing: 'Nichts Besseres im Inventar',
     nextBar: ({ count, text }) => 'Noch ' + count + ' offen · Weiter: ' + text + ' ›',
+  },
+
+  // Gildenarchiv (ResearchScreen)
+  research: {
+    title: 'Gildenarchiv',
+    intro: 'Forschung kostet Gold und dauert ein paar Tage, wirkt dann aber für immer. Auf jeder Stufe wählst du eins von zwei Projekten. Es läuft immer nur eine Forschung gleichzeitig.',
+    idle: 'Gerade wird nichts erforscht.',
+    running: ({ name, days }) => 'Forschung: ' + name + ' · noch ' + days + (days === 1 ? ' Tag' : ' Tage'),
+    tier: ({ number }) => 'Stufe ' + number,
+    done: '✓ Erforscht',
+    inProgress: 'Wird erforscht …',
+    needsTier: 'Braucht ein Projekt der Stufe davor',
+    start: ({ cost, days }) => cost + ' · ' + days + (days === 1 ? ' Tag' : ' Tage'),
+    switchTo: ({ cost, days }) => 'Umforschen: ' + cost + ' · ' + days + (days === 1 ? ' Tag' : ' Tage'),
+    busy: 'Es läuft schon eine Forschung',
+    started: ({ name, days }) => name + ' wird erforscht (' + days + (days === 1 ? ' Tag' : ' Tage') + ')',
+    masteryTitle: ({ name, level }) => name + ' · Stufe ' + level,
+    masteryLevel: ({ name, level }) => name + ' Stufe ' + level,
+    finishedProject: ({ name }) => 'Erforscht: ' + name,
+    finishedMastery: ({ name, level }) => 'Erforscht: ' + name + ' Stufe ' + level,
   },
 
   // Beuteverteilung im Raid (LootCouncilOverlay)

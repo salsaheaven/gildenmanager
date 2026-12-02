@@ -42,7 +42,8 @@ src/core/      Grundgerüst: Game (hält alles zusammen, alle Aktionen, Tageszä
                DataLanguage (schreibt beim Start die englischen Namen/Texte aus src/data/en/ in die Daten, nur bei Englisch)
 src/entities/  Spielobjekte: Guild, Hero, Item, LootBox, CollectionBook (Sammelbuch: beste gefundene Seltenheit je Boss-Item, Titel, volle Seite = Boss-Items mindestens Lila),
                RivalGuild (eine KI-Gilde: welche Dungeons an welchem Tag),
-               GuildHall (Gildenhalle: Stufe jedes Gebäudes, laufende Baustelle, Unterhalt bezahlt?; getEffect liefert die Wirkung), Expedition (für heute geplanter Dungeon-Run, wird bei endDay ausgekämpft),
+               GuildHall (Gildenhalle: Stufe jedes Gebäudes, laufende Baustelle, Unterhalt bezahlt?; getEffect liefert die Wirkung),
+               Research (Gildenarchiv: erforschte Projekte pro Zweig und Stufe, Meisterschafts-Stufen, laufende Forschung), Expedition (für heute geplanter Dungeon-Run, wird bei endDay ausgekämpft),
                StandingGroup (stehende Gruppe: Name, Dungeon, feste Mitglieder, Vorräte; wird jeden Morgen eingeplant),
                Workshop (Werkstatt von Schmiede, Alchemielabor bzw. Handelskontor: Arbeiter, Bestellung, Fortschritt),
                RaidPlan (Raid-Aufstellung in 4 Gruppen, Wochen-Sperre, heute ausgesetzt?)
@@ -50,6 +51,7 @@ src/systems/   Regeln/Abläufe: LootSystem, RecruitmentSystem (Bewerber, Taverne
                DayPlan (welcher Held hat heute welche Aufgabe), HeroTaskSystem (Training, Gold verdienen, Sold bei endDay Held für Held, unzufrieden ohne Sold),
                RivalSystem (KI-Gilden kommen voran, Neuigkeiten-Ticker, Server-First, Rangliste; Raid-Rennen an Raid-Tagen),
                BuildingSystem (Bau starten, Bautag bei endDay, Unterhalt: alles oder nichts),
+               ResearchSystem (Forschung starten, Forschungstag bei endDay, getResearchEffect = Summe der Wirkungen; wirkt auf Kampf, EP, Verletzungen, Werkstätten, Händlerpreise, Verbessern, Raid),
                NewGear (Markierung „neue Ausrüstung“: passende Items, die in der Liste des Platzes noch nicht gesehen wurden),
                DailyTodo („Was gibt es heute zu tun?“: Einträge mit Anzahl und Ziel-Bildschirm, neu Freigeschaltetes zuerst, „Neuer Dungeon offen“),
                Unlocks (schrittweises Freischalten = Tutorial: höchstens eins pro Tag, Bedingungen prüfen, Freigeschaltetes und gesehene Hinweise merken),
@@ -82,6 +84,7 @@ src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberflä
                scaling (Level-Obergrenze, Wachstum von Items und Gegnern pro Stufe, Rüstungs-Konstante),
                experience (EP pro Begegnung, EP-Kurve, Aufhol-Erfahrung, Dauer von Verletzungen),
                heroTasks (Aufgaben pro Tag: Dungeon, Kuriert sich aus, Ruht sich aus, Training, Gold verdienen (≈ eigener Sold); Zahlen in TASK_RULES),
+               research (Gildenarchiv: 3 Zweige à 2 Stufen mit je 2 Projekten, endlose Meisterschaft mit steigenden Kosten),
                buildings (7 Gebäude à 3 Stufen inkl. Handelskontor und Taverne (mehr und seltenere Bewerber): Kosten nur Gold, Bauzeit, Unterhalt, Wirkungen inkl. Arbeiterplätze),
                startTeam (feste Starttruppe aus 5 Klassen, Pflicht-Rüstungsarten, Standard-Gildenname),
                groupRules (5 Positionen Tank/Heiler/Nahkampf/Fernkampf/Unterstützer, Reihenfolge der Heldenliste, was eine vollständige Gruppe braucht, Namen der stehenden Gruppen),
@@ -99,7 +102,7 @@ src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberflä
                unlocks (Tutorial: welche Teile des Spiels wann freigeschaltet werden, mit Erklärungstext),
                sets (15 Klassen-Sets à 3 Teile, Boni bei 2 und 3 Teilen, 3er-Boni mit Encounter-Bonus je Rolle gegen Raid-Mechaniken, Set-Teile als Boss-Beute der 3 Set-Dungeons),
                collectionBook (Sammelbuch-Seiten pro Dungeon mit Titel und Mindest-Seltenheit der Boss-Items bei voller Seite; die Items kommen aus `bossLoot` in lootBoxes)
-src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute · Helden · Dungeons (Gruppen · Raid · Berichte) · Beute · Gilde mit Unterreitern (Liste SECTIONS in main.js).
+src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute · Helden · Dungeons (Gruppen · Raid · Berichte) · Beute · Gilde (Gildenhalle · Archiv · Händler) mit Unterreitern (Liste SECTIONS in main.js).
                Bildschirme: DayPlanScreen (Tagesplan, Startseite, oben TodoBox = „Was gibt es heute zu tun?“), LootBoxScreen (Kisten öffnen, danach Verkaufen direkt im Ergebnis), ShopScreen (Händler + Vorratskammer),
                HeroScreen (+ RoleOverview = Kacheln nach Rolle (Tank, Schaden, Unterstützer, Heiler), darin Nahkampf/Fernkampf, mit Konter-Symbolen bzw. ⚡ Kraftpaket und Gruppen-Zähler; HeroDetailPanel = Plätze direkt unter dem Porträt, darunter Talente, Rest aufklappbar, Blättern ‹ ›; EquipPanel = Ausrüstungsliste für den angetippten Platz,
                auf dem Handy als Fenster von unten, nach Item-Level sortiert, Vergleich pro Wert; „Bestes anlegen“ am Helden), TavernScreen (Bewerber mit „Schon da: 2 Ungewöhnlich · 1 Selten“, Wirkung des Gebäudes Taverne), CombatLabScreen (Kampf-Labor, auch „Test-Raid“ mit 4 Gruppen),
@@ -110,6 +113,7 @@ src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute 
                DungeonGuide = Dungeonführer: Niveau, Gegner und Bosse im Detail, Beute mit Sammelbuch-Sternen),
                ReportsScreen (Unterreiter „Berichte“: beendete Runs, RunViewer = ganzen Bericht zeigen),
                GuildHallScreen (Gildenhalle: Karte pro Gebäude, Bauen, Baustelle mit Balken; unter Schmiede, Labor und Kontor das WorkshopPanel),
+               ResearchScreen (Unterreiter „Archiv“ im Abschnitt Gilde: laufende Forschung, pro Zweig 2 Stufen mit je 2 Projekten, Meisterschaft),
                RaidScreen (Raid: Raid-Tag, Bosse der Woche, Auto-Raid, 4 Gruppen tauschen, Bosse mit Phasen).
                DayEndOverlay = Tagesabschluss nach „Tag beenden“: Kämpfe (auch der Raid) als Szene (Wahl: Alle / Nur Bosse / Keine), danach Zusammenfassung mit Bilanz oben und Beute; „Bericht von gestern“ zeigt sie noch einmal.
                XpBar = animierter EP-Balken pro Held in der Zusammenfassung (Überlauf beim Level-Up).

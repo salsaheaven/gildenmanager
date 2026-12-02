@@ -16,6 +16,7 @@ import { CombatLabScreen } from './ui/CombatLabScreen.js';
 import { DungeonScreen } from './ui/DungeonScreen.js';
 import { ReportsScreen } from './ui/ReportsScreen.js';
 import { GuildHallScreen } from './ui/GuildHallScreen.js';
+import { ResearchScreen } from './ui/ResearchScreen.js';
 import { ShopScreen } from './ui/ShopScreen.js';
 import { NextTodoBar } from './ui/NextTodoBar.js';
 import { DayPlanScreen } from './ui/DayPlanScreen.js';
@@ -51,7 +52,7 @@ const SECTIONS = [
   { id: 'heroesSection', name: t('nav.heroesSection'), screens: [{ id: 'heroes', name: t('nav.heroes') }, { id: 'tavern', name: t('nav.tavern') }] },
   { id: 'dungeonsSection', name: t('nav.dungeonsSection'), screens: [{ id: 'dungeons', name: t('nav.dungeons') }, { id: 'raid', name: t('nav.raid') }, { id: 'reports', name: t('nav.reports') }] },
   { id: 'loot', name: t('nav.loot'), screens: [{ id: 'treasury', name: t('nav.treasury') }] },
-  { id: 'guildSection', name: t('nav.guildSection'), screens: [{ id: 'hall', name: t('nav.hall') }, { id: 'shop', name: t('nav.shop') }] },
+  { id: 'guildSection', name: t('nav.guildSection'), screens: [{ id: 'hall', name: t('nav.hall') }, { id: 'research', name: t('nav.research') }, { id: 'shop', name: t('nav.shop') }] },
 ];
 
 // Bildschirme ohne Abschnitt: nur über das Test-Menü erreichbar (Entwickler-Werkzeug)
@@ -163,6 +164,7 @@ const dungeonScreen = new DungeonScreen(screenElements.dungeons, game);
 new RaidScreen(screenElements.raid, game, lootCouncil);
 new ReportsScreen(screenElements.reports, game);
 new GuildHallScreen(screenElements.hall, game);
+new ResearchScreen(screenElements.research, game);
 new ShopScreen(screenElements.shop, game);
 // "Bericht von gestern" im Tagesplan: fragt den Tagesabschluss (der erst weiter unten entsteht)
 const lastReport = {
@@ -234,7 +236,7 @@ game.on('changed', updateBadges);
 
 // Welcher Bildschirm bzw. Knopf gehört zu welcher Freischaltung?
 // (Der Knopf "Sammelbuch" in der Schatzkammer wird über die CSS-Klasse locked-collection ausgeblendet.)
-const SCREENS_BY_UNLOCK = { tavern: 'tavern', shop: 'shop', guildHall: 'hall', raid: 'raid' };
+const SCREENS_BY_UNLOCK = { tavern: 'tavern', shop: 'shop', guildHall: 'hall', raid: 'raid', research: 'research' };
 
 // Blendet aus, was noch gesperrt ist: Reiter über die NavBar, alles andere über CSS-Klassen am <body>
 // (z.B. "locked-crafting" versteckt Zerlegen und Verbessern, siehe main.css)

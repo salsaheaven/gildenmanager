@@ -14,6 +14,7 @@ import { RANKS } from '../endEvaluation.js';
 import { START_TEAM_RULES } from '../startTeam.js';
 import { ROLE_NAMES, ROW_NAMES } from '../heroClasses.js';
 import { STAT_NAMES, SLOT_NAMES, ARMOR_TYPES, ITEM_SUFFIXES, ITEM_TEMPLATES } from '../items.js';
+import { RESEARCH_BRANCHES } from '../research.js';
 import { HERO_TASKS } from '../heroTasks.js';
 import { BUILDINGS } from '../buildings.js';
 import { CONSUMABLES } from '../consumables.js';
@@ -60,6 +61,7 @@ export const DATA_TRANSLATIONS_EN = [
   { name: 'ITEM_TEMPLATES', target: ITEM_TEMPLATES, texts: BASICS.ITEM_TEMPLATES_EN },
   { name: 'HERO_TASKS', target: HERO_TASKS, texts: WORLD.HERO_TASKS_EN },
   { name: 'BUILDINGS', target: BUILDINGS, texts: WORLD.BUILDINGS_EN },
+  { name: 'RESEARCH_BRANCHES', target: RESEARCH_BRANCHES, texts: WORLD.RESEARCH_BRANCHES_EN },
   { name: 'CONSUMABLES', target: CONSUMABLES, texts: WORLD.CONSUMABLES_EN },
   { name: 'UNLOCKS', target: UNLOCKS, texts: WORLD.UNLOCKS_EN },
   { name: 'COUNTERS', target: COUNTERS, texts: WORLD.COUNTERS_EN },

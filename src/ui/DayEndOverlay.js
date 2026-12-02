@@ -31,6 +31,7 @@ import { Expedition } from '../entities/Expedition.js';
 import { getDungeon } from '../data/dungeons.js';
 import { getRaid } from '../data/raids.js';
 import { getNextEncounterIndex } from '../systems/RaidRules.js';
+import { getResearchBranch, findResearchProject } from '../data/research.js';
 import { getBoss } from '../data/enemies.js';
 import { getBuilding } from '../data/buildings.js';
 import { getConsumable } from '../data/consumables.js';
@@ -338,6 +339,9 @@ export class DayEndOverlay {
     if (this.daySummary.finishedBuilding) {
       summary.appendChild(this.createBuildingCard(this.daySummary.finishedBuilding));
     }
+    if (this.daySummary.finishedResearch) {
+      summary.appendChild(this.createResearchCard(this.daySummary.finishedResearch));
+    }
     summary.appendChild(this.createHomeCard(this.daySummary));
     if (this.daySummary.news.length > 0) {
       summary.appendChild(this.createNewsCard(this.daySummary.news));
@@ -458,6 +462,25 @@ export class DayEndOverlay {
     card.querySelector('.day-building-effect').textContent = t('dayEnd.fromTomorrow', { text: building.levels[finished.level - 1].text });
     // Kurz nach der Fanfare des besten Runs, damit sich die Töne nicht überlagern
     setTimeout(() => Sound.buildingDone(), this.runs.length > 0 ? 900 : 0);
+    return card;
+  }
+
+  // Karte "Forschung fertig" (Gildenarchiv): Name und Wirkung, wirkt ab sofort
+  createResearchCard(finished) {
+    const branch = getResearchBranch(finished.branchId);
+    const card = document.createElement('div');
+    card.className = 'panel day-run-card day-building-card';
+    card.innerHTML = '<div class="day-run-head"><b class="day-run-name"></b><span class="day-run-outcome">📜</span></div>' +
+      '<div class="day-building-effect"></div>';
+    if (finished.mastery) {
+      card.querySelector('.day-run-name').textContent = t('research.finishedMastery', { name: branch.mastery.name, level: finished.level });
+      card.querySelector('.day-building-effect').textContent = branch.mastery.text;
+    } else {
+      const project = findResearchProject(finished.projectId).project;
+      card.querySelector('.day-run-name').textContent = t('research.finishedProject', { name: project.name });
+      card.querySelector('.day-building-effect').textContent = project.text;
+    }
+    setTimeout(() => Sound.buildingDone(), this.runs.length > 0 ? 1200 : 300);
     return card;
   }
 

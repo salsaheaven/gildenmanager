@@ -52,6 +52,10 @@ export const UNLOCKS = [
     id: 'guildHall', name: 'Gildenhalle', screenId: 'hall', condition: { clears: 3, day: 8 },
     text: 'Baue die Gildenhalle aus: Kaserne, Lazarett, Schmiede und mehr. In Schmiede und Alchemielabor arbeiten angeheuerte Arbeiter jeden Tag für dich.',
   },
+  {
+    id: 'research', name: 'Gildenarchiv', screenId: 'research', condition: { heroLevel: 30 },
+    text: 'Im Gildenarchiv erforschst du dauerhafte Vorteile für Gold: Kriegskunst, Raid-Taktik und Handwerk. Auf jeder Stufe wählst du eins von zwei Projekten, am Ende warten endlose Meisterschaften.',
+  },
 ];
 
 export function getUnlock(unlockId) {

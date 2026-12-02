@@ -41,6 +41,7 @@ export const TEXTS_EN = {
     guildSection: 'Guild',
     hall: 'Guild hall',
     shop: 'Merchant',
+    research: 'Archive',
   },
 
   founding: {
@@ -80,6 +81,26 @@ export const TEXTS_EN = {
     equipAllNothing: 'Nothing better in the inventory',
     nextBar: ({ count, text }) => count + ' open · Next: ' + text + ' ›',
   },
+  // Guild archive (ResearchScreen)
+  research: {
+    title: 'Guild archive',
+    intro: 'Research costs gold and takes a few days, but lasts forever. On every tier you pick one of two projects. Only one research runs at a time.',
+    idle: 'Nothing is being researched right now.',
+    running: ({ name, days }) => 'Research: ' + name + ' · ' + days + (days === 1 ? ' day' : ' days') + ' left',
+    tier: ({ number }) => 'Tier ' + number,
+    done: '✓ Researched',
+    inProgress: 'Being researched …',
+    needsTier: 'Needs a project of the tier before',
+    start: ({ cost, days }) => cost + ' · ' + days + (days === 1 ? ' day' : ' days'),
+    switchTo: ({ cost, days }) => 'Switch: ' + cost + ' · ' + days + (days === 1 ? ' day' : ' days'),
+    busy: 'A research is already running',
+    started: ({ name, days }) => 'Researching ' + name + ' (' + days + (days === 1 ? ' day' : ' days') + ')',
+    masteryTitle: ({ name, level }) => name + ' · level ' + level,
+    masteryLevel: ({ name, level }) => name + ' level ' + level,
+    finishedProject: ({ name }) => 'Researched: ' + name,
+    finishedMastery: ({ name, level }) => 'Researched: ' + name + ' level ' + level,
+  },
+
   // Raid loot distribution (LootCouncilOverlay)
   lootCouncil: {
     title: 'Distribute loot',
