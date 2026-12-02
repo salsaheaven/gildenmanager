@@ -14,6 +14,7 @@ import { Expedition } from './Expedition.js';
 import { StandingGroup } from './StandingGroup.js';
 import { RaidPlan } from './RaidPlan.js';
 import { RAIDS } from '../data/raids.js';
+import { Research } from './Research.js';
 import { GuildHall } from './GuildHall.js';
 import { Workshop } from './Workshop.js';
 import { BALANCING } from '../data/balancing.js';
@@ -51,6 +52,7 @@ export class Guild {
     this.lastUnlockDay = 0;        // Tag der letzten Freischaltung (höchstens eine pro Tag, siehe systems/Unlocks.js)
     this.nextStandingGroupId = 1;
     this.hall = new GuildHall(); // Gildenhalle: Gebäude und Baustelle (siehe data/buildings.js)
+    this.research = new Research(); // Gildenarchiv: erforschte Projekte und Meisterschaften (siehe data/research.js)
     // Werkstätten mit angeheuerten Arbeitern (siehe data/workshops.js und systems/WorkshopSystem.js)
     this.workshops = { forge: new Workshop('forge'), alchemyLab: new Workshop('alchemyLab'), tradingPost: new Workshop('tradingPost') };
     this.firstClearDays = {};  // Dungeon-id → Tag, an dem deine Gilde ihn zum ersten Mal geschafft hat (Rangliste)
@@ -325,6 +327,7 @@ export class Guild {
       lastUnlockDay: this.lastUnlockDay,
       firstClearDays: this.firstClearDays,
       hall: this.hall.toSaveData(),
+      research: this.research.toSaveData(),
       workshops: {
         forge: this.workshops.forge.toSaveData(),
         alchemyLab: this.workshops.alchemyLab.toSaveData(),
@@ -373,6 +376,7 @@ export class Guild {
     guild.lastUnlockDay = data.lastUnlockDay;
     guild.firstClearDays = data.firstClearDays;
     guild.hall = GuildHall.fromSaveData(data.hall);
+    guild.research = Research.fromSaveData(data.research);
     guild.workshops = {
       forge: Workshop.fromSaveData(data.workshops.forge),
       alchemyLab: Workshop.fromSaveData(data.workshops.alchemyLab),

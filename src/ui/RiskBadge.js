@@ -32,7 +32,7 @@ export function getRiskSummary(game, heroes, dungeonId, supplies = []) {
       title: t('parts.riskUnknownTitle'), withSupplies: null,
     };
   }
-  const chances = estimateChancesFor(heroes, dungeonId, supplies);
+  const chances = estimateChancesFor(game, heroes, dungeonId, supplies);
   const level = getRiskLevel(chances.winRate);
   const summary = {
     id: level.id, name: level.name, color: level.color, withSupplies: null, title: '',
@@ -53,12 +53,18 @@ export function getRiskLevelId(game, heroes, dungeonId, supplies = []) {
   if (heroes.length === 0) {
     return UNKNOWN_RISK.id;
   }
-  return getRiskLevel(estimateChancesFor(heroes, dungeonId, supplies).winRate).id;
+  return getRiskLevel(estimateChancesFor(game, heroes, dungeonId, supplies).winRate).id;
 }
 
-// Schlüssel für den Zwischenspeicher: Dungeon, Vorräte und alle Helden
+// Schlüssel für den Zwischenspeicher: Dungeon, Vorräte und alle Helden (ohne Forschung, die hängt estimateChancesFor an)
 function getCacheKey(heroes, dungeonId, supplies) {
   return dungeonId + '|' + supplies.join(',') + '|' + heroes.map(describeHeroForCache).join('|');
+}
+
+// Vollständiger Schlüssel mit der Forschung der Gilde
+function getFullCacheKey(game, heroes, dungeonId, supplies) {
+  const researchBonus = game.getDungeonResearchBonus();
+  return getCacheKey(heroes, dungeonId, supplies) + '|' + researchBonus.damageDone + ',' + researchBonus.damageTaken;
 }
 
 // Ist die ganze Einschätzung (samt Tränke-Ratgeber) schon ausgerechnet? Dann kann sie sofort angezeigt werden.
@@ -66,7 +72,7 @@ function isSummaryCached(game, heroes, dungeonId, supplies) {
   if (heroes.length === 0) {
     return true;
   }
-  const key = getCacheKey(heroes, dungeonId, supplies);
+  const key = getFullCacheKey(game, heroes, dungeonId, supplies);
   if (!chanceCache.has(key)) {
     return false;
   }
@@ -76,17 +82,19 @@ function isSummaryCached(game, heroes, dungeonId, supplies) {
   // Ohne Vorräte rechnet der Tränke-Ratgeber noch eine zweite Einschätzung aus
   const likelyCause = chanceCache.get(key).likelyCause;
   const suggestion = suggestSupplies(game.guild, dungeonId, likelyCause ? [likelyCause.type] : []);
-  return suggestion.length === 0 || chanceCache.has(getCacheKey(heroes, dungeonId, suggestion));
+  return suggestion.length === 0 || chanceCache.has(getFullCacheKey(game, heroes, dungeonId, suggestion));
 }
 
-// Siegchance der Gruppe mit diesen Vorräten (aus dem Zwischenspeicher, wenn schon einmal ausgerechnet)
-function estimateChancesFor(heroes, dungeonId, supplies) {
-  const key = getCacheKey(heroes, dungeonId, supplies);
+// Siegchance der Gruppe mit diesen Vorräten (aus dem Zwischenspeicher, wenn schon einmal ausgerechnet).
+// Die Forschung im Gildenarchiv zählt mit (wie beim echten Run).
+function estimateChancesFor(game, heroes, dungeonId, supplies) {
+  const researchBonus = game.getDungeonResearchBonus();
+  const key = getFullCacheKey(game, heroes, dungeonId, supplies);
   if (!chanceCache.has(key)) {
     if (chanceCache.size >= CHANCE_CACHE_LIMIT) {
       chanceCache.clear();
     }
-    chanceCache.set(key, estimateRunChances({ heroes, dungeonId, supplies, count: RISK_SIMULATION_COUNT }));
+    chanceCache.set(key, estimateRunChances({ heroes, dungeonId, supplies, researchBonus, count: RISK_SIMULATION_COUNT }));
   }
   return chanceCache.get(key);
 }
@@ -107,7 +115,7 @@ function getSupplyUpgrade(game, heroes, dungeonId, chances) {
   if (suggestion.length === 0) {
     return null;
   }
-  const better = estimateChancesFor(heroes, dungeonId, suggestion);
+  const better = estimateChancesFor(game, heroes, dungeonId, suggestion);
   if (better.winRate - chances.winRate < SUPPLY_ADVICE_MIN_GAIN) {
     return null;
   }

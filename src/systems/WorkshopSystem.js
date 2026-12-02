@@ -8,6 +8,7 @@
 // Die Zahlen stehen in data/workshops.js, die Rezepte in data/alchemy.js, der Stand in entities/Workshop.js.
 // ============================================================
 
+import { getResearchEffect } from './ResearchSystem.js';
 import { WORKSHOPS } from '../data/workshops.js';
 import { BREW_RECIPES, getBrewRecipe } from '../data/alchemy.js';
 import { ITEM_TEMPLATES, getItemTemplate } from '../data/items.js';
@@ -215,7 +216,8 @@ function workOneDay(guild, buildingId, produce) {
     result.paid = false;
     return result;
   }
-  workshop.progress += workshop.workers;
+  // Forschung (Werkstatt-Ordnung, Meisterwerkstatt): Jeder Arbeiter schafft etwas mehr pro Tag
+  workshop.progress += workshop.workers * (1 + getResearchEffect(guild, 'workSpeedBonus'));
   while (workshop.progress >= getWorkNeeded(guild, buildingId)) {
     workshop.progress -= getWorkNeeded(guild, buildingId);
     result.products.push(produce());

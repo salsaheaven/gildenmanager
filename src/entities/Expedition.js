@@ -25,6 +25,7 @@ export class Expedition {
     this.supplies = supplies;
     this.standingGroupId = null; // gehört der Run zu einer stehenden Gruppe? (id, sonst null für einen einmaligen Run)
     this.heroSnapshots = null; // Abbild der Helden beim Auskämpfen (null = noch nicht ausgekämpft)
+    this.researchBonus = null; // Forschung im Gildenarchiv beim Auskämpfen { damageDone, damageTaken } (für das Wiederansehen)
     this.result = null;        // berechnetes Ergebnis (wird nicht gespeichert, sondern neu berechnet)
   }
 
@@ -33,8 +34,10 @@ export class Expedition {
   }
 
   // Kämpft den Run aus. heroes = die echten Hero-Objekte der Gruppe.
-  resolve(heroes) {
+  // researchBonus = Kampf-Wirkungen der Forschung (siehe ResearchSystem.getDungeonResearchBonus), freiwillig
+  resolve(heroes, researchBonus = null) {
     this.heroSnapshots = heroes.map((hero) => hero.toSaveData());
+    this.researchBonus = researchBonus;
     this.result = null;
     return this.getResult();
   }
@@ -51,6 +54,7 @@ export class Expedition {
         seed: this.seed,
         recordLog: true,
         supplies: this.supplies,
+        researchBonus: this.researchBonus,
       });
     }
     return this.result;
@@ -65,6 +69,7 @@ export class Expedition {
       supplies: this.supplies,
       standingGroupId: this.standingGroupId,
       heroSnapshots: this.heroSnapshots,
+      researchBonus: this.researchBonus,
     };
   }
 
@@ -75,6 +80,7 @@ export class Expedition {
     // Ein alter, noch laufender Run steht jetzt einfach in der Planung und wird am Tagesende
     // neu ausgekämpft (resolve). Alte Berichte behalten ihr Abbild, damit man sie weiter ansehen kann.
     expedition.heroSnapshots = data.heroSnapshots || null;
+    expedition.researchBonus = data.researchBonus || null;
     expedition.standingGroupId = data.standingGroupId;
     return expedition;
   }

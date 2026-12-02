@@ -49,10 +49,11 @@ export function isLootImpatient(hero) {
 
 // Wirkungen der Beuteverteilung auf einen Helden im Raid: { damageDone, damageTaken }
 // (motiviert nach einem eigenen Item, ungeduldig nach zu oft leer ausgegangen, sonst 0)
-export function getLootMoraleEffects(hero) {
+// extraMotivation = zusätzlicher Schaden für Motivierte (Forschung "Beuteruhm")
+export function getLootMoraleEffects(hero, extraMotivation = 0) {
   const rules = RAID_RULES.lootCouncil;
   if (hero.lootMotivated) {
-    return { damageDone: rules.motivated.damageDone, damageTaken: rules.motivated.damageTaken };
+    return { damageDone: rules.motivated.damageDone + extraMotivation, damageTaken: rules.motivated.damageTaken };
   }
   if (isLootImpatient(hero)) {
     return { damageDone: rules.impatient.damageDone, damageTaken: rules.impatient.damageTaken };

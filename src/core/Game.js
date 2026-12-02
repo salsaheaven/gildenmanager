@@ -31,6 +31,7 @@ import { UNLOCKS } from '../data/unlocks.js';
 import { chooseBestItems } from '../systems/BestGear.js';
 import { getItemName } from '../systems/ItemNames.js';
 import { needsDistribution, findRaidLoot, getLootWanters, takeRaidLoot, rewardReceiver } from '../systems/LootCouncil.js';
+import { getResearchEffect, getDungeonResearchBonus, getRaidResearchBonus, startProject, startMastery, advanceResearch } from '../systems/ResearchSystem.js';
 import { getDungeonDamageTypes } from '../systems/DungeonDamageTypes.js';
 import { START_TEAM_RULES, START_TEAM_CLASSES } from '../data/startTeam.js';
 import { advanceRivals, recordPlayerClear, recordPlayerRaidKill, getLeaderboard } from '../systems/RivalSystem.js';
@@ -163,6 +164,8 @@ export class Game {
     const workshops = runWorkshopDay(this.guild, this.lootSystem, this.random);
     // Ein Bautag vergeht. Fertig ist ein Gebäude ab morgen nutzbar.
     const finishedBuilding = advanceConstruction(this.guild.hall);
+    // Ein Forschungstag im Gildenarchiv. Fertig wirkt die Forschung ab sofort.
+    const finishedResearch = advanceResearch(this.guild);
 
     // 4. Die KI-Gilden sind dran (nach deinen Runs: am selben Abend bist du zuerst)
     const rivalNews = advanceRivals(this.guild, endedDay, this.random);
@@ -170,6 +173,7 @@ export class Game {
     const news = this.guild.news.filter((entry) => entry.day === endedDay);
     this.lastDaySummary = {
       day: endedDay, tasks: taskResults, wages: wages, upkeep: upkeep, finishedBuilding: finishedBuilding, workshops: workshops,
+      finishedResearch: finishedResearch,
       news: news, rivalNews: rivalNews,
       goldChange: this.guild.gold - goldBefore, // Gold-Bilanz des Tages (Beute minus Sold, Unterhalt und Löhne)
     };
@@ -217,12 +221,17 @@ export class Game {
     return consumable.stock === 'always' || this.guild.dailyOffer.includes(consumableId);
   }
 
+  // Preis einer Ware beim Händler (Forschung "Händlernetz" macht sie billiger)
+  getSupplyPrice(consumableId) {
+    return Math.round(getConsumable(consumableId).price * (1 + getResearchEffect(this.guild, 'consumablePriceFactor')));
+  }
+
   // Kauft eine Ware in die Vorratskammer. Gibt true zurück, wenn es geklappt hat.
   buySupply(consumableId) {
     if (!this.isOnSale(consumableId)) {
       return false;
     }
-    if (!this.guild.spendGold(getConsumable(consumableId).price)) {
+    if (!this.guild.spendGold(this.getSupplyPrice(consumableId))) {
       return false;
     }
     this.guild.addSupply(consumableId);
@@ -525,7 +534,7 @@ export class Game {
   // Die Helden kämpfen so, wie sie jetzt ausgerüstet sind.
   finishExpedition(expedition) {
     const heroes = expedition.getHeroIds().map((heroId) => this.guild.findHero(heroId)).filter((hero) => hero);
-    const result = expedition.resolve(heroes);
+    const result = expedition.resolve(heroes, getDungeonResearchBonus(this.guild));
     const dungeon = getDungeon(expedition.dungeonId);
     const success = result.outcome === 'success';
 
@@ -617,6 +626,7 @@ export class Game {
     }
     const chances = estimateRunChances({
       heroes, dungeonId: expedition.dungeonId, supplies: suggestion, count: RISK_SIMULATION_COUNT,
+      researchBonus: getDungeonResearchBonus(this.guild),
     });
     if (chances.winRate <= 0) {
       return null;
@@ -962,6 +972,32 @@ export class Game {
       this.emit('changed');
     }
     return result;
+  }
+
+  // ---------- Gildenarchiv: Forschung (siehe data/research.js und systems/ResearchSystem.js) ----------
+
+  // Startet ein Forschungsprojekt (Gold wird sofort bezahlt). Gibt 'ok' oder einen Grund zurück
+  // ('busy', 'done', 'locked', 'notEnough', 'unknown').
+  startResearchProject(projectId) {
+    const result = startProject(this.guild, projectId);
+    if (result === 'ok') {
+      this.emit('changed');
+    }
+    return result;
+  }
+
+  // Startet die nächste Meisterschafts-Stufe eines Zweigs. Gibt 'ok', 'busy', 'locked' oder 'notEnough' zurück.
+  startResearchMastery(branchId) {
+    const result = startMastery(this.guild, branchId);
+    if (result === 'ok') {
+      this.emit('changed');
+    }
+    return result;
+  }
+
+  // Kampf-Wirkungen der Forschung in Dungeons { damageDone, damageTaken } (z.B. für die Einschätzung)
+  getDungeonResearchBonus() {
+    return getDungeonResearchBonus(this.guild);
   }
 
   // Unterhalt aller Gebäude pro Tag
@@ -1524,7 +1560,7 @@ export class Game {
     this.guild.lastRaiderIds = groups.flat().map((hero) => hero.id);
     // Raid-Entschlossenheit: Stapel gegen Bosse, an denen der Raid schon gewipet ist (siehe RaidPlan)
     const result = simulateRaidRun({ groups: groups, raidId: raid.id, startIndex: startIndex, seed: seed, recordLog: true,
-      determination: plan.determination });
+      determination: plan.determination, researchBonus: getRaidResearchBonus(this.guild) });
 
     const report = {
       raidId: raid.id,

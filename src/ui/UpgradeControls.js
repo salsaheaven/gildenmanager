@@ -9,7 +9,7 @@
 
 import { t } from '../core/Language.js';
 import { UPGRADE_RULES } from '../data/crafting.js';
-import { getUpgradeCost, canAffordUpgrade } from '../systems/CraftingSystem.js';
+import { getGuildUpgradeCost, canAffordUpgrade } from '../systems/CraftingSystem.js';
 import { Sound } from './Sound.js';
 import { showToast } from './Toast.js';
 
@@ -30,7 +30,7 @@ function describeUpgradeCost(cost) {
 export function createUpgradeButton(game, item, effectTarget) {
   const button = document.createElement('button');
   button.className = 'upgrade-button';
-  const cost = getUpgradeCost(item, game.guild.hall.getEffect('upgradeChanceBonus', 0));
+  const cost = getGuildUpgradeCost(game.guild, item);
 
   if (cost === null) {
     button.textContent = t('parts.upgradeMax', { level: UPGRADE_RULES.maxLevel });

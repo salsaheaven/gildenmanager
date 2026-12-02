@@ -57,7 +57,7 @@ export class ShopScreen {
       row.innerHTML = `
         <span class="supply-icon"></span>
         <span class="shop-text"><span class="box-name"></span><span class="shop-description"></span><span class="supply-strong-at"></span></span>
-        <button class="buy-button"><span class="price">${consumable.price}</span></button>
+        <button class="buy-button"><span class="price">${this.game.getSupplyPrice(consumable.id)}</span></button>
       `;
       const icon = row.querySelector('.supply-icon');
       icon.textContent = consumable.icon;
@@ -68,7 +68,7 @@ export class ShopScreen {
 
       const buyButton = row.querySelector('.buy-button');
       buyButton.prepend(createSpriteCanvas('coin', 2));
-      buyButton.disabled = !this.game.guild.canAfford(consumable.price);
+      buyButton.disabled = !this.game.guild.canAfford(this.game.getSupplyPrice(consumable.id));
       buyButton.addEventListener('click', () => {
         if (this.game.buySupply(consumable.id)) {
           Sound.coin();

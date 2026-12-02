@@ -71,7 +71,8 @@ export function estimateChances(options) {
 }
 
 // Ein ganzer Dungeon-Run, viele Male simuliert.
-// options = { heroes, dungeonId, count, supplies (freiwillig: mitgenommene Verbrauchsgüter) }
+// options = { heroes, dungeonId, count, supplies (freiwillig: mitgenommene Verbrauchsgüter),
+//             researchBonus (freiwillig: Forschung im Gildenarchiv, siehe simulateRun) }
 // Ergebnis: { winRate, fallenRate, likelyCause } (Anteile von 0 bis 1)
 //   likelyCause = die häufigste größte Ursache in den Runs mit Niederlage oder Gefallenen ("Woran es lag"),
 //                 als { name, type, share } (share = Anteil aller Runs) oder null, wenn nie etwas schiefging.
@@ -88,6 +89,7 @@ export function estimateRunChances(options) {
       seed: 1 + i * 7919,
       recordLog: false,
       supplies: options.supplies || [],
+      researchBonus: options.researchBonus || null,
     });
     if (result.outcome === 'success') {
       wins++;

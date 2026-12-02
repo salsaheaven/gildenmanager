@@ -9,6 +9,7 @@
 //   4. Wer gefallen ist, wird verletzt
 // ============================================================
 
+import { getResearchEffect } from './ResearchSystem.js';
 import { EXPERIENCE, INJURIES, getXpForNextLevel } from '../data/experience.js';
 import { SCALING } from '../data/scaling.js';
 
@@ -42,9 +43,9 @@ export function getsCatchUpXp(hero, guild) {
   return hero.level <= getTopHeroAverageLevel(guild) - EXPERIENCE.catchUpLevelGap;
 }
 
-// Faktor auf die EP für einen Helden (Abzug für zu leichte Dungeons, Aufhol-Bonus)
+// Faktor auf die EP für einen Helden (Abzug für zu leichte Dungeons, Aufhol-Bonus, Forschung "Kampfchroniken")
 export function getHeroXpFactor(hero, dungeon, guild) {
-  let factor = 1;
+  let factor = 1 + getResearchEffect(guild, 'xpBonus');
   const levelsAbove = hero.level - dungeon.level - EXPERIENCE.overLevelGrace;
   if (levelsAbove > 0) {
     factor = Math.max(EXPERIENCE.minOverLevelFactor, 1 - levelsAbove * EXPERIENCE.overLevelPenaltyPerLevel);
@@ -83,7 +84,8 @@ export function applyRunResults(guild, result, dungeon, random) {
       savedByInfirmary = true;
     }
     if (injured) {
-      hero.injuryDays = INJURIES.injuryDays;
+      // Forschung "Feldscher-Handbuch": Verletzungen dauern kürzer (mindestens 1 Tag)
+      hero.injuryDays = Math.max(1, INJURIES.injuryDays - getResearchEffect(guild, 'injuryDaysReduction'));
     }
 
     outcomes.push({

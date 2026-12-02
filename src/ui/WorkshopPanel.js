@@ -95,7 +95,7 @@ function createProgressRow(game, buildingId) {
     key = 'workshop.nextMasterwork';
   }
   const perDay = workshop.workers > 0 ? t('workshop.perDay', { count: workshop.workers }) : t('workshop.noWorkers');
-  row.querySelector('.workshop-progress-text').textContent = t(key, { done: workshop.progress, needed }) + ' · ' + perDay;
+  row.querySelector('.workshop-progress-text').textContent = t(key, { done: Math.floor(workshop.progress), needed }) + ' · ' + perDay;
   row.querySelector('.bar-fill').style.width = Math.round((workshop.progress / needed) * 100) + '%';
   return row;
 }

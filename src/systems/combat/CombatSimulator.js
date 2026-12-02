@@ -89,14 +89,28 @@ export function simulateBattle(options) {
 
 // Schleier der Nacht (veil in data/raids.js): Pro fehlendem Teil des eigenen Klassen-Sets macht der Held
 // weniger Schaden und nimmt mehr. raid = Raid-Daten (oder null), combatant = Kämpfer, hero = Hero-Objekt dazu.
-function applyRaidVeil(combatant, hero, raid) {
+// veilFactor = Forschung "Schleierkunde": der Schleier wirkt um diesen Anteil schwächer (−0.25 = 25 % schwächer)
+function applyRaidVeil(combatant, hero, raid, veilFactor = 0) {
   if (!raid || !raid.veil) {
     return;
   }
   const missing = hero.getMissingSetPieces();
+  const strength = 1 + veilFactor;
   combatant.orderSettings.veilMissingPieces = missing;
-  combatant.orderSettings.damageDone += missing * raid.veil.perMissingPiece.damageDone;
-  combatant.orderSettings.damageTaken += missing * raid.veil.perMissingPiece.damageTaken;
+  combatant.orderSettings.damageDone += missing * raid.veil.perMissingPiece.damageDone * strength;
+  combatant.orderSettings.damageTaken += missing * raid.veil.perMissingPiece.damageTaken * strength;
+}
+
+// Forschung im Gildenarchiv (siehe systems/ResearchSystem.js): mehr Schaden bzw. weniger erlittener Schaden für alle Helden.
+// bonus = { damageDone, damageTaken } (fehlt bonus, passiert nichts)
+function applyResearchBonus(heroes, bonus) {
+  if (!bonus) {
+    return;
+  }
+  for (const hero of heroes) {
+    hero.orderSettings.damageDone += bonus.damageDone || 0;
+    hero.orderSettings.damageTaken += bonus.damageTaken || 0;
+  }
 }
 
 // Ein Raid-Bosskampf. options = { groups: [[Hero, …], …] (bis zu 4 Gruppen à 5), bossId, seed, recordLog,
@@ -134,26 +148,30 @@ function applyDetermination(heroes, stacks, sign) {
 // Ein Raid-Tag: Der Raid kämpft sich ab startIndex Begegnung für Begegnung vor, bis zum ersten Wipe
 // (Leben und Mana gehen mit, zwischen den Begegnungen kurze Erholung wie im Dungeon).
 // options = { groups: [[Hero, …], …], raidId, startIndex (erste Begegnung, wegen der Wochen-Sperre), seed, recordLog,
-//             determination (freiwillig: { bossId: Stapel } = Raid-Entschlossenheit gegen diese Bosse, siehe RaidPlan) }
+//             determination (freiwillig: { bossId: Stapel } = Raid-Entschlossenheit gegen diese Bosse, siehe RaidPlan),
+//             researchBonus (freiwillig: Forschung im Gildenarchiv, siehe ResearchSystem.getRaidResearchBonus) }
 // Gibt { raidId, startIndex, outcome, encounters, heroes } zurück. outcome = 'success' (alles geschafft) oder
 // das Ergebnis der verlorenen Begegnung ('defeat' / 'timeout').
 export function simulateRaidRun(options) {
   const raid = getRaid(options.raidId);
   const random = new Random(options.seed);
   const startIndex = options.startIndex || 0;
+  // Forschung im Gildenarchiv (freiwillig, siehe ResearchSystem.getRaidResearchBonus)
+  const research = options.researchBonus || {};
   const heroes = [];
   options.groups.forEach((group, groupIndex) => {
     for (const hero of group) {
       const combatant = createHeroCombatant(hero, groupIndex);
-      applyRaidVeil(combatant, hero, raid);
+      applyRaidVeil(combatant, hero, raid, research.veilFactor || 0);
       // Beuteverteilung: motiviert nach einem eigenen Raid-Item, ungeduldig nach zu oft leer ausgegangen
-      const morale = getLootMoraleEffects(hero);
+      const morale = getLootMoraleEffects(hero, research.lootMotivationBonus || 0);
       combatant.orderSettings.damageDone += morale.damageDone;
       combatant.orderSettings.damageTaken += morale.damageTaken;
       heroes.push(combatant);
     }
   });
   applyGroupAuras(heroes);
+  applyResearchBonus(heroes, research);
 
   const encounters = [];
   let outcome = 'success';
@@ -164,9 +182,11 @@ export function simulateRaidRun(options) {
     const encounter = raid.encounters[i];
     // Entschlossenheit wirkt nur gegen genau den Boss, an dem der Raid gewipet ist
     const stacks = encounter.type === 'boss' && options.determination ? (options.determination[encounter.bossId] || 0) : 0;
-    applyDetermination(heroes, stacks, 1);
+    // Forschung "Zähe Entschlossenheit": jeder Stapel zählt mehr
+    const strength = stacks * (1 + (research.determinationBonus || 0));
+    applyDetermination(heroes, strength, 1);
     const result = runEncounter(heroes, encounter, random, options.recordLog, raid.level);
-    applyDetermination(heroes, stacks, -1);
+    applyDetermination(heroes, strength, -1);
     result.isRaid = true; // für die Kampfszene: Raid-Aufstellung
     result.determination = stacks; // so viele Stapel Entschlossenheit wirkten in diesem Kampf
     encounters.push(result);
@@ -185,8 +205,9 @@ export function simulateRaidRun(options) {
 }
 
 // Ein ganzer Dungeon-Run.
-// options = { heroes, dungeonId, seed, recordLog, supplies }
+// options = { heroes, dungeonId, seed, recordLog, supplies, researchBonus }
 //   supplies = freiwillig: mitgenommene Verbrauchsgüter (Liste von ids, siehe data/consumables.js)
+//   researchBonus = freiwillig: Forschung im Gildenarchiv { damageDone, damageTaken } (siehe ResearchSystem.getDungeonResearchBonus)
 // Gibt { dungeonId, outcome, encounters, heroes } zurück.
 //   outcome = 'success', 'defeat' oder 'timeout'
 // Einen Rückzug gibt es seit 2026-12-01 nicht mehr: Die Gruppe kämpft, bis sie gewinnt oder alle gefallen sind.
@@ -197,6 +218,7 @@ export function simulateRun(options) {
   applyGroupAuras(heroes);
   const supplyEffects = combineSupplyEffects(options.supplies || []);
   applySupplyEffects(heroes, supplyEffects);
+  applyResearchBonus(heroes, options.researchBonus);
 
   const encounters = [];
   let outcome = 'success';
