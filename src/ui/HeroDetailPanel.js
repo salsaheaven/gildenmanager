@@ -273,6 +273,7 @@ export class HeroDetailPanel {
       if (item) {
         slotElement.style.setProperty('--rarity', item.getRarity().color);
         slotElement.classList.add('filled');
+        slotElement.classList.toggle('set-piece', Boolean(item.setId));
         slotElement.title = item.getDisplayName();
         slotElement.querySelector('.slot-icon').appendChild(createItemCanvas(item, 3));
         applyUpgradeGlow(slotElement, item);

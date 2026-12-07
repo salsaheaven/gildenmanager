@@ -4553,8 +4553,33 @@ body.locked-talents .talent-lock-hint {
 
 /* Klassen-Sets (SetInfo) */
 .set-line {
-  color: var(--good);
+  color: color-mix(in srgb, #2ad1b3 var(--ink-mix), #2b1d12);
   font-size: 13px;
+  font-weight: 700;
+}
+
+/* Set-Teile: kleines Abzeichen "SET" oben rechts (die Farbe kommt aus SET_PIECE_LOOK in data/rarities.js) */
+.item-card.set-piece,
+.inventory-slot.set-piece,
+.equipment-slot.set-piece {
+  position: relative;
+}
+
+.item-card.set-piece::after,
+.inventory-slot.set-piece::after,
+.equipment-slot.set-piece::after {
+  content: 'SET';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: #2ad1b3;
+  color: #0b2b26;
+  font-family: var(--font-text);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.4;
 }
 
 .hero-set {

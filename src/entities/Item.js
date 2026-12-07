@@ -3,7 +3,9 @@
 // ============================================================
 
 import { UPGRADE_RULES } from '../data/crafting.js';
-import { getRarity, getRarityRank } from '../data/rarities.js';
+import { getRarity, getRarityRank, SET_PIECE_LOOK } from '../data/rarities.js';
+import { getSet } from '../data/sets.js';
+import { getHeroClass } from '../data/heroClasses.js';
 import { getItemTemplate, getTemplateColors, STAT_POWER_WEIGHTS } from '../data/items.js';
 
 export class Item {
@@ -47,13 +49,24 @@ export class Item {
     return stats;
   }
 
-  // Name mit Verbesserungsstufe, z.B. "Chitinschild +3"
+  // Name zum Anzeigen: mit Verbesserungsstufe, z.B. "Chitinschild +3".
+  // Set-Teile nennen dazu ihre Klasse, z.B. "Helm des Schlachtenführers (Krieger)", damit klar ist, wem es gehört.
   getDisplayName() {
-    return this.upgradeLevel > 0 ? this.name + ' +' + this.upgradeLevel : this.name;
+    let name = this.name;
+    if (this.setId) {
+      name += ' (' + getHeroClass(getSet(this.setId).classId).name + ')';
+    }
+    return this.upgradeLevel > 0 ? name + ' +' + this.upgradeLevel : name;
   }
 
+  // Seltenheit mit Name und Farbe. Set-Teile bekommen die Set-Farbe und "Set · " vor dem Namen
+  // (siehe SET_PIECE_LOOK in data/rarities.js), Werte und Verkaufspreis bleiben die der Seltenheit.
   getRarity() {
-    return getRarity(this.rarityId);
+    const rarity = getRarity(this.rarityId);
+    if (!this.setId) {
+      return rarity;
+    }
+    return { ...rarity, name: SET_PIECE_LOOK.name + ' · ' + rarity.name, color: SET_PIECE_LOOK.color };
   }
 
   // 0 = Schrott … 5 = Legendär

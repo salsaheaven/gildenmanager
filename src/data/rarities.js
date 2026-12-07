@@ -24,6 +24,11 @@ export const RARITIES = [
 ];
 
 // Hilfsfunktion: Seltenheit anhand der id finden, z.B. getRarity('epic')
+// Set-Teile (Klassen-Sets, siehe data/sets.js) sehen anders aus als normale Items: eigene Farbe (Türkis gibt es sonst nicht)
+// und "Set" vor der Seltenheit, z.B. "Set · Episch". So verwechselt man sie nicht mit legendären Items (Orange).
+// Die Seltenheit selbst (Werte, Verkaufspreis) bleibt die normale.
+export const SET_PIECE_LOOK = { name: 'Set', color: '#2ad1b3' };
+
 export function getRarity(rarityId) {
   for (const rarity of RARITIES) {
     if (rarity.id === rarityId) {

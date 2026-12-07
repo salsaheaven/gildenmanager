@@ -209,6 +209,10 @@ export class Hero {
   // Darf der Held das Item tragen? Waffen nur aus der Liste seiner Klasse,
   // Rüstung nur in der Rüstungsart seiner Klasse, Ringe immer.
   canEquip(item) {
+    // Set-Teile gehören genau einer Klasse (siehe data/sets.js): nur sie kann sie tragen
+    if (item.setId && getSet(item.setId).classId !== this.classId) {
+      return false;
+    }
     const slot = item.getSlot();
     if (slot === 'weapon' || slot === 'offhand') {
       return this.getClass().weapons.includes(item.templateId);

@@ -221,7 +221,7 @@ export const TEXTS_EN = {
     isLocked: ({ name }) => name + ' is locked',
     isUnlocked: ({ name }) => name + ' is unlocked',
     lockedShort: 'Locked',
-    setLine: ({ set, className }) => 'Set: ' + set + ' (' + className + ')',
+    setLine: ({ set, className }) => className + ' set: ' + set,
     setPieces: ({ count, text }) => count + ' pieces: ' + text,
     upgradeTo: ({ level, cost }) => 'Upgrade to +' + level + ' (' + cost + ')',
     upgradeMax: ({ level }) => 'Max level (+' + level + ')',

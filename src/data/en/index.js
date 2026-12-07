@@ -4,7 +4,7 @@
 // Ein Test prüft, dass jede englische Angabe einen deutschen Eintrag hat.
 // ============================================================
 
-import { RARITIES } from '../rarities.js';
+import { RARITIES, SET_PIECE_LOOK } from '../rarities.js';
 import { TRAITS } from '../traits.js';
 import { DAMAGE_TYPES } from '../damageTypes.js';
 import { POSITIONS, GROUP_NAMES } from '../groupRules.js';
@@ -42,6 +42,7 @@ import * as WORLD from './world.js';
 
 export const DATA_TRANSLATIONS_EN = [
   { name: 'RARITIES', target: RARITIES, texts: BASICS.RARITIES_EN },
+  { name: 'SET_PIECE_LOOK', target: SET_PIECE_LOOK, texts: BASICS.SET_PIECE_LOOK_EN },
   { name: 'TRAITS', target: TRAITS, texts: BASICS.TRAITS_EN },
   { name: 'DAMAGE_TYPES', target: DAMAGE_TYPES, texts: BASICS.DAMAGE_TYPES_EN },
   { name: 'POSITIONS', target: POSITIONS, texts: BASICS.POSITIONS_EN },

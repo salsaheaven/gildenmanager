@@ -229,7 +229,7 @@ export const TEXTS_DE = {
     isLocked: ({ name }) => name + ' ist gesperrt',
     isUnlocked: ({ name }) => name + ' ist entsperrt',
     lockedShort: 'Gesperrt',
-    setLine: ({ set, className }) => 'Set: ' + set + ' (' + className + ')',
+    setLine: ({ set, className }) => 'Set für ' + className + ': ' + set,
     setPieces: ({ count, text }) => count + ' Teile: ' + text,
     upgradeTo: ({ level, cost }) => 'Verbessern auf +' + level + ' (' + cost + ')',
     upgradeMax: ({ level }) => 'Höchste Stufe (+' + level + ')',

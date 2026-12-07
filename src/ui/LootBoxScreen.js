@@ -334,7 +334,7 @@ export class LootBoxScreen {
       document.body.classList.remove('screen-shake');
       void document.body.offsetWidth;
       document.body.classList.add('screen-shake');
-      showToast(t('loot.legendary', { name: item.name }), item.getRarity().color);
+      showToast(t('loot.legendary', { name: item.getDisplayName() }), item.getRarity().color);
     }
   }
 
@@ -342,13 +342,14 @@ export class LootBoxScreen {
     const rarity = item.getRarity();
     const card = document.createElement('div');
     card.className = 'item-card rarity-' + item.rarityId;
+    card.classList.toggle('set-piece', Boolean(item.setId)); // Set-Teil: türkis mit Abzeichen "SET"
     card.dataset.itemId = item.id;
     card.style.setProperty('--rarity', rarity.color);
     card.appendChild(createItemCanvas(item, 5));
 
     const name = document.createElement('div');
     name.className = 'card-name';
-    name.textContent = item.name;
+    name.textContent = item.getDisplayName();
     card.appendChild(name);
 
     // Seltenheit und Stufe als zwei Teile, die bei schmalen Karten untereinander rutschen statt zu überlappen

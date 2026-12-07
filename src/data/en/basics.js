@@ -3,6 +3,8 @@
 // KI-Gilden, Ränge, Werte, Plätze und Item-Vorlagen (siehe core/DataLanguage.js)
 // ============================================================
 
+export const SET_PIECE_LOOK_EN = { name: 'Set' };
+
 export const RARITIES_EN = {
   poor: { name: 'Junk' },
   common: { name: 'Common' },

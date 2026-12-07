@@ -293,6 +293,11 @@ Spieltest: „Entferne die Kampfanweisungen und das Zurückziehen nach einem ode
 - **Neues Gebäude „Taverne“** (8. Gebäude der Gildenhalle): Stufe 1/2/3 bringt +1/+2/+3 Bewerber und macht seltene, epische und legendäre Bewerber 1,5-/2-/3-mal so häufig (die häufigste Seltenheit bleibt gleich; Stufe 3 ≈ 57 % ungewöhnlich, 34 % selten, 7,5 % episch, 1 % legendär). Kosten 200/480/950 Gold, Unterhalt 3/6/10. **Nachteil:** Seltene Helden kosten mehr Anheuern und Sold, und der Unterhalt läuft jeden Tag. Wirkt ab dem nächsten Morgen bzw. beim Neu-Rufen; ohne bezahlten Unterhalt nicht. Die Taverne zeigt oben, was das Gebäude bringt, bzw. den Hinweis zum Ausbauen.
 - **Noch nicht gemessen:** Die Bots wählen „Gold verdienen“ und die Taverne bisher nicht. Wenn die Wirtschaft zu leicht wird, an `goldJobShareOfWage` und den Taverne-Kosten drehen.
 
+## Set-Teile eindeutig (entschieden 2026-12-07)
+Spieltest: „Set-Gegenstände müssen leichter erkennbar werden als Set, die sind auch legendär und orange. Außerdem müssen sie Klassen eindeutig zugeteilt werden können.“
+- **Aussehen:** Set-Teile haben eine eigene Farbe (**Türkis**, `SET_PIECE_LOOK` in `data/rarities.js`), ein Abzeichen **„SET“** und bei der Seltenheit „Set · Episch“. Die Seltenheit selbst (Werte, Verkaufspreis) bleibt.
+- **Klasse:** Der Name nennt die Klasse („Helm des Schlachtenführers (Krieger)“), die Set-Zeile sagt „Set für Krieger: …“. **Nur diese Klasse kann das Teil anlegen** (`Hero.canEquip`); vorher konnten andere Klassen mit derselben Rüstungsart es ohne Set-Bonus tragen.
+
 ## Gildenarchiv: Forschung als Goldfresser (entschieden 2026-12-02)
 Spieltest: „Wir brauchen einen Goldsink am Ende. Vielleicht noch einen Forschungsbaum?“
 - **Aufbau:** Unterreiter **„Archiv“** im Abschnitt Gilde, freigeschaltet, sobald ein Held Level 30 erreicht. Drei Zweige (**Kriegskunst**, **Raid-Taktik**, **Handwerk**) mit je **2 Stufen**; auf jeder Stufe wählt man **eins von zwei Projekten** (wie bei den Talenten). Stufe 2 braucht ein Projekt aus Stufe 1.

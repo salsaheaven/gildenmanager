@@ -313,6 +313,7 @@ export class InventoryOverlay {
   createSlot(item) {
     const slot = document.createElement('button');
     slot.className = 'inventory-slot rarity-' + item.rarityId;
+    slot.classList.toggle('set-piece', Boolean(item.setId)); // Set-Teil: türkis mit Abzeichen "SET"
     slot.style.setProperty('--rarity', item.getRarity().color);
     slot.title = item.getDisplayName();
     slot.appendChild(createItemCanvas(item, 3));
