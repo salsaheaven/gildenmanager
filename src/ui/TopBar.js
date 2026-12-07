@@ -4,6 +4,7 @@
 // Am Knopf "Tag beenden" zeigt eine kleine Zahl, wie viele Punkte aus "Was gibt es heute zu tun?" noch offen sind.
 // ============================================================
 
+import { GAME_VERSION } from '../data/gameInfo.js';
 import { ManualOverlay } from './ManualOverlay.js';
 import { t, getLanguage, LANGUAGES } from '../core/Language.js';
 import { createSpriteCanvas } from './PixelArt.js';
@@ -39,6 +40,7 @@ export class TopBar {
           <button class="mute-button"></button>
           <button class="language-button"></button>
           <button class="reset-button">${t('topBar.resetLong')}</button>
+          <div class="settings-version">${t('founding.version', { version: GAME_VERSION })}</div>
         </div>
       </div>
     `;

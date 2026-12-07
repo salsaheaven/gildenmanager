@@ -6886,3 +6886,11 @@ body.locked-talents .talent-lock-hint {
   border-color: var(--wax);
   white-space: normal;
 }
+
+/* Versionsnummer unten im Zahnrad-Menü */
+.settings-version {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: center;
+  padding-top: 4px;
+}

@@ -7,6 +7,7 @@
 // Die Starttruppe steht in data/startTeam.js (für alle gleich).
 // ============================================================
 
+import { GAME_VERSION } from '../data/gameInfo.js';
 import { t, getLanguage, LANGUAGES } from '../core/Language.js';
 import { START_TEAM_CLASSES, START_TEAM_RULES } from '../data/startTeam.js';
 import { getHeroClass } from '../data/heroClasses.js';
@@ -37,7 +38,7 @@ export class FoundingScreen {
         </label>
         <p class="hint">${t('founding.hint')}</p>
         <div class="founding-team"></div>
-        <p class="hint founding-early-access">${t('founding.earlyAccess')}</p>
+        <p class="hint founding-early-access">${t('founding.earlyAccess')} · ${t('founding.version', { version: GAME_VERSION })}</p>
         <div class="founding-footer">
           <button class="language-button founding-language-button"></button>
           <button class="big-button founding-start-button">${t('founding.start')}</button>

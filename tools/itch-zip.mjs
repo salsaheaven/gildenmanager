@@ -1,15 +1,16 @@
 // ============================================================
-// ITCH-ZIP – packt den Ordner dist/ in release/server-first-web.zip (für itch.io).
+// ITCH-ZIP – packt den Ordner dist/ in release/server-first-<Version>-web.zip (für itch.io, Version aus package.json).
 // index.html liegt direkt im Wurzelverzeichnis der ZIP. Aufruf: npm run itch (baut vorher).
 // Braucht das Programm "zip" (Linux/macOS; unter Windows: Git Bash oder WSL).
 // ============================================================
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const dist = resolve(root, 'dist');
-const zipFile = resolve(root, 'release', 'server-first-web.zip');
+const version = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version;
+const zipFile = resolve(root, 'release', 'server-first-' + version + '-web.zip');
 
 if (!existsSync(resolve(dist, 'index.html'))) {
   console.error('dist/index.html fehlt – erst "npm run build" ausführen.');

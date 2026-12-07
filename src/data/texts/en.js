@@ -50,6 +50,7 @@ export const TEXTS_EN = {
     goal: 'Lead your guild to victory over Vaelor, the World Devourer, in the raid “The Night Throne” – faster than the four rival guilds.',
     hint: 'These five heroes join you. You will find more heroes in the tavern later.',
     start: 'Let\'s go!',
+    version: ({ version }) => 'Version ' + version,
     earlyAccess: 'Early Access: Saved games may be lost with updates.',
   },
 

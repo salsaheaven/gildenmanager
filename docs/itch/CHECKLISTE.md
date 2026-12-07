@@ -1,7 +1,7 @@
 # itch.io: Checkliste zur Veröffentlichung
 
 ## Hochzuladen
-- [ ] `release/server-first-web.zip` (erzeugen mit `npm run itch`; index.html liegt direkt in der ZIP-Wurzel)
+- [ ] `release/server-first-<Version>-web.zip`, z.B. `server-first-0.1.0-alpha-web.zip` (erzeugen mit `npm run itch`; index.html liegt direkt in der ZIP-Wurzel)
 - [ ] Titelbild: `docs/itch/cover.png` (630x500)
 - [ ] Screenshots: `docs/itch/screenshots/` (7 Bilder im Gildenbuch-Design, PC und Handy; mindestens 3 hochladen)
 - [ ] Seitentext aus `docs/itch/SEITE.md` (Englisch zuerst, Deutsch darunter)
