@@ -34,7 +34,8 @@ export const WORKSHOPS = {
     classOrderLevel: 3,
     // Meisterstück (ab Stufe 3): ein Teil eines Klassen-Sets nach Wahl, immer Episch.
     // Kostet beim Bestellen einmal gold und braucht work Arbeitstage. Danach geht es mit der vorigen Bestellung weiter.
-    masterwork: { level: 3, gold: 500, work: 16, rarityId: 'epic' },
+    // 2026-12-07: gold 500 → 2000 (Testspieler: Set-Teil nach Wahl war zu billig, sparte 20–35 Tage)
+    masterwork: { level: 3, gold: 2000, work: 16, rarityId: 'epic' },
   },
   alchemyLab: {
     hireCost: 40,

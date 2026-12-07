@@ -44,13 +44,16 @@ export const RIVAL_RULES = {
   // Je Dungeon-Stufe über 1 sinkt die Erfolgschance auf diesen Anteil (0.9 = jeweils 10 % weniger).
   // W4 (2026-11-28): 0.9 → 0.915, damit die KI-Gilden auch die späten Dungeons rechtzeitig schaffen und
   // Server-Firsts umkämpft sind (gemessen mit tools/bot-durchlauf.mjs, siehe NOTIZEN-W4.md)
-  successFactorPerLevel: 0.915,
+  // 2026-12-07: 0.915 → 0.93 (Testspieler: die KI-Gilden waren zu langsam). Gemessen nur mit den KI-Gilden, 40 Seeds:
+  // schnellste Gilde schafft den letzten Dungeon im Mittel an Tag 87 statt 107 (vorher nur 29 von 40)
+  successFactorPerLevel: 0.93,
   // Nicht jeder Fehlschlag kommt in den Ticker (sonst wird er zu voll): Chance auf eine Meldung
   failNewsChance: 0.3,
   // So viele Meldungen merkt sich der Ticker
   keptNews: 30,
   // Raid-Rennen: Erfolgschance an einem Raid-Boss = successChance der Gilde × raidSuccessFactor
-  raidSuccessFactor: 0.35,
+  // 2026-12-07: 0.35 → 0.5: erster Raid-Boss einer KI-Gilde im Mittel an Tag 98 (vorher 125), Endboss in 10 % der Läufe (Tag 118–140, vorher nie)
+  raidSuccessFactor: 0.5,
   // Jeder gescheiterte Versuch an einem Boss erhöht die Chance beim nächsten Mal (die Gilde lernt dazu)
   raidLearningPerAttempt: 0.05,
 };
