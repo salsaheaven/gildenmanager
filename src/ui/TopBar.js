@@ -4,6 +4,7 @@
 // Am Knopf "Tag beenden" zeigt eine kleine Zahl, wie viele Punkte aus "Was gibt es heute zu tun?" noch offen sind.
 // ============================================================
 
+import { ManualOverlay } from './ManualOverlay.js';
 import { t, getLanguage, LANGUAGES } from '../core/Language.js';
 import { createSpriteCanvas } from './PixelArt.js';
 import { Sound } from './Sound.js';
@@ -34,6 +35,7 @@ export class TopBar {
       <div class="settings">
         <button class="settings-button" title="${t('topBar.menuInfo')}" aria-label="${t('topBar.menuInfo')}">${t('topBar.menu')}</button>
         <div class="settings-menu" hidden>
+          <button class="manual-button">${t('manual.open')}</button>
           <button class="mute-button"></button>
           <button class="language-button"></button>
           <button class="reset-button">${t('topBar.resetLong')}</button>
@@ -65,6 +67,13 @@ export class TopBar {
       if (!menu.hidden && !event.target.closest('.settings')) {
         menu.hidden = true;
       }
+    });
+
+    // Handbuch: erklärt die Mechaniken (siehe ManualOverlay.js, Inhalte in data/manual.js)
+    this.manual = new ManualOverlay();
+    this.root.querySelector('.manual-button').addEventListener('click', () => {
+      menu.hidden = true;
+      this.manual.open();
     });
 
     const muteButton = this.root.querySelector('.mute-button');

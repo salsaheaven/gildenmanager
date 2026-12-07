@@ -88,6 +88,12 @@ export const TEXTS_DE = {
     nextBar: ({ count, text }) => 'Noch ' + count + ' offen · Weiter: ' + text + ' ›',
   },
 
+  // Handbuch (ManualOverlay)
+  manual: {
+    title: 'Handbuch',
+    open: '📖 Handbuch',
+  },
+
   // Gildenarchiv (ResearchScreen)
   research: {
     title: 'Gildenarchiv',

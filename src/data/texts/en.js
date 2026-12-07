@@ -81,6 +81,12 @@ export const TEXTS_EN = {
     equipAllNothing: 'Nothing better in the inventory',
     nextBar: ({ count, text }) => count + ' open · Next: ' + text + ' ›',
   },
+  // Manual (ManualOverlay)
+  manual: {
+    title: 'Manual',
+    open: '📖 Manual',
+  },
+
   // Guild archive (ResearchScreen)
   research: {
     title: 'Guild archive',

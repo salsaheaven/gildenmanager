@@ -101,6 +101,7 @@ src/data/      Reine Inhalte: texts/de.js + texts/en.js (alle Texte der Oberflä
                consumables (Verbrauchsgüter des Händlers: Preis, Grundware/Tagesangebot, Wirkung; 2 Vorrats-Plätze pro Gruppe),
                unlocks (Tutorial: welche Teile des Spiels wann freigeschaltet werden, mit Erklärungstext),
                sets (15 Klassen-Sets à 3 Teile, Boni bei 2 und 3 Teilen, 3er-Boni mit Encounter-Bonus je Rolle gegen Raid-Mechaniken, Set-Teile als Boss-Beute der 3 Set-Dungeons),
+               manual (Handbuch im Spiel: Kapitel mit Absätzen, englisch in en/manual.js; bei neuen Mechaniken aktuell halten),
                collectionBook (Sammelbuch-Seiten pro Dungeon mit Titel und Mindest-Seltenheit der Boss-Items bei voller Seite; die Items kommen aus `bossLoot` in lootBoxes)
 src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute · Helden · Dungeons (Gruppen · Raid · Berichte) · Beute · Gilde (Gildenhalle · Archiv · Händler) mit Unterreitern (Liste SECTIONS in main.js).
                Bildschirme: DayPlanScreen (Tagesplan, Startseite, oben TodoBox = „Was gibt es heute zu tun?“), LootBoxScreen (Kisten öffnen, danach Verkaufen direkt im Ergebnis), ShopScreen (Händler + Vorratskammer),
@@ -120,6 +121,7 @@ src/ui/        Ein Bildschirm/Bauteil pro Datei. Navigation: 5 Abschnitte Heute 
                LevelUpBanner = großes „Level Up!“ mit Fanfare (nacheinander bei mehreren Helden, während des Tagesabschlusses zurückgehalten).
                InventoryOverlay = Inventar als Vollbild-Fenster mit Kategorien (Knopf „Inventar“ in der Reiterleiste), Mehrfachauswahl für Massen-Verkauf, „Veraltetes verkaufen“, Einstellung „Schrott automatisch verkaufen“.
                LootCouncilOverlay = „Beute verteilen“ als Vollbild-Fenster: pro Raid-Item die Helden, die es wollen (Gewinn, leer ausgegangen/ungeduldig), Geben oder Ins Lager.
+               ManualOverlay = Handbuch als Vollbild-Fenster (Zahnrad-Menü → „Handbuch“): Kapitel-Knöpfe, Text auf Pergament.
                CollectionOverlay = Sammelbuch als Vollbild-Fenster (Knopf in der Schatzkammer): Seiten pro Dungeon, Sterne, „???“, Titel-Auswahl.
                CombatReport = Ergebnis, Schadensmesser und Kampfbericht (wiederverwendbar).
                DefeatCausesView = Kasten „Woran es lag“ (Ursachen mit Balken, Hinweise, Tipp) im Tagesabschluss und im Bericht.

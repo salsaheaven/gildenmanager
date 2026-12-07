@@ -6836,3 +6836,22 @@ body.locked-talents .talent-lock-hint {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Handbuch (ManualOverlay) ---------- */
+
+.manual-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.manual-page {
+  overflow-y: auto;
+  max-width: 760px;
+}
+
+.manual-page p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
