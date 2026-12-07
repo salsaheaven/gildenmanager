@@ -33,12 +33,15 @@ How many days will your guild need to save the world?
 - 🎁 **Chests that feel great.** Loot boxes from grey to white, green, blue, purple and orange, with a pity system so luck always catches up.
   Cards say **"▲ Upgrade for Ulrik (+50)"**, so you see at a glance what makes your guild stronger.
 - 🧭 **Loot follows your group.** In a set dungeon the drops lean towards the classes you actually brought. Fill the collection book page by page, and a full page guarantees purple boss items.
-- 🧙 **15 classes and 15 class sets.** Every class has its own skills, talents and combat orders, and every choice has an upside and a downside.
-- 🗺️ **10 dungeons with real boss mechanics.** Interrupt the cast, cleanse the curse, intercept the charge, break the shell, calm the frenzy. Scout a dungeon first and the boss's tricks are revealed one by one.
+- 🧙 **15 classes and 15 class sets.** Specialists counter boss mechanics, power classes are the best at their role. Talents always have an upside and a downside. Set pieces are turquoise and belong to exactly one class.
+- 🗺️ **10 dungeons with real boss mechanics.** Interrupt the cast, cleanse the curse, intercept the charge, break the shell, calm the frenzy. The dungeon guide shows every boss and a live estimate tells you how your group would do.
 - 🐉 **2 raids with 20 heroes** in four groups: phases, tank swaps, group strikes. In the **Night Throne** the **Veil of Night** weakens every hero who lacks their full class set, so the sets you farmed earlier suddenly matter.
 - 💪 **Raid determination.** Every wipe makes your raid more determined against exactly that boss. Failing forward feels fair.
+- 🎖️ **You hand out the raid loot.** Give the best items to your strongest hero or share fairly: motivated heroes fight better, heroes passed over too often grow impatient.
 - 🏁 **Server-first race.** Four AI guilds with their own personalities, a news ticker and a leaderboard. Beat them to the first kill.
-- ⚗️ **Potions, workshops and the guild hall.** Hire smiths and alchemists who craft gear and brew potions every day, order a set piece of your choice as a masterwork, upgrade gear up to +10 and expand six buildings. Good preparation turns a hard boss into a doable one.
+- ⚗️ **Potions, workshops and the guild hall.** Hire smiths, alchemists and traders, order a set piece of your choice as a masterwork, upgrade gear up to +10 and expand seven buildings, including a tavern that attracts better applicants. Good preparation turns a hard boss into a doable one.
+- 📜 **Guild archive.** Research permanent advantages in three branches, then sink your gold into endless masteries.
+- 📖 **In-game manual.** Every mechanic explained in short chapters (gear menu).
 - ⚡ **Highlights, not long fights.** At the end of the day only the exciting runs play as a scene: first tries, first kills, defeats, fallen heroes and raids. The rest is a quick result card. Fast-forward whenever you like.
 - 📈 **XP bars everywhere.** Watch every hero's bar fill, overflow and burst into a **Level Up!**
 - 🏆 **Final evaluation.** Beat the final boss and get a rank from **S to D** based on your days, plus a high-score list in your browser.
@@ -51,7 +54,7 @@ How many days will your guild need to save the world?
 
 ## How a day plays
 
-1. **Plan in the morning.** Which group goes into which dungeon? Who trains, gathers herbs or scouts the next boss? A "What needs doing today?" box points the way.
+1. **Plan in the morning.** Your groups head into their dungeons by themselves. Heroes without a group train or earn gold. A "What needs doing today?" box points the way.
 2. **Press "End day".** The day plays out. Highlights run as pixel scenes (or skip them).
 3. **Reap in the evening.** Gold, XP, level-ups and boss chests, plus a clear **"What went wrong"** after a defeat, with a tip about which classes would help.
 4. **Get stronger.** Open chests, equip the best gear, pick talents, hire from the tavern, build up the guild hall.
@@ -61,10 +64,10 @@ How many days will your guild need to save the world?
 
 | | | | |
 |:-:|:-:|:-:|:-:|
-| <img src="docs/screenshots/day-plan.png" width="190" alt="The compact day plan" /> | <img src="docs/screenshots/dungeon.png" width="190" alt="Planning a dungeon run" /> | <img src="docs/screenshots/hero.png" width="190" alt="A hero with gear and talents" /> | <img src="docs/screenshots/tavern.png" width="190" alt="The tavern with a 'you need this' badge" /> |
-| **Plan**<br>What needs doing today? | **Send a group**<br>Tank, healer, counters | **Gear up**<br>Items, talents, sets | **Recruit**<br>The tavern tells you who is missing |
-| <img src="docs/screenshots/battle-mobile.png" width="190" alt="A boss fight on a phone" /> | <img src="docs/screenshots/day-end-mobile.png" width="190" alt="The evening summary with XP bars on a phone" /> | | |
-| **Watch**<br>Fights as a scene | **Celebrate**<br>XP bars and level-ups | | |
+| <img src="docs/screenshots/day-plan.png" width="190" alt="The compact day plan" /> | <img src="docs/screenshots/dungeon.png" width="190" alt="The group board: one card per standing group with its live estimate" /> | <img src="docs/screenshots/hero.png" width="190" alt="A hero with gear and talents" /> | <img src="docs/screenshots/tavern.png" width="190" alt="The tavern with a 'you need this' badge" /> |
+| **Plan**<br>What needs doing today? | **Groups**<br>One card per group, live estimate | **Gear up**<br>Items, talents, sets | **Recruit**<br>The tavern tells you who is missing |
+| <img src="docs/screenshots/battle-mobile.png" width="190" alt="A boss fight on a phone" /> | <img src="docs/screenshots/day-end-mobile.png" width="190" alt="The evening summary with XP bars on a phone" /> | <img src="docs/screenshots/research.png" width="190" alt="The guild archive with research branches" /> | <img src="docs/screenshots/manual.png" width="190" alt="The in-game manual" /> |
+| **Watch**<br>Fights as a scene | **Celebrate**<br>XP bars and level-ups | **Research**<br>The guild archive | **Learn**<br>The in-game manual |
 
 <p align="center">
   <img src="docs/screenshots/day-end.png" width="420" alt="The evening summary: gold, chest, level-ups and a server first" />

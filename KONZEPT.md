@@ -293,6 +293,20 @@ Spieltest: „Entferne die Kampfanweisungen und das Zurückziehen nach einem ode
 - **Neues Gebäude „Taverne“** (8. Gebäude der Gildenhalle): Stufe 1/2/3 bringt +1/+2/+3 Bewerber und macht seltene, epische und legendäre Bewerber 1,5-/2-/3-mal so häufig (die häufigste Seltenheit bleibt gleich; Stufe 3 ≈ 57 % ungewöhnlich, 34 % selten, 7,5 % episch, 1 % legendär). Kosten 200/480/950 Gold, Unterhalt 3/6/10. **Nachteil:** Seltene Helden kosten mehr Anheuern und Sold, und der Unterhalt läuft jeden Tag. Wirkt ab dem nächsten Morgen bzw. beim Neu-Rufen; ohne bezahlten Unterhalt nicht. Die Taverne zeigt oben, was das Gebäude bringt, bzw. den Hinweis zum Ausbauen.
 - **Noch nicht gemessen:** Die Bots wählen „Gold verdienen“ und die Taverne bisher nicht. Wenn die Wirtschaft zu leicht wird, an `goldJobShareOfWage` und den Taverne-Kosten drehen.
 
+## Testspieler-Berichte (2026-12-07, noch nicht umgesetzt)
+Zwei KI-Testspieler haben das Spiel mit der echten Spiellogik durchgespielt (Skripte nur im Scratchpad, keine Änderungen am Spiel).
+- **Optimierer** (Sonnet, 7 Seeds bis Tag 150, 20 Helden in 4 Gruppen): alle 10 Dungeons an Tag 36–42, Raid 1 in der ersten Woche ohne Wipe, **Raid 2 die einzige Mauer** (Endboss Tag 62–140, stark abhängig vom Set-Glück wegen des Schleiers), Gold-Überfluss ab Tag 20, KI-Gilden starten bis Tag 140 keinen Raid-Boss.
+- **Neuling** (Haiku, 60 Tage, folgt nur „Was gibt es heute zu tun?“ mit 5 Helden): geht an Tag 9 sofort in die Brutnester und verliert dort 51 Tage lang (29 Niederlagen, ständig verletzt); baut zwei Gebäude und hat danach 1 Gold.
+- **Hinweise (zur Entscheidung):**
+  - Mittelspiel und Raid 1 härter (Dungeons ab Nr. 3, Bossleben der Aschenhallen), damit Level 30 eher um Tag 55–65 kommt und Raid 1 eigene Wipes hat.
+  - Raid 2 weniger vom Set-Glück abhängig: Schleier 0,15 → 0,10 pro fehlendem Teil, Entschlossenheit bis 8 Stapel.
+  - Beuteverteilung: „gezielt an den Stärksten“ schlägt „fair“ in 5 von 6 Seeds; Ungeduld stärker (−15 %, schon nach 2×) oder Motivation höher.
+  - Gildenarchiv: Raid-Taktik dominiert; Meisterschaft costGrowth 1,35 → 1,5, Stufe-2-Projekte günstiger.
+  - Meisterstück (Set-Teil nach Wahl) ist zu billig (spart 20–35 Tage für 500 Gold): teurer oder 1 pro Woche.
+  - KI-Gilden im Raid-Rennen aktiver machen (raidSuccessFactor höher).
+  - Neulinge: „Neuer Dungeon offen“ mit Einschätzung zeigen bzw. warnen, wenn er für die Gruppe aussichtslos ist; Warnung, wenn nach einem Bau das Gold nicht mehr für den Sold reicht.
+  - Kaserne kaum nötig (20 Helden reichen), Taverne/Lazarett/Trainingshalle wirken im Optimierer-Spiel kaum.
+
 ## Set-Teile eindeutig (entschieden 2026-12-07)
 Spieltest: „Set-Gegenstände müssen leichter erkennbar werden als Set, die sind auch legendär und orange. Außerdem müssen sie Klassen eindeutig zugeteilt werden können.“
 - **Aussehen:** Set-Teile haben eine eigene Farbe (**Türkis**, `SET_PIECE_LOOK` in `data/rarities.js`), ein Abzeichen **„SET“** und bei der Seltenheit „Set · Episch“. Die Seltenheit selbst (Werte, Verkaufspreis) bleibt.

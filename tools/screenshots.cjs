@@ -22,8 +22,8 @@ const ARGS = process.argv.slice(2);
 const LANG = ARGS.includes('de') ? 'de' : 'en';
 const ONLY = ARGS.filter((a) => a !== 'de' && a !== 'en'); // leer = alle Szenen
 const WORDS = {
-  de: { locale: 'de-DE', today: 'Heute', heroes: 'Helden', dungeons: 'Dungeons', loot: 'Beute', guild: 'Gilde', skip: 'Überspringen', nextDay: 'Weiter zu Tag', throne: 'Thronschatz', tavern: 'Taverne' },
-  en: { locale: 'en-US', today: 'Today', heroes: 'Heroes', dungeons: 'Dungeons', loot: 'Loot', guild: 'Guild', skip: 'Skip', nextDay: 'On to day', throne: 'Throne Treasure', tavern: 'Tavern' },
+  de: { locale: 'de-DE', today: 'Heute', heroes: 'Helden', dungeons: 'Dungeons', loot: 'Beute', guild: 'Gilde', skip: 'Überspringen', nextDay: 'Weiter zu Tag', throne: 'Thronschatz', tavern: 'Taverne', archive: 'Archiv' },
+  en: { locale: 'en-US', today: 'Today', heroes: 'Heroes', dungeons: 'Dungeons', loot: 'Loot', guild: 'Guild', skip: 'Skip', nextDay: 'On to day', throne: 'Throne Treasure', tavern: 'Tavern', archive: 'Archive' },
 }[LANG];
 
 // ---------- Helfer ----------
@@ -61,12 +61,17 @@ async function nav(page, label) { await js(page, '.nav-tab', label); await page.
 async function subNav(page, label) { await js(page, '.sub-tab', label); await page.waitForTimeout(350); }
 const shot = (page, name, options) => page.screenshot({ path: OUT + name + '.png', ...(options || {}) });
 
-// Plant mit „Auto“ eine Gruppe in der Bärenhöhle (oder dem angegebenen Dungeon) und startet sie.
+// Bildet mit „Auto“ eine stehende Gruppe (Gruppen-Brett → „+ Neue Gruppe“ → Gruppen-Editor) und plant sie ein.
+// dungeonText = freiwillig: anderes Ziel (Teil des Dungeon-Namens), sonst der vorgeschlagene Dungeon.
 async function planAutoRun(page, dungeonText) {
   await nav(page, WORDS.dungeons);
-  if (dungeonText) { await js(page, '.dungeon-card', dungeonText); await page.waitForTimeout(300); }
-  await js(page, 'button', 'Auto'); await page.waitForTimeout(300);
-  await js(page, '.start-button'); await page.waitForTimeout(300);
+  await js(page, '.new-group-button'); await page.waitForTimeout(500);
+  if (dungeonText) {
+    await js(page, '.target-row'); await page.waitForTimeout(400);
+    await js(page, '.chooser-row', dungeonText); await page.waitForTimeout(400);
+  }
+  await js(page, '.auto-group-button'); await page.waitForTimeout(500);
+  await js(page, '.group-save-button'); await page.waitForTimeout(600);
 }
 // Beendet den Tag; bestätigt die Nachfrage, falls sie kommt.
 async function endDay(page) {
@@ -182,25 +187,39 @@ const SCENES = {
     await page.context().close();
   },
 
-  // Dungeon-Planung (Handy): nach dem ersten Sieg die Gruppe in die nächste Dungeon-Karte schieben, Einschätzung in der Leiste unten
+  // Gruppen-Brett (Handy): nach ein paar Tagen, eine Gruppe mit Einschätzung und Banner „Neu offen“
   async dungeon(browser) {
     const page = await newPage(browser, true);
+    await debug(page, 'Alles freischalten');
     await debug(page, '+1000 Gold');
-    await playDays(page, 1);
-    // Kapelle erkunden lassen und die Helden etwas leveln: Dann zeigt die Einschätzung ein Wort
-    // und darunter den Tränke-Hinweis ("With …: Doable") statt "Unbekannt"
-    await debug(page, 'Alle Dungeons erkunden');
+    await playDays(page, 2);
     await debug(page, '+1 Level (alle Helden)', 3);
     await nav(page, WORDS.dungeons); await hideToasts(page);
-    await js(page, '.dungeon-card', 'Chapel'); await page.waitForTimeout(400);
-    await js(page, 'button', 'Move Group'); await page.waitForTimeout(700);
-    // Die (leere) Planungs-Karte zuklappen: Die Dungeon-Liste mit der Gruppe und ihrer Einschätzung ist aufgeräumter
-    const open = await page.evaluate(() => Boolean(document.querySelector('.dungeon-plan-card')));
-    if (open) { await js(page, '.dungeon-card', 'Chapel'); await page.waitForTimeout(500); }
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(2500); // Einschätzungen rechnen im Hintergrund
     await hideToasts(page);
     await shot(page, 'dungeon');
+    await page.context().close();
+  },
+
+  // Gildenarchiv (Handy): eine Forschung läuft
+  async research(browser) {
+    const page = await newPage(browser, true);
+    await debug(page, 'Alles freischalten');
+    await debug(page, '+1000 Gold', 3);
+    await nav(page, WORDS.guild); await subNav(page, WORDS.archive);
+    await js(page, '.research-button'); await page.waitForTimeout(500); await hideToasts(page);
+    await shot(page, 'research');
+    await page.context().close();
+  },
+
+  // Handbuch (Handy): Kapitel „Raids“
+  async manual(browser) {
+    const page = await newPage(browser, true);
+    await js(page, '.settings-button'); await page.waitForTimeout(200);
+    await js(page, '.manual-button'); await page.waitForTimeout(400);
+    await js(page, '.manual-chapter-button', 'Raid'); await page.waitForTimeout(300);
+    await shot(page, 'manual');
     await page.context().close();
   },
 

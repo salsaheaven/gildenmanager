@@ -17,10 +17,13 @@
 ### Features
 - Manage your guild instead of fighting: you plan, the heroes fight – fights play out as a pixel scene
 - Loot boxes with rarities grey, white, green, blue, purple and orange, with a pity system
-- 15 classes with skills, talents and combat orders – every choice has pros and cons
-- 15 class sets to collect, plus a collection book with titles
+- 15 classes: specialists that counter boss mechanics, and power classes that are the best at their role. Talents with real trade-offs
+- 15 class sets (turquoise, one set per class) to collect, plus a collection book with titles
 - 10 dungeons with boss mechanics you need to counter, and 2 raids with 20 heroes
-- Guild hall with workshops: hire smiths and alchemists, masterwork set pieces, gear upgrades up to +10
+- Raid loot council: you decide who gets the best raid items – motivated heroes fight better, passed-over heroes get impatient
+- Guild hall with workshops: hire smiths, alchemists and traders, recruit better applicants in the tavern, upgrade gear up to +10
+- Guild archive: research permanent advantages, with endless masteries as an endgame gold sink
+- In-game manual that explains every mechanic
 - Four rival guilds race you for the server firsts
 - Pixel art, turn-based: 1 day = 1 round
 - Playable on your phone (portrait) and on desktop
@@ -28,7 +31,7 @@
 
 ### How to play
 1. Found your guild – your first five heroes join you.
-2. Each morning, plan the day: put a group into a dungeon, or send heroes to train, gather herbs or scout.
+2. Each morning, plan the day: groups go into their dungeons by themselves; heroes without a group train or earn gold.
 3. Press **End day**. The fights play out (or skip them).
 4. Open your chests, equip the best gear, pick talents, upgrade the guild hall.
 5. Unlock new dungeons, beat the bosses, and take down the final raid boss before the rival guilds do. Fewer days = better rank.
@@ -50,10 +53,13 @@ Bug reports and ideas: GitHub issues or the comments here.
 ### Features
 - Gilde managen statt selbst kämpfen: Du planst, die Helden kämpfen – die Kämpfe laufen als Pixel-Szene ab
 - Lootboxen mit den Seltenheiten Grau, Weiß, Grün, Blau, Lila und Orange, mit Pity-System
-- 15 Klassen mit Fähigkeiten, Talenten und Kampf-Anweisungen – jede Wahl hat Vor- und Nachteile
-- 15 Klassen-Sets zum Sammeln und ein Sammelbuch mit Titeln
+- 15 Klassen: Spezialisten, die Boss-Mechaniken kontern, und Kraftpakete, die in ihrer Rolle die Stärksten sind. Talente mit echten Vor- und Nachteilen
+- 15 Klassen-Sets (türkis, ein Set pro Klasse) zum Sammeln und ein Sammelbuch mit Titeln
 - 10 Dungeons mit Boss-Mechaniken, die du kontern musst, und 2 Raids mit 20 Helden
-- Gildenhalle, Schmieden, Brauen und Verbessern bis +10
+- Beute verteilen im Raid: Du entscheidest, wer die besten Raid-Items bekommt – motivierte Helden kämpfen besser, übergangene werden ungeduldig
+- Gildenhalle mit Werkstätten: Schmiede, Alchemisten und Händler anheuern, bessere Bewerber in der Taverne, Verbessern bis +10
+- Gildenarchiv: dauerhafte Vorteile erforschen, endlose Meisterschaften als Goldfresser im Endgame
+- Handbuch im Spiel, das alle Mechaniken erklärt
 - Vier Rivalen-Gilden kämpfen um die Server-Ersten
 - Pixel-Art, rundenbasiert: 1 Tag = 1 Runde
 - Am Handy spielbar (Hochformat) und am PC
@@ -61,7 +67,7 @@ Bug reports and ideas: GitHub issues or the comments here.
 
 ### Wie spielt man?
 1. Gründe deine Gilde – deine ersten fünf Helden schließen sich dir an.
-2. Plane jeden Morgen den Tag: eine Gruppe in einen Dungeon schicken oder Helden trainieren, Kräuter sammeln, erkunden lassen.
+2. Plane jeden Morgen den Tag: Gruppen ziehen von selbst in ihre Dungeons, Helden ohne Gruppe trainieren oder verdienen Gold.
 3. Drücke **Tag beenden**. Die Kämpfe laufen ab (oder du überspringst sie).
 4. Öffne die Kisten, rüste das beste Gear an, wähle Talente, baue die Gildenhalle aus.
 5. Schalte neue Dungeons frei, besiege die Bosse und den Endboss im Raid, bevor es die Rivalen tun. Weniger Tage = besserer Rang.
