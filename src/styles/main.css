@@ -4495,32 +4495,36 @@ h3 {
 .raid-veil {
   margin: 8px 0;
   padding: 6px 8px;
-  border: 2px solid #7a3cff;
-  background: #241810;
+  border: 2px solid color-mix(in srgb, #7a3cff var(--ink-mix), #2b1d12);
+  border-radius: 8px;
+  background: var(--highlight);
 }
 
 .raid-veil.ok {
-  border-color: var(--green, #5ee05e);
+  border-color: var(--good);
 }
 
+/* Lila des Schleiers, auf Pergament mit Tinte abgedunkelt (--ink-mix) */
 .raid-veil-name {
-  color: #c9a6ff;
+  color: color-mix(in srgb, #a37bff var(--ink-mix), #2b1d12);
+  font-weight: 800;
   margin-right: 6px;
 }
 
 .raid-veil-hint {
-  color: #c9a6ff;
+  color: color-mix(in srgb, #a37bff var(--ink-mix), #2b1d12);
   margin: 4px 0;
 }
 
 .raid-set-chip {
   display: block;
   font-size: 12px;
-  color: #ff8c8c;
+  font-weight: 700;
+  color: var(--bad);
 }
 
 .raid-set-chip.full {
-  color: #7dff7d;
+  color: var(--good);
 }
 
 /* Noch gesperrte Teile des Spiels ausblenden (Klassen am <body>, siehe applyUnlocks in main.js) */

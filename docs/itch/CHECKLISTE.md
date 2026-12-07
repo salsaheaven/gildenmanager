@@ -3,7 +3,7 @@
 ## Hochzuladen
 - [ ] `release/server-first-web.zip` (erzeugen mit `npm run itch`; index.html liegt direkt in der ZIP-Wurzel)
 - [ ] Titelbild: `docs/itch/cover.png` (630x500)
-- [ ] Screenshots: `docs/itch/screenshots/` (5 Bilder, PC und Handy; mindestens 3 hochladen)
+- [ ] Screenshots: `docs/itch/screenshots/` (7 Bilder im Gildenbuch-Design, PC und Handy; mindestens 3 hochladen)
 - [ ] Seitentext aus `docs/itch/SEITE.md` (Englisch zuerst, Deutsch darunter)
 
 ## Einstellungen (Dashboard → Create new project)

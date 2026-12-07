@@ -353,4 +353,4 @@ Spieltest: „Vielleicht müssen wir ein komplett neues Design entwickeln.“ Dr
 - Veröffentlichung auf itch.io (Browser-Version, ZIP aus `npm run itch`) als ehrlich gekennzeichneter **Early Access / Prototyp**; Feedback ausdrücklich erwünscht.
 - **Spielstände können bei Updates verloren gehen** (kein Umrechnen alter Stände, siehe `SAVE_VERSION`); Hinweis steht auf dem Gründungsbildschirm.
 - **Name: „Server First“** (entschieden 2026-11-29). Sichtbar im Browser-Tab, auf dem Gründungsbildschirm, im Titelbild, auf der itch.io-Seite und in der README. Repo und Code heißen intern weiter „gildenmanager“.
-- Seitentext, Checkliste, Titelbild und Screenshots liegen in `docs/itch/`.
+- Seitentext, Checkliste, Titelbild und Screenshots liegen in `docs/itch/`. **Stand 2026-12-07:** Texte ohne gestrichene Mechaniken, mit Beute verteilen, Gildenarchiv, Taverne, Gold verdienen und Handbuch; Screenshots neu im Gildenbuch-Design (`node tools/screenshots.cjs`). Einstufung: **Alpha / Early Access** (itch.io-Status „In development“).
