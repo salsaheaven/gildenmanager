@@ -48,7 +48,7 @@ function playRaidDay(game) {
 describe('Raid-Entschlossenheit: Daten und RaidPlan', () => {
   it('Regeln stehen in RAID_RULES.determination', () => {
     const rules = RAID_RULES.determination;
-    expect(rules.maxStacks).toBe(5);
+    expect(rules.maxStacks).toBe(8);
     expect(rules.damageDone).toBeGreaterThan(0);
     expect(rules.damageTaken).toBeLessThan(0);
   });

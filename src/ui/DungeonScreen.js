@@ -11,6 +11,7 @@
 // Ausgekämpft wird erst bei "Tag beenden". Eine Gruppe zieht jeden Tag los, bis man sie ändert oder auflöst.
 // ============================================================
 
+import { createDeferredRiskBadge } from './RiskBadge.js';
 import { t } from '../core/Language.js';
 import { DUNGEONS, getDungeon } from '../data/dungeons.js';
 import { GROUP_RULES, getPositionName } from '../data/groupRules.js';
@@ -139,13 +140,19 @@ export class DungeonScreen {
     banner.querySelector('.new-dungeon-text').textContent = t('groups.newDungeon', { name: dungeon.name, level: dungeon.level });
     const actions = banner.querySelector('.new-dungeon-actions');
     for (const group of this.game.guild.standingGroups) {
+      // Knopf "Gruppe A hinschicken" und daneben, wie die Gruppe dort stünde (rechnet im Hintergrund nach)
+      const wrap = document.createElement('span');
+      wrap.className = 'new-dungeon-send';
       const button = document.createElement('button');
       button.textContent = t('groups.sendGroup', { group: group.name });
       button.addEventListener('click', () => {
         Sound.click();
         this.editor.open(group.id, dungeon.id);
       });
-      actions.appendChild(button);
+      wrap.appendChild(button);
+      const heroes = group.heroIds.map((heroId) => this.game.guild.findHero(heroId)).filter((hero) => hero);
+      wrap.appendChild(createDeferredRiskBadge(this.game, heroes, dungeon.id));
+      actions.appendChild(wrap);
     }
     const newButton = document.createElement('button');
     newButton.textContent = t('groups.newGroupShort');

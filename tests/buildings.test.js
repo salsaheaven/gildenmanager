@@ -219,3 +219,14 @@ describe('Taverne (Gebäude)', () => {
     expect(countRare(3)).toBeGreaterThan(countRare(1) * 1.7);
   });
 });
+
+describe('Warnung vor dem Bauen', () => {
+  it('warnt, wenn das Gold danach nur noch für wenige Tage Sold und Unterhalt reicht', () => {
+    const game = richGame();
+    expect(game.getBuildWarning('barracks')).toBe(null);
+    game.guild.gold = BUILDINGS.barracks.levels[0].cost.gold + game.getDailyWages(); // reicht danach etwa 1 Tag
+    const warning = game.getBuildWarning('barracks');
+    expect(warning).not.toBe(null);
+    expect(warning.days).toBeLessThan(3);
+  });
+});

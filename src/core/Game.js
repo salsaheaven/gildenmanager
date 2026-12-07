@@ -38,7 +38,8 @@ import { advanceRivals, recordPlayerClear, recordPlayerRaidKill, getLeaderboard 
 import { getDayPlan } from '../systems/DayPlan.js';
 import { HERO_TASKS } from '../data/heroTasks.js';
 import { resolveHeroTasks, payWages, getDailyWages } from '../systems/HeroTaskSystem.js';
-import { startConstruction, payUpkeep, advanceConstruction, getDailyUpkeep } from '../systems/BuildingSystem.js';
+import { startConstruction, payUpkeep, advanceConstruction, getDailyUpkeep, getNextLevel } from '../systems/BuildingSystem.js';
+import { getBuilding, BUILD_RULES } from '../data/buildings.js';
 import { hireWorker, dismissWorker, setForgeOrder, setBrewRecipe, runWorkshopDay } from '../systems/WorkshopSystem.js';
 import { CONSUMABLES, DAILY_OFFER_COUNT, SUPPLY_SLOTS, getConsumable } from '../data/consumables.js';
 import { suggestSupplies } from '../systems/SupplyAdvice.js';
@@ -998,6 +999,21 @@ export class Game {
   // Kampf-Wirkungen der Forschung in Dungeons { damageDone, damageTaken } (z.B. für die Einschätzung)
   getDungeonResearchBonus() {
     return getDungeonResearchBonus(this.guild);
+  }
+
+  // Warnung vor einem Bau: Reicht das Gold danach nur noch für wenige Tage Sold und Unterhalt?
+  // Gibt { days } zurück (so viele Tage reicht das restliche Gold, mit dem neuen Unterhalt) oder null (alles gut).
+  getBuildWarning(buildingId) {
+    const nextLevel = getNextLevel(this.guild.hall, buildingId);
+    if (!nextLevel) {
+      return null;
+    }
+    const level = this.guild.hall.getLevel(buildingId);
+    const currentUpkeep = level > 0 ? getBuilding(buildingId).levels[level - 1].upkeep : 0;
+    const dailyCosts = this.getDailyWages() + this.getDailyUpkeep() + nextLevel.upkeep - currentUpkeep;
+    const goldAfter = this.guild.gold - nextLevel.cost.gold;
+    const days = dailyCosts > 0 ? Math.floor(goldAfter / dailyCosts) : Infinity;
+    return days < BUILD_RULES.warnDaysOfCosts ? { days: Math.max(0, days) } : null;
   }
 
   // Unterhalt aller Gebäude pro Tag

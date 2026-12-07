@@ -132,7 +132,7 @@ export class GuildHallScreen {
       button.disabled = true;
       button.title = t('hall.missing');
     }
-    button.addEventListener('click', () => this.build(buildingId));
+    button.addEventListener('click', () => this.build(buildingId, button));
     action.appendChild(button);
     return card;
   }
@@ -145,8 +145,24 @@ export class GuildHallScreen {
     card.appendChild(createWorkshopPanel(this.game, buildingId));
   }
 
-  // Bau starten: Hammer-Ton und kurze Meldung
-  build(buildingId) {
+  // Bau starten: Hammer-Ton und kurze Meldung.
+  // Reicht das Gold danach nur noch für wenige Tage Sold und Unterhalt, fragt der Knopf einmal nach
+  // ("Trotzdem bauen? Danach reicht das Gold nur für 1 Tag"); erst der zweite Tipp baut.
+  build(buildingId, button) {
+    const warning = this.game.getBuildWarning(buildingId);
+    if (warning && !button.classList.contains('confirm')) {
+      Sound.click();
+      const normalText = button.textContent;
+      button.classList.add('confirm');
+      button.textContent = t('hall.buildConfirm', { days: warning.days });
+      setTimeout(() => {
+        if (button.isConnected) {
+          button.classList.remove('confirm');
+          button.textContent = normalText;
+        }
+      }, 4000);
+      return;
+    }
     const result = this.game.buildBuilding(buildingId);
     if (result === 'ok') {
       Sound.buildStart();

@@ -77,6 +77,8 @@ export const TEXTS_DE = {
     groups: ({ count }) => count === 1 ? '1 vollständige Gruppe könnte noch los' : count + ' vollständige Gruppen könnten noch los',
     candidate: 'Ein seltener Bewerber wartet in der Taverne',
     newDungeon: ({ name }) => 'Neuer Dungeon offen: ' + name,
+    newDungeonRisk: ({ group, risk }) => group + ': ' + risk,
+    newDungeonTooHard: ({ group, risk }) => group + ': ' + risk + ' – erst stärker werden (Level, Ausrüstung, Tränke)',
     groupSkipped: ({ group, reason }) => group + ' setzt aus: ' + reason,
     skipInjured: ({ position }) => position + ' verletzt',
     skipMissing: ({ position }) => position + ' fehlt',
@@ -505,6 +507,7 @@ export const TEXTS_DE = {
     inStock: ({ name, count }) => 'In der Vorratskammer: ' + count + ' × ' + name,
   },
   hall: {
+    buildConfirm: ({ days }) => 'Trotzdem bauen? Danach reicht das Gold nur für ' + days + (days === 1 ? ' Tag' : ' Tage') + ' Sold und Unterhalt',
     title: 'Gildenhalle',
     upkeepWarning: 'Der Unterhalt wurde gestern nicht bezahlt. Heute wirkt kein Gebäude.',
     header: ({ upkeep }) => 'Unterhalt: ' + upkeep + ' Gold pro Tag',

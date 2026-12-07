@@ -8,6 +8,8 @@
 // Der Eintrag "X Helden haben neue Ausrüstung" hat zusätzlich den Knopf "Alle ausrüsten" (Game.equipAllHeroes).
 // ============================================================
 
+import { getRiskLevelId } from './RiskBadge.js';
+import { getRiskLevelById } from '../data/riskLevels.js';
 import { t } from '../core/Language.js';
 import { Sound } from './Sound.js';
 import { getUnlock } from '../data/unlocks.js';
@@ -28,6 +30,9 @@ function getTodoText(todo) {
   }
   return t('todo.' + todo.id, { count: todo.count });
 }
+
+// Einschätzungen, bei denen ein neuer Dungeon für die Gruppe noch zu schwer ist (Ids aus data/riskLevels.js)
+const TOO_HARD_RISKS = ['hopeless', 'risky'];
 
 // Wichtige Einträge (rot statt gold)
 const WARNING_IDS = ['groupSkipped', 'groupMissing', 'raidNotReady', 'upkeep', 'unhappy'];
@@ -73,6 +78,9 @@ export function createTodoBox(game, onGoTo) {
       Sound.click();
       onGoTo(todo.screenId, todo);
     });
+    if (todo.id === 'newDungeon') {
+      addNewDungeonRisk(game, todo, card);
+    }
     if (todo.id === 'newGear') {
       card.querySelector('.todo-actions').appendChild(createEquipAllButton(game));
     }
@@ -101,6 +109,30 @@ function createTodoCard(todo, onGo) {
     onGo();
   });
   return card;
+}
+
+// "Neuer Dungeon offen": Wie stünde die erste Gruppe dort? Ist es noch zu schwer ("Riskant" oder "Aussichtslos"),
+// wird die Zeile rot und sagt, dass die Gruppe erst stärker werden sollte (damit Neulinge nicht in eine
+// Niederlagen-Serie laufen). Die Einschätzung kommt aus RiskBadge.js (zwischengespeichert).
+function addNewDungeonRisk(game, todo, card) {
+  const group = game.guild.standingGroups[0];
+  if (!group) {
+    return;
+  }
+  const heroes = group.heroIds.map((heroId) => game.guild.findHero(heroId)).filter((hero) => hero);
+  const level = getRiskLevelById(getRiskLevelId(game, heroes, todo.dungeonId));
+  if (!level || level.id === 'unknown') {
+    return;
+  }
+  const note = document.createElement('span');
+  note.className = 'todo-note';
+  if (TOO_HARD_RISKS.includes(level.id)) {
+    card.classList.add('warning');
+    note.textContent = t('todo.newDungeonTooHard', { group: group.name, risk: level.name });
+  } else {
+    note.textContent = t('todo.newDungeonRisk', { group: group.name, risk: level.name });
+  }
+  card.querySelector('.todo-text').appendChild(note);
 }
 
 // Grund, warum eine Gruppe heute aussetzt, in Worten: "Tank verletzt", "nur 2 Helden einsatzbereit"

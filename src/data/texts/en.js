@@ -71,6 +71,8 @@ export const TEXTS_EN = {
     groups: ({ count }) => count === 1 ? '1 full group could still set out' : count + ' full groups could still set out',
     candidate: 'A rare applicant is waiting in the tavern',
     newDungeon: ({ name }) => 'New dungeon open: ' + name,
+    newDungeonRisk: ({ group, risk }) => group + ': ' + risk,
+    newDungeonTooHard: ({ group, risk }) => group + ': ' + risk + ' – get stronger first (level, gear, potions)',
     groupSkipped: ({ group, reason }) => group + ' sits out: ' + reason,
     skipInjured: ({ position }) => position + ' injured',
     skipMissing: ({ position }) => position + ' missing',
@@ -497,6 +499,7 @@ export const TEXTS_EN = {
     inStock: ({ name, count }) => 'In the storeroom: ' + count + ' × ' + name,
   },
   hall: {
+    buildConfirm: ({ days }) => 'Build anyway? Afterwards your gold only covers ' + days + (days === 1 ? ' day' : ' days') + ' of wages and upkeep',
     title: 'Guild hall',
     upkeepWarning: 'Upkeep was not paid yesterday. No building works today.',
     header: ({ upkeep }) => 'Upkeep: ' + upkeep + ' gold per day',

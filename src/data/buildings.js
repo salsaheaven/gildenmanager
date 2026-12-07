@@ -99,6 +99,12 @@ export const BUILDINGS = {
   },
 };
 
+// Warnung vor dem Bauen (für Neulinge, entschieden 2026-12-07): Reicht das Gold nach dem Bau für weniger als
+// so viele Tage Sold und Unterhalt (mit dem neuen Unterhalt), fragt der Bauen-Knopf einmal nach.
+export const BUILD_RULES = {
+  warnDaysOfCosts: 3,
+};
+
 // Reihenfolge der Gebäude in der Anzeige
 export const BUILDING_ORDER = ['barracks', 'tavern', 'infirmary', 'forge', 'alchemyLab', 'tradingPost', 'trainingHall'];
 

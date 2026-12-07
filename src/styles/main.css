@@ -6859,3 +6859,30 @@ body.locked-talents .talent-lock-hint {
   line-height: 1.5;
   margin: 0 0 10px;
 }
+
+/* Zusatzzeile unter einem Eintrag in "Was gibt es heute zu tun?" (z.B. Einschätzung für einen neuen Dungeon) */
+.todo-note {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.todo-card.warning .todo-note {
+  color: var(--bad);
+}
+
+/* Banner "Neu offen": Knopf je Gruppe mit ihrer Einschätzung daneben */
+.new-dungeon-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Bauen-Knopf fragt nach (Gold reicht danach kaum für Sold und Unterhalt): wachsrot */
+.panel button.hall-build-button.confirm {
+  background: var(--wax);
+  border-color: var(--wax);
+  white-space: normal;
+}

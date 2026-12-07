@@ -293,7 +293,14 @@ Spieltest: „Entferne die Kampfanweisungen und das Zurückziehen nach einem ode
 - **Neues Gebäude „Taverne“** (8. Gebäude der Gildenhalle): Stufe 1/2/3 bringt +1/+2/+3 Bewerber und macht seltene, epische und legendäre Bewerber 1,5-/2-/3-mal so häufig (die häufigste Seltenheit bleibt gleich; Stufe 3 ≈ 57 % ungewöhnlich, 34 % selten, 7,5 % episch, 1 % legendär). Kosten 200/480/950 Gold, Unterhalt 3/6/10. **Nachteil:** Seltene Helden kosten mehr Anheuern und Sold, und der Unterhalt läuft jeden Tag. Wirkt ab dem nächsten Morgen bzw. beim Neu-Rufen; ohne bezahlten Unterhalt nicht. Die Taverne zeigt oben, was das Gebäude bringt, bzw. den Hinweis zum Ausbauen.
 - **Noch nicht gemessen:** Die Bots wählen „Gold verdienen“ und die Taverne bisher nicht. Wenn die Wirtschaft zu leicht wird, an `goldJobShareOfWage` und den Taverne-Kosten drehen.
 
-## Testspieler-Berichte (2026-12-07, noch nicht umgesetzt)
+## Umgesetzt aus den Testspieler-Berichten (2026-12-07)
+- **Meisterstück** (Set-Teil nach Wahl) kostet **2000 statt 500 Gold** (`data/workshops.js`).
+- **KI-Gilden etwas stärker:** `successFactorPerLevel` 0,915 → 0,93, `raidSuccessFactor` 0,35 → 0,5 (`data/rivalGuilds.js`). Gemessen nur mit den KI-Gilden, 40 Seeds: schnellste Gilde mit allen Dungeons im Mittel Tag 87 statt 107 (vorher nur in 29 von 40 Läufen), erster Raid-Boss Tag 98 statt 125, Endboss in 10 % der Läufe (Tag 118–140, vorher nie). Wer trödelt, verliert jetzt Server-Firsts im Raid.
+- **Warnung „Neuer Dungeon offen“:** Der Eintrag in „Was gibt es heute zu tun?“ zeigt die Einschätzung für die erste Gruppe; bei „Riskant“ oder „Aussichtslos“ wird er rot: „Gruppe A: Aussichtslos – erst stärker werden“. Im Banner „Neu offen“ auf dem Gruppen-Brett steht die Einschätzung neben jedem „hinschicken“-Knopf.
+- **Warnung vor dem Bauen:** Reicht das Gold nach dem Bau für weniger als 3 Tage Sold und Unterhalt (`BUILD_RULES.warnDaysOfCosts`), fragt der Bauen-Knopf einmal nach („Trotzdem bauen? …“).
+- **Raid 2 weniger Set-Glück:** Schleier der Nacht −15 % → **−10 %** pro fehlendem Teil, Raid-Entschlossenheit bis **8** statt 5 Stapel (`data/raids.js`). Gemessen (`tools/raid-entschlossenheit.mjs nightThrone`, 14 Raid-Tage, 12 Läufe, ohne Tränke/Archiv/Motivation): mit 2 Set-Teilen pro Held fällt Zyra in 12/12 statt 6/12 Läufen, Hrimvald im Schnitt am 2. statt 3.–4. Raid-Tag; mit 1 Set-Teil Hrimvald in 12/12 statt 8/12. Der Endboss braucht weiter Sets.
+
+## Testspieler-Berichte (2026-12-07)
 Zwei KI-Testspieler haben das Spiel mit der echten Spiellogik durchgespielt (Skripte nur im Scratchpad, keine Änderungen am Spiel).
 - **Optimierer** (Sonnet, 7 Seeds bis Tag 150, 20 Helden in 4 Gruppen): alle 10 Dungeons an Tag 36–42, Raid 1 in der ersten Woche ohne Wipe, **Raid 2 die einzige Mauer** (Endboss Tag 62–140, stark abhängig vom Set-Glück wegen des Schleiers), Gold-Überfluss ab Tag 20, KI-Gilden starten bis Tag 140 keinen Raid-Boss.
 - **Neuling** (Haiku, 60 Tage, folgt nur „Was gibt es heute zu tun?“ mit 5 Helden): geht an Tag 9 sofort in die Brutnester und verliert dort 51 Tage lang (29 Niederlagen, ständig verletzt); baut zwei Gebäude und hat danach 1 Gold.

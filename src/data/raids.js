@@ -53,7 +53,8 @@ export const RAID_RULES = {
   minHeroes: 10,
   minTanks: 2,
   minHealers: 4,
-  determination: { maxStacks: 5, damageDone: 0.05, damageTaken: -0.03 },
+  // 2026-12-07: maxStacks 5 → 8, damit wiederholte Wipes an einem Boss länger helfen (Raid 2 weniger Set-Glück)
+  determination: { maxStacks: 8, damageDone: 0.05, damageTaken: -0.03 },
   lootCouncil: {
     minRarity: 'epic',
     motivated: { damageDone: 0.1, damageTaken: -0.05 },
@@ -95,8 +96,9 @@ export const RAIDS = [
     // Schleier der Nacht: Raid 2 ist nur mit den Klassen-Sets aus den Set-Dungeons zu schaffen
     veil: {
       name: 'Schleier der Nacht',
-      text: 'Pro fehlendem Teil des eigenen Klassen-Sets: +15 % erlittener Schaden, −15 % Schaden. Mit vollem Set wirkt der Schleier nicht.',
-      perMissingPiece: { damageDone: -0.15, damageTaken: 0.15 },
+      text: 'Pro fehlendem Teil des eigenen Klassen-Sets: +10 % erlittener Schaden, −10 % Schaden. Mit vollem Set wirkt der Schleier nicht.',
+      // 2026-12-07: 0.15 → 0.10 (Testspieler: Raid 2 hing zu stark vom Set-Glück ab), siehe KONZEPT.md
+      perMissingPiece: { damageDone: -0.10, damageTaken: 0.10 },
     },
     encounters: [
       { type: 'trash', name: 'Eistor', enemies: ['frostWolf', 'frostWolf', 'frostWolf', 'iceKobold', 'iceKobold', 'iceKobold'] },
